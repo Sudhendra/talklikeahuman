@@ -1,6 +1,8 @@
 # Talk Like a Human
 
-**[500-source pilot](reports/scale/README.md)** · [Full methods](reports/scale/methods.md) · [1,000 automatic checks and 200 masked draft assessments](reports/scale/screen.csv)
+**[Full review of 500 pairs](reports/scale/full/README.md)** · [Review procedure](reports/scale/full/methods.md)
+
+**[Initial 500-source pilot](reports/scale/README.md)** · [Full methods](reports/scale/methods.md) · [1,000 automatic checks and 200 masked draft assessments](reports/scale/screen.csv)
 
 **[Generator comparison](reports/generators/README.md)** · [Explore 300 drafts side by side](reports/generators/index.html) · [25 paired candidates](reports/generators/paired-shortlist.jsonl)
 
