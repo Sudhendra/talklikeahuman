@@ -1,0 +1,31 @@
+id	genre	generator	brief
+o01	technical	gemini	Explain to a podcast host how a noise gate works. Use an example where a setting that hides fan noise also clips the ends of quiet words.
+o02	technical	codex	Explain to a restaurant owner why two customers can see the same free table in a booking app but only one can reserve it. Distinguish viewing availability from confirming a booking.
+o03	technical	llama	Explain how a digital map can still show a driver's position when the phone loses its mobile data connection. Include what might stop working.
+o04	technical	gemini	Explain how a music app can recognize a song from a short recording in a crowded cafe. Include one reason it might return the wrong version.
+o05	technical	codex	Explain why a spreadsheet with a list of postal codes can lose leading zeros during a CSV round trip. Show a small example and a way to prevent it.
+o06	technical	llama	Explain to a new homeowner how a heat pump can warm a room by taking heat from cold outdoor air. Describe what changes in summer.
+o07	opinion	codex	Write an opinion column arguing that small museums should put more of their collections in rotating exhibits. Address the cost of changing displays.
+o08	opinion	llama	Write an opinion piece on whether a city should turn some parking spaces into public seating for the summer. Address one concern from nearby businesses.
+o09	opinion	gemini	Write a short editorial arguing that major film awards should recognize stunt teams. Consider how a new category might affect the risks crews take.
+o10	opinion	codex	Make the case for keeping a local newspaper's letters page even when most readers comment online. Acknowledge one way the editor's choices can distort public opinion.
+o11	opinion	llama	Write an opinion column on whether the last hour of a public library's day should be reserved for quiet study. Consider patrons who come to work together.
+o12	opinion	gemini	Write an essay arguing that neighborhood festivals should reserve some stalls for first-time vendors. Address the case for giving repeat vendors priority.
+o13	business	llama	Write a memo to the staff of a fictional print shop about a four-week trial of a second pickup counter on Fridays. Explain how the manager will decide whether to keep it.
+o14	business	gemini	Write an email to customers of a fictional furniture studio about a delay affecting oak desks ordered in March. Delivery is expected in May but is not guaranteed. Walnut desks are unaffected.
+o15	business	codex	Write a project update for a fictional theatre's trustees. The sound system is installed, training is two weeks behind schedule, and a rehearsal on April 18 depends on the venue being available.
+o16	business	llama	Write a supplier update for a fictional coffee roaster. Explain a switch from 12 to 10 bags per carton for wholesale orders in June. The price per bag will stay the same.
+o17	business	gemini	Write a proposal to a fictional coworking space manager for a two-month experiment with bookable phone booths. Suggest how to measure demand and deal with missed bookings.
+o18	business	codex	Write a note to volunteers at a fictional food pantry about a change to Saturday shifts. Starting June 1, the morning shift starts 30 minutes earlier. The afternoon shift is unchanged. Explain how to request a swap.
+o19	education	gemini	Explain to middle school students why the Moon rises at different times over a month. Include an observation they could make from home.
+o20	education	codex	Explain to a first-year economics student why a sold-out concert can have empty seats. Use a fictional example to illustrate sunk costs and resale restrictions.
+o21	education	llama	Explain to a class of teenagers why a town's average income could rise even if most residents earn the same as last year. Include a simple numerical example.
+o22	education	gemini	Explain to a new gardener how two plants of the same species might flower weeks apart in the same city. Design a simple comparison to explore one possible cause.
+o23	education	codex	Explain why a historical map might leave out an entire neighborhood. Describe two possible reasons and how a student could distinguish between them using another source.
+o24	education	llama	Explain why a shadow changes length and direction throughout the day. Describe an experiment with a stick that students could try outside.
+o25	everyday	codex	Give practical advice for sharing a small kitchen with two roommates who cook at different times. Include a way to manage leftovers without a complicated tracking system.
+o26	everyday	llama	Help someone plan a family reunion when half the guests live far away and the date is still uncertain. Suggest a way to narrow down the options.
+o27	everyday	gemini	Advise a first-time flea market seller on arranging a small table, pricing items and handling the last hour of the day. Assume they have no helper.
+o28	everyday	codex	Advise a reader who wants to start a neighborhood tool library with eight households. Include what to do if a borrowed tool comes back damaged.
+o29	everyday	llama	Suggest how to organize a large collection of printed family photographs when many have no dates or names. Include a way to keep uncertain identifications separate from confirmed ones.
+o30	everyday	gemini	Help someone plan a surprise birthday dinner for a friend who dislikes being the center of attention. Include a backup plan if the guest of honor wants to leave early.
