@@ -2,7 +2,7 @@
 
 The first run targets one Inkling rewrite per draft. Compare it with EcoHuman-1 on the same unseen drafts. Count a success only when Pangram labels the whole rewrite human and review finds no change in meaning. Keep every attempt in the denominator.
 
-For a quick training-data check, run `PYTHONPATH=src python3 scripts/web_batch.py` once with the local training cache. Select the 20 TXT files in `runs/pangram/web-01/` together in the [Pangram dashboard](https://www.pangram.com/dashboard). Leave similarity checking off. The CSV alongside the folder maps the ten draft/original pairs and estimates web credits. These are training examples, so exclude them from the final comparison.
+[Pangram training batches](reports/pangram/README.md) · [Selected training IDs and counts](reports/pangram/training.json) · [Inkling token counts](reports/pangram/inkling.json)
 
 **[Inkling preflight and bias audit](reports/preflight/README.md)** · [Fireworks integration](docs/fireworks.md)
 

@@ -1,0 +1,68 @@
+{
+  "binding_hash": "843b681b9bec032726b6f0e59aecc9b8167177d516ad5387c8524436e71a8756",
+  "revision": "885d78bfca61a7e9a498e33cfa7ad35850533b8c",
+  "manifest": "1065942ce962d86d8930e52749eca58bcfadf934be41915abf0e926f72f50d2f",
+  "sft": {
+    "sequences": 4,
+    "assistant_tokens": 1605,
+    "tokens": 3474,
+    "max_length": 1051
+  },
+  "validation": {
+    "sequences": 20,
+    "assistant_tokens": 9319,
+    "tokens": 19999,
+    "max_length": 1565
+  },
+  "sft_steps": 1,
+  "sft_dev": [
+    "p009",
+    "p030",
+    "p058",
+    "p081",
+    "p098",
+    "p107",
+    "p113",
+    "p127",
+    "p148",
+    "p194",
+    "p216",
+    "p244",
+    "p341",
+    "p348",
+    "p359",
+    "p361",
+    "p386",
+    "p391",
+    "p437",
+    "p460"
+  ],
+  "preference_dev": [
+    "p035",
+    "p047",
+    "p086",
+    "p100",
+    "p156",
+    "p198",
+    "p252",
+    "p281",
+    "p286",
+    "p291",
+    "p293",
+    "p302",
+    "p311",
+    "p328",
+    "p416",
+    "p427",
+    "p428",
+    "p455",
+    "p461",
+    "p488"
+  ],
+  "sft_generator": {
+    "codex": 4
+  },
+  "sft_drafts_with_fewer_words": 0,
+  "sft_sources_with_question_context_flags": 0,
+  "pangram_sft_digest": "699341b18bf99851a4ea4c50bb515115a082f0d573234d28838a40ceec94d63f"
+}

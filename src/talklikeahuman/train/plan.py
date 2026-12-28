@@ -89,7 +89,23 @@ def binding_rows():
     return out
 
 
-def load(path=CACHE):
+def checked_subset(rows, manifest, supervised, dev, meta):
+    ids = [r["family"] for r in rows]
+    if (
+        not rows
+        or ids != manifest["train_ids"]
+        or len(set(ids)) != len(ids)
+        or digest(rows) != manifest["train_digest"]
+    ):
+        raise ValueError("Pangram training export changed")
+    allowed = {r["family"]: r for r in supervised if r["family"] not in dev}
+    for fid, row in zip(ids, rows, strict=True):
+        if allowed.get(fid) != row or meta[fid]["selection"]["generator"] != "codex":
+            raise ValueError("Outside reviewed Codex training split")
+    return rows
+
+
+def load(path=CACHE, *, pangram=False):
     codec = Codec(path)
     files = json.loads(MANIFEST.read_text())["files"]
 
@@ -107,6 +123,15 @@ def load(path=CACHE):
     meta = {x["family"]: x for x in decisions}
     sv = reserve([x["family"] for x in s], meta)
     dv = reserve([x["family"] for x in r[::2]], meta)
+    if pangram:
+        subset = checked_subset(
+            read("data/pangram/sft.jsonl"),
+            json.loads(Path("reports/pangram/training.json").read_text()),
+            s,
+            sv,
+            meta,
+        )
+        s = subset + [x for x in s if x["family"] in sv]
     train, val, twins, probes = [], [], [], []
     for x in s:
         (val if x["family"] in sv else train).append(codec.encode(x["messages"]))
@@ -114,6 +139,8 @@ def load(path=CACHE):
         fid = c[i]["family"]
         if c[i + 1]["family"] != fid:
             raise ValueError("non-adjacent twins")
+        if pangram and fid not in dv:
+            continue
         arms = tuple(pref(rows[i], codec) + pref(rows[i + 1], codec) for rows in (c, r))
         (probes if fid in dv else twins).append(arms)
     sft = list(batches(train, 16, lambda x: len(x.ids)))
@@ -128,32 +155,18 @@ def load(path=CACHE):
             max_length=max(len(x.ids) for x in xs),
         )
 
-    ct, rt = [sizes([x for f in twins for x in f[a]]) for a in range(2)]
-    if abs(ct["tokens"] / rt["tokens"] - 1) > 0.05:
-        raise ValueError("arm imbalance")
     binding = binding_rows()
     tests = [pref(x, codec) for x in binding]
+    audit_rows = subset if pangram else s
     report = dict(
         binding_hash=digest(binding),
         revision=REV,
         manifest=digest(files),
         sft=sizes(train),
         validation=sizes(val),
-        control=ct,
-        reversal=rt,
         sft_steps=len(sft),
-        dpo_steps=len(paired),
         sft_dev=sorted(sv),
         preference_dev=sorted(dv),
-        overlap_baseline={
-            k: dict(Counter(overlap_vote(x) for x in rows))
-            for k, rows in [
-                ("binding", binding),
-                ("control", c),
-                ("reversal", r),
-                ("reversal_dev", [x for x in r if x["family"] in dv]),
-            ]
-        },
         sft_generator=dict(
             Counter(
                 meta[x["family"]]["selection"]["generator"]
@@ -161,11 +174,10 @@ def load(path=CACHE):
                 if x["family"] not in sv
             )
         ),
-        changed_axes=dict(Counter(x["axis"] for x in r[::2] if x["family"] not in dv)),
         sft_drafts_with_fewer_words=sum(
             len(x["messages"][0]["content"].split("\n\n", 1)[1].split())
             < len(x["messages"][1]["content"].split())
-            for x in s
+            for x in audit_rows
         ),
         sft_sources_with_question_context_flags=sum(
             bool(
@@ -175,9 +187,32 @@ def load(path=CACHE):
                     re.I,
                 )
             )
-            for x in s
+            for x in audit_rows
         ),
     )
+    if pangram:
+        report["pangram_sft_digest"] = digest(subset)
+    else:
+        ct, rt = [sizes([x for f in twins for x in f[a]]) for a in range(2)]
+        if abs(ct["tokens"] / rt["tokens"] - 1) > 0.05:
+            raise ValueError("arm imbalance")
+        report.update(
+            control=ct,
+            reversal=rt,
+            dpo_steps=len(paired),
+            overlap_baseline={
+                k: dict(Counter(overlap_vote(x) for x in rows))
+                for k, rows in [
+                    ("binding", binding),
+                    ("control", c),
+                    ("reversal", r),
+                    ("reversal_dev", [x for x in r if x["family"] in dv]),
+                ]
+            },
+            changed_axes=dict(
+                Counter(x["axis"] for x in r[::2] if x["family"] not in dv)
+            ),
+        )
     return Plan(
         sft,
         held,

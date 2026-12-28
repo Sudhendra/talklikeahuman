@@ -1,4 +1,26 @@
-# First Pangram check of the training pairs
+# Pangram training pairs
+
+## Batch two and the supervised dataset
+
+[Batch two IDs](web-02.txt) · [Dataset manifest](training.json) · [Inkling plan](inkling.json)
+
+Batch two contains 50 fresh Codex pairs from the reviewed supervised training pool. I screened excerpts for missing context, including dangling quotes and diagrams. The selection spans all ten communities with uneven counts. These examples come from editing human answers. The batch has 100 text files and 29,533 whitespace-separated words. Allow roughly 349 web credits with per-file rounding. Pangram counts words differently.
+
+For an existing local cache, the files are in `runs/pangram/web-02/`. Select all 100 TXT files in one [dashboard upload](https://www.pangram.com/dashboard). Keep similarity checking off. The CSV outside that folder is the source index. To regenerate missing folders from the frozen cache, run `PYTHONPATH=src python3 scripts/web_batch.py web-01` or use `web-02` for the second batch. Existing folders are protected.
+
+For each completed batch, store the results in `reports/pangram/web-NN.csv` using [batch one's columns](web-01.csv). Use the detail view for percentages. Set review to `contrast` only after comparing the complete pair for meaning and missing context. Any other review value holds the pair out. A missing results file leaves the batch pending. The builder rejects partial files and duplicate IDs.
+
+```sh
+export PYTHONPATH=src
+python3 scripts/build_pangram.py
+.venv/bin/python -m talklikeahuman.train plan --pangram
+```
+
+The builder selects Codex drafts flagged by Pangram whose original scored 100% human and passed review. The four initial pairs are a seed for collecting data. The other two Codex pairs lack context. The Gemini examples remain in the review log. Each local `data/pangram/sft.jsonl` record uses the draft as the user input and the original as the assistant target. Scores, source details and exclusions live in `provenance.jsonl`. Unscored candidates live in `pending.jsonl`. All prose stays outside Git.
+
+Inspect the plan after each rebuild and save the approved output as `reports/pangram/inkling.json`. The Fireworks runner uses this subset with `sft --pangram`, retaining all 20 validation examples. The original preview remains the default without that flag. The [live execution and rights checks](../../docs/fireworks.md) still apply. These training passages are excluded from the head-to-head comparison.
+
+## First Pangram check of the training pairs
 
 December 28, 2026 · Pangram 4.2 · [Per-pair results](web-01.csv) · [Batch selection](../../scripts/web_batch.py)
 

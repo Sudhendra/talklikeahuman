@@ -1,0 +1,17 @@
+{
+  "counts": {
+    "other_generator": 4,
+    "review_hold": 2,
+    "train": 4,
+    "pending": 50
+  },
+  "train_ids": [
+    "p438",
+    "p224",
+    "p134",
+    "p287"
+  ],
+  "train_digest": "699341b18bf99851a4ea4c50bb515115a082f0d573234d28838a40ceec94d63f",
+  "pending_digest": "ad57bc6308acb5e1c2fb54991b3ff154bb62e654ea0d1ba766b00e145efabece",
+  "ledger_digest": "79218bf85a23e4fe5f147e4a33e0951ed8a636503124d60af83326f828d04a98"
+}
