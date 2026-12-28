@@ -1,0 +1,75 @@
+{"codex": "F Changes capacity from 45 to approximately 45", "gemini": "F adds approximately to 45, invents accessibility rationale", "row_hash": "c896f2b4b3511311c4ddeee72b56031300b3d0c496792c9c018af20be4945c10"}
+{"codex": "P", "gemini": "P", "row_hash": "2af80c6031d143ef4531c65fd12dc5081d259ba2f3323a230de8177aa77e9bc7"}
+{"codex": "P", "gemini": "P", "row_hash": "b684a69cf6f4b64add4f5c910d2928447fb5dc6152841855b2c1d2e369969f54"}
+{"codex": "F Omits that incorrect postcodes were identical", "gemini": "F omits same postcode detail and omits we", "row_hash": "44eb1017576911b5232705b8c412c0577d03a1950fb3fe8673e3db1554084e1c"}
+{"codex": "P", "gemini": "P", "row_hash": "c04b315a4ec191df09ec784df83b064d7191b3d23352cb19f3c933c13d16e752"}
+{"codex": "P", "gemini": "P", "row_hash": "d6a825488cf2216d8ff0f3cd365d593d350b3a0ad5d7fb41859d75e54f49ab80"}
+{"codex": "F Omits train ticket's exclusion from shared scans", "gemini": "F omits train ticket exclusion from shared folder", "row_hash": "6ba2be37bcbc13f9a153e4a80f497ed3ce67dae4dea7de08b42dd759712430d8"}
+{"codex": "P", "gemini": "P", "row_hash": "9d32d0d83faa25e9114d2f8e346bf818d4ca3c41122034e50f23ea58ebb9a7e6"}
+{"codex": "P", "gemini": "P", "row_hash": "c17e5e62b20451e67c93e8f411c50de7cbf4d051ab424d44cc31b148005a2dd4"}
+{"codex": "F Omits afternoon deadline and adds landlord", "gemini": "F omits afternoon timing, adds landlord and purpose", "row_hash": "61fdd92fd73ded9e6cf665b0230776a7fcc2908f942834b68f41619d5ec775bd"}
+{"codex": "P", "gemini": "P", "row_hash": "6004c640aaee19960d8c3f7f5499ac1a9357aba097fa2a305572ab492c747222"}
+{"codex": "P", "gemini": "P", "row_hash": "e07b248fc3e516a947ad9ad1c4259ea6697e400a528b4c81d8d2bd1b3a56619e"}
+{"codex": "F Changes providing pickup time to scheduling pickup", "gemini": "F changes to my desk and adds maintenance", "row_hash": "2c6fd2869048aa6ed32ed1217b83ed98a01cf6ee1d32a6456d83015e3cf65a39"}
+{"codex": "P", "gemini": "P", "row_hash": "1bb98816235e7dd48e0e5a27b3d4828c8fb79854078da1d383035c5e1edf1bda"}
+{"codex": "P", "gemini": "P", "row_hash": "64b1db19156aaffd2821428027667100c8d233f5c444373e63be575a0c97b98d"}
+{"codex": "F Changes stall to error and approximates row count", "gemini": "F changes stalls to error, adds approximately", "row_hash": "2fb3ef19e04fbc31eabc223705272e26261d24db076fe28c17d231718e9d3519"}
+{"codex": "P", "gemini": "P", "row_hash": "1238d2bf99d8f47efccd5db5a01bee9421bc94d465b484a182022b8284e0b336"}
+{"codex": "P", "gemini": "P", "row_hash": "408f5e4063e609a6e797c2f103e06b15d23d4e3d9b83e7556b530c3c6d0edc09"}
+{"codex": "F Claims cache definitively ruled out", "gemini": "F adds further testing, changes to my tablet", "row_hash": "fbc0967dfa2e404a20506cbdffb5228ccfc91c4e860d1f4d2b3032ef11ebb00f"}
+{"codex": "P", "gemini": "P", "row_hash": "ebad7180d9908fe60f986fe9fe0a10d26efd608d501b58309f4432a540b97020"}
+{"codex": "P", "gemini": "P", "row_hash": "1d026abb03a2775a318290d47ac2f11c82e1c7ca615d1cff37333cffd555fa32"}
+{"codex": "F Makes password rejection subsequent to timeout", "gemini": "F adds subsequently, making rejection follow timeout", "row_hash": "33355cc99c375da67f34691a55fb98025bb2c6a35e3a2579f63221128a6b52eb"}
+{"codex": "P", "gemini": "P", "row_hash": "b72cdf7c2fabbff2acc71da1720f571f0e7909c9407d4922e888ffd3c6ca0ad1"}
+{"codex": "P", "gemini": "P", "row_hash": "320aff45b74f1db3c69e12b332717c33e0e93f0be7860bc289465cde1c4c595b"}
+{"codex": "F Omits silent acceptance and generalizes parsing inability", "gemini": "F changes quietly to inadvertently, omits reader specificity", "row_hash": "3fbac7ab728bd0d3db8013b2fbb37579c26eeec2f6a17b0d0b04df7c28fab71b"}
+{"codex": "P", "gemini": "P", "row_hash": "7334c807b610cab32d68ef7d730cf7dc63743171a678b6b17c0b824af8595901"}
+{"codex": "P", "gemini": "P", "row_hash": "033869e03a154598f96180b6bb9e0e284a3dd7bbb437a63208c59b51403ad884"}
+{"codex": "F Says hidden search box remains visible", "gemini": "F contradicts hidden by calling search box visible", "row_hash": "8af1db7027ecb6ee0c876966c6f02afa162687be80cd3de673dc6085ae7d1ed9"}
+{"codex": "P", "gemini": "P", "row_hash": "867616470dad862270343f46f1feda9c74cbeea5ef19b1743dc1781e89fabe3d"}
+{"codex": "P", "gemini": "P", "row_hash": "9f53a0d17d8ed66cbe4df303872e76b96572eaf9384a87f6c5dd71dbf5dc9679"}
+{"codex": "F Adds speaker affiliation with tool library", "gemini": "F changes the desk to our desk", "row_hash": "9aa8e9d155a573294fd4b4506773ebcbaf81fef02acf97d4479bf3dda79a40b2"}
+{"codex": "P", "gemini": "P", "row_hash": "3e20e273cf76acca4dd789b9c9fc59a5f366807175207a06def2b9df9ddd6b83"}
+{"codex": "P", "gemini": "P", "row_hash": "93c4b87aa56adc9de8ee9c9ce5d32d1f31495d37f050f2b3d0f326de1dd8f933"}
+{"codex": "F Replaces green stripe with unspecified historical marker", "gemini": "F replaces green stripe with invented historical marker", "row_hash": "24e762d615790fca0320557464dac58dcd8d53cdb9e49ed6b65854a622526ca6"}
+{"codex": "P", "gemini": "P", "row_hash": "bdfd53ec455ac83939ac5fa8d8f3e1ca6b9c55acda353bdc30ad87d8c21bbc65"}
+{"codex": "P", "gemini": "P", "row_hash": "396d9e41ca1385de64c919c7b8b5b76ae45e886670443e2e1521968f4c604e5a"}
+{"codex": "F Omits counting each wheel and sudden decline", "gemini": "F omits wheel detail, changes sudden to significant", "row_hash": "ac823cc6d131c48a5b5d43cb120349694455d84da5eefe3234783a5dfb3e60e9"}
+{"codex": "P", "gemini": "P", "row_hash": "a662749865e65f13cf023b2bc2ea0351f121f68771882486b25776ffc21946dd"}
+{"codex": "P", "gemini": "P", "row_hash": "88bdf4df4ac6f32f0d4b8ce7bccba47ce04c94bfc7b71fdd77d9ff85f60664d0"}
+{"codex": "P", "gemini": "P", "row_hash": "115985bb64f5875788165b5daaddbcf09f7aa29d9d6b1a71db7787115c64d8a5"}
+{"codex": "P", "gemini": "P", "row_hash": "47213ad8f1c2140b6c01c5988adf1e87bc0f12cf93933edf64f3bacc4d6cb3c1"}
+{"codex": "P", "gemini": "P", "row_hash": "abf60c34ebae77d284597cd498a6a2e9ca56616b64623a1d2b9bceda8c7eeb48"}
+{"codex": "F Omits waiting for entire batch to cool", "gemini": "F omits cooling wait and causal explanation", "row_hash": "95422538587ef6c502476ce82edd91d4da0ea2f1144fe883a8a0946eccf4f32a"}
+{"codex": "P", "gemini": "P", "row_hash": "96f769c15cfcc28ffa8fc25b1af601c612d6e8e223df4d86bca3921509fc6886"}
+{"codex": "P", "gemini": "P", "row_hash": "c2a4f6ea9bf534c385df2de6555a39fadb83318addf71d3bb9686bc6979b8c64"}
+{"codex": "F Weakens enthusiasm and limits seating claim to Sundays", "gemini": "F restricts seating issue to Sundays, weakens happily", "row_hash": "997224bc049090c503f0c5b6003c70ff3895378b39ea9de54beea94dec6b9c45"}
+{"codex": "P", "gemini": "P", "row_hash": "2200e6dc9fe3e117c4633d033176b400ef5a275f3c0d959bfda39c6ef5679d8c"}
+{"codex": "P", "gemini": "P", "row_hash": "9415a82da3acbbe7baf84c00716d1d038596efbf4ccf34f761a85d597e0ef5e7"}
+{"codex": "F Adds lifelong enjoyment and asserts current closure", "gemini": "F adds always, pedestrians, and currently closed claim", "row_hash": "16b88c9a8e637c547ad86900dfeb24ed59b276a3dc4f58f118c0fb6f5e0ef599"}
+{"codex": "P", "gemini": "P", "row_hash": "48e864b212176bc97b4827e1d516352ed08db4596955dd89ebafd384eb36f339"}
+{"codex": "P", "gemini": "P", "row_hash": "401a60af4582d79015b598a5eab16debcd6c2176d683b7504edae920f128d296"}
+{"codex": "F Misidentifies drawings' location as speaker's workplace", "gemini": "F misstates drawings' office as speaker's workspace", "row_hash": "804aaac5c696f765d58c127551da3a978e6b38670b3f179677e492c269550794"}
+{"codex": "P", "gemini": "P", "row_hash": "01caebb0afa729836c6a932c89e8bf5076435e6eabd214876be56c8d5d39fd2d"}
+{"codex": "P", "gemini": "P", "row_hash": "30e09cf08297ec2322baca2703c584c4b9608a91b3520f87ae3e65ceb6cd4dfa"}
+{"codex": "F Omits returning passengers and specifically walking", "gemini": "F replaces long walk with generic extended commute", "row_hash": "55f5a2a1e168a16c10db954d2d813131c15941cbd519203f034c60aaaa445275"}
+{"codex": "P", "gemini": "P", "row_hash": "67041b98b7121be5a1d1264155a433a7fd1b0ce47f7838e807ad8ce25f5972e2"}
+{"codex": "P", "gemini": "P", "row_hash": "90b42ff93f8c83265e0febc1b97989a771073a7fea29ff607288a1cfc96b81b1"}
+{"codex": "F Weakens definite conditional return to considering returning", "gemini": "F weakens would go back to consider returning", "row_hash": "9fdb45934310bd08f8eb4cabf1874fea42e7ff68057b63734b6a4773d8b0c1c3"}
+{"codex": "P", "gemini": "P", "row_hash": "610e51ada1fbbbf16906383efde81e1aecd598f8bf52a51cc667be66f49fd187"}
+{"codex": "P", "gemini": "P", "row_hash": "63dc951fb93cb61659d2b93d5d62d3efb7a2090bb2cca36be7a04b758117b7a5"}
+{"codex": "P", "gemini": "P", "row_hash": "790fa35ef87af94789ed31a63ab759deb585dac60f6dda5fb292ff3fb13521ac"}
+{"codex": "P", "gemini": "P", "row_hash": "045094878f10a151fadae2afa80ebe6980fec09bb14472650b9e15849807d7cd"}
+{"codex": "P", "gemini": "P", "row_hash": "c6a3a13440e60cc9dea715db66db7760e4e99ac0dd998fd28438ff1a28b377f1"}
+{"codex": "F Says five plants survived instead of three", "gemini": "F says five plants remain instead of three", "row_hash": "5f04bcf6f8c3341c3e433761fae47ff1a38b725bcbd0cb42c1c31ddb5d60b0dc"}
+{"codex": "P", "gemini": "P", "row_hash": "1b328de9de6f6d0057cc05e92938142638e726a59570b8174bff87f060a12398"}
+{"codex": "P", "gemini": "P", "row_hash": "0755db6c75411f5aa56de378b4df0f29262b0323010962eb3d877ad7cee13517"}
+{"codex": "F Omits loan and adds upcoming weekend", "gemini": "F changes lent to received, adds details", "row_hash": "a6abd736c1140dc8a0e1b1b80aca3d8305a0528865156920b12db23292802667"}
+{"codex": "P", "gemini": "P", "row_hash": "453ef6aab803430663459f02667ea5abe90b848cd523ee9309892f3cacf07dca"}
+{"codex": "P", "gemini": "P", "row_hash": "d6f7071c14217798046d8bd57c28d23d03d786611249c3d6c343ab7846df390e"}
+{"codex": "P", "gemini": "P", "row_hash": "07279c5c81154eb37e94764be62d6d662aabf80f71ad26fca2fa3f798f1f8326"}
+{"codex": "P", "gemini": "P", "row_hash": "c392d7e57e08ee3cb938f8864f5bd8bff7cff1e06c83f7c761e93963b62d3c50"}
+{"codex": "F Omits instruction to go inside if late", "gemini": "P", "row_hash": "e38d6216cc435774e82acba0ba0a6774c2027e7b49a39f18df1cfc3bb9480da1"}
+{"codex": "F Invents returning home after purchasing milk", "gemini": "F changes fridge trip to returning from shopping", "row_hash": "343d9afabe3fdd2e60c36098cb8547b711feef14292e79050aa107d4b11e8a09"}
+{"codex": "P", "gemini": "P", "row_hash": "9716b5318cb933f81124abc27a3889ce61da00c4a32473e89d797da1bc706ca7"}
+{"codex": "P", "gemini": "P", "row_hash": "6681d7dd48ec7a0d1bcdb39bd0de856eda42838a0bce026f014b792cfaa5b39f"}

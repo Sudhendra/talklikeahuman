@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "provider": "local",
+  "seed": 42,
+  "inputs": "35b5299366cc9cd6d4b3674baac657b9187e93672955977d407a0ff7f859ad21",
+  "default_prompt": "Rewrite the draft in natural, clear English. Keep its meaning, tone, factual details, qualifications, quotations and structure. Do not add information. Return only the rewritten draft.",
+  "model": "llama3.2:3b",
+  "limit": 2048,
+  "temperature": 0.45
+}

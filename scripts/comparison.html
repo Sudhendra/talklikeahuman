@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talk Like a Human · Generator review</title>
+<style>
+*{box-sizing:border-box}body{background:#f8f7f1;color:#202b2b;margin:0 auto;max-width:1300px;padding:4vw;font:16px/1.5 system-ui,sans-serif}h1{font:normal clamp(36px,5vw,68px)/1.08 Georgia;margin:14px 0}header{border-top:4px solid #203c37;padding-top:18px}small,.tag{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.07em;text-transform:uppercase;color:#355c55}h2{font-size:22px;margin:30px 0 10px}p{max-width:85ch}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:10px;text-align:right;border-bottom:1px solid #d2d6cd}th{font-size:13px;vertical-align:bottom}td:first-child,th:first-child{text-align:left}td:last-child{background:#dfede1;font-weight:650}nav{display:flex;gap:9px;flex-wrap:wrap;align-items:center}button,select{font:inherit;font-size:14px;background:#fff;border:1px solid #b6c4bd;border-radius:6px;padding:8px;color:inherit}button{cursor:pointer}button:hover{background:#dfede1}button:disabled{opacity:.45}blockquote{padding:18px 22px;margin:16px 0;background:#ebe9de;font:20px/1.45 Georgia;border-left:4px solid #a9965a}section{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}article{background:white;padding:18px;border:1px solid #d5dbd3;border-radius:7px;overflow-wrap:anywhere}article p{white-space:pre-line}article div{font-size:14px;margin:8px 0}article b{display:block;font-size:18px}strong{color:#256446}.fail{color:#a3482d}footer{margin-top:30px;font-size:14px;color:#515b55}#count{margin-left:auto}.scroll{overflow:auto}table{min-width:550px}@media(max-width:780px){section{display:block}article{margin-bottom:10px}#count{margin-left:0}}
+</style>
+<header><small>Talk Like a Human &nbsp; / &nbsp; Pilot 02 &nbsp; / &nbsp; 28 Dec 2026</small>
+<h1>Which drafts are worth keeping?</h1>
+<p>25 synthetic passages, four prompts and three generators. Both reviewers assessed meaning and grammar without seeing generator names. Select a prompt to compare its yield and inspect the drafts below.</p></header>
+<nav><select id="subset" aria-label="Summary prompt"></select></nav>
+<div class="scroll"><table><thead><tr><th>Generator</th><th>Gemini pass</th><th>Codex pass</th><th>Both pass</th><th>Median edit</th><th>Eligible</th></tr></thead><tbody id="summary"></tbody></table></div>
+<p>Eligibility requires two passes, the original anchor, 70–130% of source length and at least 10% word edits. This screen estimates usefulness for a rewrite dataset. It does not measure authorship.</p>
+<h2>Compare the same passage</h2>
+<nav><select id="source" aria-label="Source passage"></select><select id="variant" aria-label="View prompt"></select><button id="back">← Previous</button><button id="next">Next →</button><span id="count"></span></nav>
+<blockquote id="ref"></blockquote><section id="cards"></section>
+<footer>F indicates a meaning change. G indicates broken prose or extra commentary. Introductory wrappers were removed for grading. Raw outputs appear here. Model judges can share biases. These short passages have no independent human ratings.</footer>
+<script>
+const data=__DATA__;
+const el=id=>document.getElementById(id), names={llama:'Llama 3.2 3B',gemini:'Gemini Neon High',codex:'Codex · GPT-6.3 Astra'}, prompts=['Bureaucratic','Wordy assistant','Light formal','Polished email'];
+const add=(tag,parent,text,cls='')=>{const child=document.createElement(tag);child.className=cls;child.textContent=text;parent.append(child);return child};
+el('subset').add(new Option('All prompts','all'));
+prompts.forEach((name,i)=>['subset','variant'].forEach(x=>el(x).add(new Option(name,i))));
+data.refs.forEach((s,i)=>el('source').add(new Option(s.id+' · '+s.domain,i)));
+function table(){
+ const body=el('summary'),v=el('subset').value;body.replaceChildren();
+ for(const [key,name] of Object.entries(names)){
+  const model=data.results[key], stats=v==='all'?model.overall:model.prompts[v],tr=add('tr',body,'');
+  for(const x of [name,stats.gemini_pass,stats.codex_pass,stats.both,Math.round(stats.median_edit*100)+'%',stats.usable+' / '+stats.n])add('td',tr,x);
+ }
+}
+function render(){
+ const i=Number(el('source').value), s=data.refs[i], v=Number(el('variant').value);
+ el('ref').textContent=s.reference;el('count').textContent=(i+1)+' / '+data.refs.length;el('cards').replaceChildren();
+ for(const [key,name] of Object.entries(names)){
+  const r=data.rows.find(x=>x.model===key&&x.source===s.id&&x.variant===v),a=add('article',el('cards'),'');
+  add('b',a,name);add('small',a,Math.round(100*r.edited)+'% word edits · '+r.ratio.toFixed(2)+'× length');
+  add('p',a,r.text);
+  for(const j of ['gemini','codex'])add('div',a,(j==='gemini'?'Gemini':'Codex')+' review · '+(r[j]==='P'?'pass':r[j]),r[j]==='P'?'':'fail');
+  const flags=[!r.both&&'review',!r.anchor&&'anchor',r.edited<.1&&'near copy',(r.ratio<.7||r.ratio>1.3)&&'length'].filter(Boolean);
+  add('strong',a,r.usable?'Eligible':'Excluded · '+flags.join(', '),r.usable?'':'fail');
+ }
+}
+el('subset').onchange=()=>{if(el('subset').value!=='all')el('variant').value=el('subset').value;table();render()};
+el('variant').onchange=()=>{el('subset').value=el('variant').value;table();render()};
+el('source').onchange=render;
+for(const [id,d] of [['back',-1],['next',1]])el(id).onclick=()=>{el('source').value=(Number(el('source').value)+d+data.refs.length)%data.refs.length;render()};
+el('source').value='21';el('variant').value='3';table();render();
+</script></html>

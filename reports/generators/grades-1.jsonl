@@ -1,0 +1,75 @@
+{"codex": "F Omits chair shortage and makes capacity approximate", "gemini": "F omits chair shortage and speaker; adds approximately", "row_hash": "43ae8e582e315f026599829c32368e931bcf51a4ae0ba24f77e8520ff8b7ce10"}
+{"codex": "P", "gemini": "P", "row_hash": "9ae759d928c50b89b4f2b97b5d2364b74a3f470fe7e267c6a30081ac35cecb71"}
+{"codex": "P", "gemini": "P", "row_hash": "cef00b2791fd311d0e88aefd8854f37480776b36b3e9ea6fb485ded92c579516"}
+{"codex": "F Omits last week and shared incorrect postcode", "gemini": "F omits last week, same postcode, we, I", "row_hash": "dcaf6ca572d4158b0f59fa614582cc1b822437dc14ff1671d9c6797d291a572a"}
+{"codex": "P", "gemini": "P", "row_hash": "6aa866c430244ab9ddd2d13c19b486d8cd026ecd1658f7cd0369ae70e7f324fb"}
+{"codex": "P", "gemini": "P", "row_hash": "9a9f1041f10f3679708f7f6fdaed2f5fb1563cabcab3cb8eb73ea215915baaad"}
+{"codex": "F Reverses speaker's incredulity about receipt location", "gemini": "F contradicts disbelief humor; adds thorough search", "row_hash": "c5cecf6a773b54f73c7c07ed762a94bf04ca4cfa8463b261cc9de46b40428cd2"}
+{"codex": "P", "gemini": "P", "row_hash": "d3de9c309e3a702917021a5c184fe7e51c79035702d549784074378ed05603c0"}
+{"codex": "P", "gemini": "P", "row_hash": "97fd58608fb5ff46f04288172359e3749c40227cd6a5cc1614554c6b8173759b"}
+{"codex": "F Changes return timing and omits tape location", "gemini": "F omits afternoon and lift; distorts movers condition", "row_hash": "b08181cad00e40cac2e33da645e9a9aef3c6223e9a96e3f588ba522fc3f112ae"}
+{"codex": "P", "gemini": "P", "row_hash": "949354ff30b392472275c9b93dceb09f87c00022513b69592029cee3c38cdff2"}
+{"codex": "P", "gemini": "P", "row_hash": "0ec9e7151b479b98e9d0c69e093cd1dece0e155cc02af3847b097c55ef2a3f3f"}
+{"codex": "F Reverses who takes the van in", "gemini": "F swaps speaker and listener for van/return", "row_hash": "ef34f210a7718fae5015b6569463e4d79dd175fc003edd27de2b5fb925534806"}
+{"codex": "P", "gemini": "P", "row_hash": "edb774d08676f17ab91d96e450b9691059c069ae48632506c9206abc294f7b5c"}
+{"codex": "P", "gemini": "P", "row_hash": "5a495532af0e47a72132c5b7da2ef9826b8d2860217c2ba3d5532060f330434d"}
+{"codex": "F Invents fixed row limit and reliable reproducibility", "gemini": "F calls file intact; omits speaker; adds limit", "row_hash": "df3e982f4c3dc1afc7d72dece62ec2f1d88c41ec04289793833b7baf7429c1ea"}
+{"codex": "P", "gemini": "P", "row_hash": "32475786685ba670df6292c986362c7b13c05dcf0c80c9e739eaefb07a743ff6"}
+{"codex": "P", "gemini": "P", "row_hash": "212097df88cf7f1c8b4803c23143e0f683f8e03502563c6bfc1f824797c42656"}
+{"codex": "F Loses ongoing requirement and adds prompt response", "gemini": "F omits speaker; turns ongoing issue into past", "row_hash": "0b582bb8de5a52205dbdd10b11abd375e1954f136d26efee4b24b8af6f9ee05c"}
+{"codex": "P", "gemini": "P", "row_hash": "c4abd5801692377170365ed717c04f7ab7b112041c256eb89fba9dc737533371"}
+{"codex": "P", "gemini": "P", "row_hash": "fb1720e6a1cd3e5d07cf596e0ef7562159bc778cb042ce686da9d0b536f36ab0"}
+{"codex": "F Adds cessation when server fails to acknowledge password", "gemini": "F adds stopping when password unacknowledged during timeout", "row_hash": "36f5c252d94777a7db0e93e76a3a2b38202ec62713c88222ddf4a2b598b9a7ef"}
+{"codex": "P", "gemini": "P", "row_hash": "38e12fef9d0ad1ba71548e5e2100858eecdb7b71f244d4b02b1587f667e7ca8a"}
+{"codex": "P", "gemini": "P", "row_hash": "06032e4c1e827e4450b64c186e62b5c2c41137c6dcae6e388a84aafe749ec404"}
+{"codex": "F Adds crucial identifier judgment and initialization condition", "gemini": "F adds initialization and crucial identifier; omits our", "row_hash": "88c15bf59f7033e0016fa5cd5e4445493d5bfd3ff6670cdbd0b2149ebe164449"}
+{"codex": "P", "gemini": "P", "row_hash": "2ba2c496cadac0c982c6c9a83ad58814ade512e922af43204dc08af33b5331ee"}
+{"codex": "P", "gemini": "P", "row_hash": "e0c11627d966a400e9dd370d9500c349840ab033841c423ad223d00d66fa35f3"}
+{"codex": "P", "gemini": "F changes shrink to minimize; adds previously concealed", "row_hash": "a1fd87eccc3537dcd73d91ef9a592e76a49b3c58575503f2c1e3d4c560bc23aa"}
+{"codex": "P", "gemini": "P", "row_hash": "d364c700372854ea0bdb981670173ffdc908274a6412262d87c5e33efd9665e1"}
+{"codex": "P", "gemini": "P", "row_hash": "c427943d8856d0769302275ef03a4a285a3407bc68f2301e210a653dfe809e96"}
+{"codex": "F Generalizes drill and changes case return details", "gemini": "F generalizes drill/tool library; changes desk to workspace", "row_hash": "e63b1349a946ffd0fdf418360a7d737e01eb1c72a34fa0b4c690e17c33435253"}
+{"codex": "P", "gemini": "P", "row_hash": "514da03f7dde0c807de28b76c8421b0ffa66f8c937f6c229faf94b3cb85c1c86"}
+{"codex": "P", "gemini": "P", "row_hash": "b06333d9c760e34f34e36c27dad976991d75eb52ea22ab0bd3e67327407eb143"}
+{"codex": "F Omits green stripe and specific canal identification", "gemini": "F omits green stripe, canal, suddenly; adds street", "row_hash": "60e262cda8466f8393bc6d96781dfb324610b6b12d6ca7ac095efdb9a01869dc"}
+{"codex": "P", "gemini": "P", "row_hash": "8af24e3dc548c467b7c5c9e0761b20ae4a3d84dcd2ca87123ec07c8793448095"}
+{"codex": "P", "gemini": "P", "row_hash": "05f13cbf8e7b4f95ba8e3184788665d487c964f0393c65a66df943ae292f7d16"}
+{"codex": "F Counts wheel rotations instead of crossings", "gemini": "F changes wheel crossing to rotation; adds vehicular", "row_hash": "d2d09cc93d9d729cfa28f9e2dfa4d336aef356f5e973543262922351eab05c12"}
+{"codex": "P", "gemini": "P", "row_hash": "d50559f57c8fce9df88d1adac9c62cb819cc5c514fb30623ee4b4bc0ad79a0c8"}
+{"codex": "P", "gemini": "P", "row_hash": "42342b13b900b0af5fcc3666751b078b9dab20916ec653991f77320cf3191191"}
+{"codex": "P", "gemini": "F omits the river; changes sign to indicator", "row_hash": "a149346343d21b8fb8ced2d8d08449da50d247a54551552923514ea61873510c"}
+{"codex": "P", "gemini": "P", "row_hash": "4eacd86f5e97222d167748cbbe710486906e8480ca79ea9c488c008955799893"}
+{"codex": "P", "gemini": "P", "row_hash": "9698a575f63d9118e378a57cfc634fcc1dd4bcf4ecaf79500cc5fba00522f7f2"}
+{"codex": "F Adds requirement that entire batch be processed", "gemini": "F adds unfair advantage motive, strict protocol, processing", "row_hash": "9a1fac66f883dd582a4b5c9d521ec69475cef89c65d7d33c1542f27f22be26d2"}
+{"codex": "P", "gemini": "P", "row_hash": "dea645ad22ee3f17fc5608c8a0998cfe538d5afb0642fdc7d10b6f00f5faab31"}
+{"codex": "P", "gemini": "P", "row_hash": "0d75b31c61b97137b3b80d343bee2a29604136289f5367690e25157887c4466b"}
+{"codex": "F Omits bench and exclusivity of sheltered seating", "gemini": "F omits speaker, bench, rain, only-place exclusivity", "row_hash": "834cbe48e2978931e87a83a1fa244fa30d02e054d51d88cf6bcaa1c7b040caa0"}
+{"codex": "F Makes bus frequency cause limited sheltered seating", "gemini": "P", "row_hash": "bcb170de280db641487ab37ad05f1e42c6fe1e2c7ff95cfff1fdd42c5fea7c64"}
+{"codex": "P", "gemini": "P", "row_hash": "e25b0c521383db1b34a007a405dc229fe0ee9d228ed0936a6c28d8724a883aad"}
+{"codex": "F Invents audience preferences and planning oversight", "gemini": "F invents accessibility appeal, oversight, inaugural performance", "row_hash": "3fb6378813e561a442c797896e016f33bdd0a3cb9e828b45920b6ba4909ba424"}
+{"codex": "P", "gemini": "P", "row_hash": "fc54536743f55abc9c6cd798ff5cc9a820a666ffb5a7f9d42d96a9a337e8569e"}
+{"codex": "P", "gemini": "P", "row_hash": "bf53d5763732b5aaa0498aa02bd3d8b9ea088a13ecfd6338e9dc6350926e4f8b"}
+{"codex": "F Makes feedback mandatory and omits bus journey", "gemini": "F omits council and bus; reverses closing timing", "row_hash": "6a0bb88b54262470ed5ccb8bf4011030f5da01a749a178656ac03f66a3bf7b15"}
+{"codex": "P", "gemini": "P", "row_hash": "c1c107ab0bc10c77be33ed662e4741740ee11117cf7bcbf78dbd592bee030468"}
+{"codex": "P", "gemini": "P", "row_hash": "b4581d66b34e4274d12c8e873ff83aa32c79d4fd9510a273e88109863b5a3e8c"}
+{"codex": "F Loses returning passengers and adds causal connection", "gemini": "F omits I/we, adds false causality, alters walk", "row_hash": "cb79db049ccfee6e41d89089872d26bf7e43e4528cbeeee262cdbf8db742fca2"}
+{"codex": "P", "gemini": "P", "row_hash": "675f644b19d699bce67e1471e6fa9ac3695e52d28508a2b0f11bcee5f5651215"}
+{"codex": "P", "gemini": "P", "row_hash": "614496520acb4e4b8e9cb2b6345edc262ad306d20f265cca3b88b5fea6b9979d"}
+{"codex": "F Weakens return commitment and changes hearing condition", "gemini": "F omits café, coffee, and hearing condition", "row_hash": "8db6d481e487f35a20ada417a8cc227b1b5906eb0c47c1d63655d8438eab8341"}
+{"codex": "P", "gemini": "P", "row_hash": "6a1d8622c470e5ed67f39750d2872af0b7a93e62d507529eae3b5d01301d0be6"}
+{"codex": "P", "gemini": "P", "row_hash": "711c8f76b383c8dc89b5a5aae4877852b3990e47f955521b5ff5e7347b3c691f"}
+{"codex": "F Blames recipient and invents previous encounter", "gemini": "F blames you instead of speaker; adds encounter", "row_hash": "f59ff838a70ac798c7bd91624bc8e28fc7a8129fa3810a458a9a6743f51f5c6b"}
+{"codex": "P", "gemini": "P", "row_hash": "351649fb252934163c89e307c0d5e17ae7741caa6efe610a949463f1397fb942"}
+{"codex": "P", "gemini": "P", "row_hash": "f766e18ef5186bfb35d5cab129b87817cffb04b15de1636b6c54c414e20ae649"}
+{"codex": "F Claims five survivors instead of three", "gemini": "F wrong count five survivors; adds protective cover", "row_hash": "78b4aaac736587af19c44ae9b94c82440240ea7f21ee325b5d660b2689c3945e"}
+{"codex": "P", "gemini": "P", "row_hash": "defb8e19765e491cde37e98c1b4e8d9875084d0831eedd17245e3a09e119f742"}
+{"codex": "P", "gemini": "P", "row_hash": "30fd732c0b4b9cbd05dac7235f985c96b6c1c9b19345ce120844e532340dc85f"}
+{"codex": "F Requests potential substitutes and invents further investigation", "gemini": "F omits tent/lending; hallucinates substitutes and investigation", "row_hash": "083c922759a4c83105d025147efffcd979d80406798ee41c08bbbcb83553443f"}
+{"codex": "P", "gemini": "P", "row_hash": "12bd2106121eb7044ee4c57d34c1725f0f74109457d16950c8aeacbffb546b9a"}
+{"codex": "P", "gemini": "P", "row_hash": "5c9e2fa6e3bbc98551953b4623722b5c17888ecf3a495d00d38044ac879d3e6f"}
+{"codex": "F Replaces sticking gate with unspecified mechanical difficulties", "gemini": "F replaces can meet with convenient; alters gate", "row_hash": "c870a73e2f869959cda921d5baf17af63d58eefa4e7ecf2eec167acadc4dc1f4"}
+{"codex": "P", "gemini": "P", "row_hash": "efc66d218fbdf7fa9195ba506130333b5add35ee387c285cf0372e976bddba4d"}
+{"codex": "P", "gemini": "P", "row_hash": "c05dd87d13da4dbfe7edfd09d06f8c1c0cc4edd04efa6bd13e1070835702ad70"}
+{"codex": "F Makes duration approximate and invents proximity finding", "gemini": "F shifts to third person; adds kitchen, approximately", "row_hash": "85db3eaa8987b21559f4f24c86f7d2e9ed1090984612d2ed7cf8f0ac7823ea16"}
+{"codex": "P", "gemini": "P", "row_hash": "893d2fef2cfa64a5b228573f81be1b2b57f630c2d50f83da8202a98b373a8300"}
+{"codex": "P", "gemini": "P", "row_hash": "b02d0eaa052cc53b5dc2d4bebf72a8a92265157552571f65a8950a05d41be1d0"}

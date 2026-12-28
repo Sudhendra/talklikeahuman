@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Talk Like a Human · Source review</title>
+<style>
+*{box-sizing:border-box}body{max-width:1680px;padding:28px 3vw 60px;margin:auto;background:#f8f7f1;color:#183631;font:15px/1.45 system-ui,sans-serif}
+header{border-top:4px solid #183631;padding-top:18px}h1{font:normal clamp(32px,4.4vw,64px)/1.1 Georgia;margin:12px 0}
+small,b,output{font:600 12px/1.45 ui-monospace,monospace;letter-spacing:.055em;text-transform:uppercase}
+a{color:#25655a;text-underline-offset:3px}nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:20px 0}
+button,select,input{padding:8px;border:1px solid #aebfb6;border-radius:5px;background:white;font:inherit;color:inherit;max-width:100%}
+button{cursor:pointer}button:disabled{opacity:.35;cursor:default}button:enabled:hover{background:#d7eae0}
+output{margin-right:auto}main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+article{background:white;padding:20px;border:1px solid #dddcd1;border-top:3px solid #83968c;border-radius:4px;overflow-wrap:anywhere}
+article:first-child{background:#f0eedf;border-top-color:#b39451}
+h2{margin:6px 0 8px;font-size:22px}article p{margin:0 0 6px;font-size:14px}article div{min-height:165px}
+article section{white-space:pre-wrap;font:17px/1.55 Georgia,serif;border-top:1px solid #dedcd2;padding-top:16px}
+mark{background:#ffdf8c;color:inherit}b{padding:4px 7px;border-radius:4px;background:#e7e8e5}
+.good{color:#145d40;background:#d6efdc}.bad{color:#872e12;background:#fce5da}
+footer{border-top:1px solid #c5c9bf;padding-top:16px;max-width:92ch;font-size:14px}
+@media(max-width:940px){main{grid-template-columns:1fr}article div{min-height:0;padding-bottom:18px}body{padding-top:16px}}
+</style>
+<header><small>Talk Like a Human &nbsp; / &nbsp; 500 source pairs</small>
+<h1>How much changed?</h1>
+<p id="summary"></p></header>
+<nav aria-label="Review filters">
+<select id="status" aria-label="Review outcome"><option value="audit">100 audited pairs</option><option value="both">Both eligible</option><option value="codex">Only Codex eligible</option><option value="gemini">Only Gemini eligible</option><option value="neither">Neither eligible</option><option value="split">Reviewers disagree</option><option value="failed">Failed a text check</option><option value="pending">Unaudited</option><option value="all">All pairs</option></select>
+<select id="domain" aria-label="Community"><option value="">All communities</option></select>
+<input type="search" id="find" placeholder="Source ID or phrase" aria-label="Search source or ID">
+<output id="count" aria-live="polite"></output><button id="prev">← Previous</button><button id="next">Next →</button></nav>
+<main></main><footer>The highlighted anchor is a literal string check. Edits measure normalized word distance. Eligibility requires both model reviewers to pass the draft, one exact anchor, 70–130% of source length and at least 10% word edits. Each service reviewed its own and the other service’s drafts with names hidden. An unaudited draft has no fidelity verdict. Source license labels refer to current posts. Verify the original revision and applicable terms before reuse.</footer>
+<script type="application/json" id="pairs">__PAIRS__</script>
+<script>
+const $=id=>document.getElementById(id), all=JSON.parse($('pairs').textContent), main=document.querySelector('main');
+const eligible=r=>r.audit && Object.values(r.candidates).every(c=>c.eligible)&&r.distinct;
+$('summary').textContent=all.filter(eligible).length+' of 100 audited sources yielded two distinct eligible drafts. The other 400 sources have automated text checks only.';
+for (const site of [...new Set(all.map(r=>r.domain))].sort()) $('domain').add(new Option(site,site));
+let subset=[],i=0;
+function match(r) {
+ const a=r.candidates.codex,b=r.candidates.gemini;
+ const q=$('find').value.toLowerCase().trim();
+ if($('domain').value && r.domain!==$('domain').value || q && !(r.id+' '+r.reference).toLowerCase().includes(q))return false;
+ return {audit:r.audit,both:eligible(r),codex:a.eligible&&!b.eligible,gemini:b.eligible&&!a.eligible,neither:r.audit&&!a.eligible&&!b.eligible,
+ split:r.audit&&[a,b].some(c=>(c.votes.codex==='P')!==(c.votes.gemini==='P')),failed:!a.surface||!b.surface,pending:!r.audit,all:true}[$('status').value];
+}
+function el(root,tag,s=''){const n=document.createElement(tag);n.textContent=s;root.append(n);return n}
+function link(root,url,title){const a=el(root,'a',title);a.href=url;a.target='_blank';a.rel='noopener noreferrer'}
+function passage(root,text,anchor){
+ const parts=text.split(anchor),target=el(root,'section');
+ parts.forEach((p,n)=>{if(n)el(target,'mark',anchor);target.append(p)});
+}
+function draw(){
+ main.replaceChildren();$('prev').disabled=i===0;$('next').disabled=i>=subset.length-1;
+ $('count').textContent=subset.length?(i+1)+' / '+subset.length:'No matching pairs';
+ if(!subset.length)return;
+ const r=subset[i], article=el(main,'article'),h=el(article,'div');
+ el(h,'small',r.id+' · '+r.domain);el(h,'h2','Source · '+r.words+' words');
+ const p=el(h,'p');link(p,r.answer_url,'Original answer');p.append(' by ');link(p,r.author_profile,r.author);
+ link(el(h,'p'),r.provenance.timeline,(r.provenance.current_license||'Check license')+' · timeline');
+ el(h,'p','Anchor “'+r.old+'”');passage(article,r.reference,r.old);
+ for(const [m,c] of Object.entries(r.candidates)){
+ const panel=el(main,'article'),h=el(panel,'div');
+ el(h,'b',r.audit?(c.eligible?'Eligible':'Excluded'):'Unaudited').className=r.audit?(c.eligible?'good':'bad'):'';
+ el(h,'h2',m==='codex'?'Codex · Wordy assistant':'Gemini · Light formal');
+ el(h,'p',(100*c.edit).toFixed(1)+'% edits · '+c.ratio.toFixed(2)+'× length · '+(c.anchor?'anchor kept':'anchor failed'));
+ if(!c.surface)el(h,'p','Text check failed').className='bad';
+ for(const [j,g] of Object.entries(c.votes))el(h,'p',(j==='codex'?'Codex':'Gemini')+' review · '+(g==='P'?'Pass':g.substring(2)));
+ passage(panel,c.text,r.old);
+ }}
+function update(){i=0;subset=all.filter(match);draw()}
+$('prev').onclick=()=>{if(i>0){i--;draw()}};$('next').onclick=()=>{if(i<subset.length-1){i++;draw()}};
+for(const id of ['status','domain','find'])$(id).oninput=update;
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select')||e.altKey||e.metaKey||e.ctrlKey)return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+update();
+</script></html>

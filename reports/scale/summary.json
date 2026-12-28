@@ -1,0 +1,1289 @@
+{
+  "audited": 100,
+  "by_domain": {
+    "academia": {
+      "audited": 12,
+      "codex": {
+        "anchor": 50,
+        "both": 11,
+        "changed": 50,
+        "disagree": 0,
+        "eligible": 11,
+        "flagged": {
+          "modality": 50,
+          "name": 10,
+          "negation": 47,
+          "quantity": 3,
+          "quote": 10,
+          "time": 21
+        },
+        "floors": {
+          "0.05": 11,
+          "0.1": 11,
+          "0.15": 11,
+          "0.2": 11,
+          "0.3": 11
+        },
+        "length": 50,
+        "median_edit": 0.5157,
+        "median_ratio": 1.0431,
+        "passes": {
+          "codex": 11,
+          "gemini": 11
+        },
+        "reviewed_surface": 12,
+        "surface": 50
+      },
+      "distinct": 50,
+      "eligible": {
+        "codex": 4,
+        "codex+gemini": 7,
+        "gemini": 1
+      },
+      "fidelity": {
+        "codex": 3,
+        "codex+gemini": 8,
+        "gemini": 1
+      },
+      "gemini": {
+        "anchor": 50,
+        "both": 9,
+        "changed": 49,
+        "disagree": 2,
+        "eligible": 8,
+        "flagged": {
+          "modality": 45,
+          "name": 8,
+          "negation": 40,
+          "quantity": 2,
+          "quote": 8,
+          "time": 13
+        },
+        "floors": {
+          "0.05": 9,
+          "0.1": 8,
+          "0.15": 7,
+          "0.2": 6,
+          "0.3": 2
+        },
+        "length": 50,
+        "median_edit": 0.2364,
+        "median_ratio": 1.0134,
+        "passes": {
+          "codex": 9,
+          "gemini": 11
+        },
+        "reviewed_surface": 11,
+        "surface": 49
+      },
+      "max_words": 537,
+      "min_words": 202,
+      "sources": 50,
+      "surface": {
+        "codex": 1,
+        "codex+gemini": 49
+      },
+      "words": 14086
+    },
+    "bicycles": {
+      "audited": 7,
+      "codex": {
+        "anchor": 50,
+        "both": 5,
+        "changed": 50,
+        "disagree": 2,
+        "eligible": 5,
+        "flagged": {
+          "modality": 50,
+          "name": 18,
+          "negation": 46,
+          "quantity": 19,
+          "quote": 5,
+          "time": 12
+        },
+        "floors": {
+          "0.05": 5,
+          "0.1": 5,
+          "0.15": 5,
+          "0.2": 5,
+          "0.3": 5
+        },
+        "length": 50,
+        "median_edit": 0.5083,
+        "median_ratio": 1.0591,
+        "passes": {
+          "codex": 5,
+          "gemini": 7
+        },
+        "reviewed_surface": 7,
+        "surface": 50
+      },
+      "distinct": 50,
+      "eligible": {
+        "codex": 1,
+        "codex+gemini": 4,
+        "gemini": 1,
+        "neither": 1
+      },
+      "fidelity": {
+        "codex": 1,
+        "codex+gemini": 4,
+        "gemini": 1,
+        "neither": 1
+      },
+      "gemini": {
+        "anchor": 50,
+        "both": 5,
+        "changed": 50,
+        "disagree": 2,
+        "eligible": 5,
+        "flagged": {
+          "list": 1,
+          "modality": 44,
+          "name": 14,
+          "negation": 38,
+          "quantity": 5,
+          "quote": 5,
+          "time": 12
+        },
+        "floors": {
+          "0.05": 5,
+          "0.1": 5,
+          "0.15": 4,
+          "0.2": 4,
+          "0.3": 1
+        },
+        "length": 50,
+        "median_edit": 0.2628,
+        "median_ratio": 1.0125,
+        "passes": {
+          "codex": 6,
+          "gemini": 6
+        },
+        "reviewed_surface": 7,
+        "surface": 50
+      },
+      "max_words": 558,
+      "min_words": 201,
+      "sources": 50,
+      "surface": {
+        "codex+gemini": 50
+      },
+      "words": 14553
+    },
+    "cooking": {
+      "audited": 14,
+      "codex": {
+        "anchor": 50,
+        "both": 11,
+        "changed": 50,
+        "disagree": 3,
+        "eligible": 11,
+        "flagged": {
+          "modality": 47,
+          "name": 24,
+          "negation": 47,
+          "quantity": 18,
+          "quote": 9,
+          "time": 8
+        },
+        "floors": {
+          "0.05": 11,
+          "0.1": 11,
+          "0.15": 11,
+          "0.2": 11,
+          "0.3": 11
+        },
+        "length": 50,
+        "median_edit": 0.4844,
+        "median_ratio": 1.0612,
+        "passes": {
+          "codex": 11,
+          "gemini": 14
+        },
+        "reviewed_surface": 14,
+        "surface": 50
+      },
+      "distinct": 50,
+      "eligible": {
+        "codex": 4,
+        "codex+gemini": 7,
+        "gemini": 2,
+        "neither": 1
+      },
+      "fidelity": {
+        "codex": 4,
+        "codex+gemini": 7,
+        "gemini": 2,
+        "neither": 1
+      },
+      "gemini": {
+        "anchor": 50,
+        "both": 9,
+        "changed": 50,
+        "disagree": 3,
+        "eligible": 9,
+        "flagged": {
+          "modality": 40,
+          "name": 14,
+          "negation": 40,
+          "quantity": 9,
+          "quote": 5,
+          "time": 5
+        },
+        "floors": {
+          "0.05": 9,
+          "0.1": 9,
+          "0.15": 9,
+          "0.2": 8,
+          "0.3": 0
+        },
+        "length": 50,
+        "median_edit": 0.2208,
+        "median_ratio": 1.0151,
+        "passes": {
+          "codex": 9,
+          "gemini": 12
+        },
+        "reviewed_surface": 14,
+        "surface": 50
+      },
+      "max_words": 573,
+      "min_words": 203,
+      "sources": 50,
+      "surface": {
+        "codex+gemini": 50
+      },
+      "words": 14265
+    },
+    "photo": {
+      "audited": 9,
+      "codex": {
+        "anchor": 50,
+        "both": 6,
+        "changed": 50,
+        "disagree": 3,
+        "eligible": 6,
+        "flagged": {
+          "modality": 48,
+          "name": 23,
+          "negation": 46,
+          "quantity": 19,
+          "quote": 2,
+          "time": 16
+        },
+        "floors": {
+          "0.05": 6,
+          "0.1": 6,
+          "0.15": 6,
+          "0.2": 6,
+          "0.3": 6
+        },
+        "length": 50,
+        "median_edit": 0.4993,
+        "median_ratio": 1.0644,
+        "passes": {
+          "codex": 6,
+          "gemini": 9
+        },
+        "reviewed_surface": 9,
+        "surface": 50
+      },
+      "distinct": 50,
+      "eligible": {
+        "codex": 3,
+        "codex+gemini": 3,
+        "gemini": 3
+      },
+      "fidelity": {
+        "codex": 3,
+        "codex+gemini": 3,
+        "gemini": 3
+      },
+      "gemini": {
+        "anchor": 48,
+        "both": 6,
+        "changed": 49,
+        "disagree": 2,
+        "eligible": 6,
+        "flagged": {
+          "modality": 46,
+          "name": 19,
+          "negation": 38,
+          "quantity": 6,
+          "quote": 2,
+          "time": 11
+        },
+        "floors": {
+          "0.05": 6,
+          "0.1": 6,
+          "0.15": 6,
+          "0.2": 5,
+          "0.3": 0
+        },
+        "length": 50,
+        "median_edit": 0.2459,
+        "median_ratio": 1.0114,
+        "passes": {
+          "codex": 6,
+          "gemini": 8
+        },
+        "reviewed_surface": 9,
+        "surface": 47
+      },
+      "max_words": 548,
+      "min_words": 201,
+      "sources": 50,
+      "surface": {
+        "codex": 3,
+        "codex+gemini": 47
+      },
+      "words": 14441
+    },
+    "rpg": {
+      "audited": 11,
+      "codex": {
+        "anchor": 50,
+        "both": 11,
+        "changed": 50,
+        "disagree": 0,
+        "eligible": 11,
+        "flagged": {
+          "list": 1,
+          "modality": 50,
+          "name": 24,
+          "negation": 46,
+          "quantity": 10,
+          "quote": 7,
+          "time": 11
+        },
+        "floors": {
+          "0.05": 11,
+          "0.1": 11,
+          "0.15": 11,
+          "0.2": 11,
+          "0.3": 11
+        },
+        "length": 50,
+        "median_edit": 0.4803,
+        "median_ratio": 1.0655,
+        "passes": {
+          "codex": 11,
+          "gemini": 11
+        },
+        "reviewed_surface": 11,
+        "surface": 50
+      },
+      "distinct": 50,
+      "eligible": {
+        "codex": 2,
+        "codex+gemini": 9
+      },
+      "fidelity": {
+        "codex": 2,
+        "codex+gemini": 9
+      },
+      "gemini": {
+        "anchor": 50,
+        "both": 9,
+        "changed": 47,
+        "disagree": 2,
+        "eligible": 9,
+        "flagged": {
+          "modality": 41,
+          "name": 12,
+          "negation": 40,
+          "quantity": 3,
+          "quote": 4,
+          "time": 9
+        },
+        "floors": {
+          "0.05": 9,
+          "0.1": 9,
+          "0.15": 7,
+          "0.2": 4,
+          "0.3": 0
+        },
+        "length": 50,
+        "median_edit": 0.1945,
+        "median_ratio": 1.0042,
+        "passes": {
+          "codex": 9,
+          "gemini": 11
+        },
+        "reviewed_surface": 11,
+        "surface": 47
+      },
+      "max_words": 597,
+      "min_words": 204,
+      "sources": 50,
+      "surface": {
+        "codex": 3,
+        "codex+gemini": 47
+      },
+      "words": 14472
+    },
+    "softwareengineering": {
+      "audited": 9,
+      "codex": {
+        "anchor": 50,
+        "both": 8,
+        "changed": 50,
+        "disagree": 1,
+        "eligible": 8,
+        "flagged": {
+          "modality": 47,
+          "name": 22,
+          "negation": 46,
+          "quantity": 2,
+          "quote": 12,
+          "time": 13
+        },
+        "floors": {
+          "0.05": 8,
+          "0.1": 8,
+          "0.15": 8,
+          "0.2": 8,
+          "0.3": 8
+        },
+        "length": 50,
+        "median_edit": 0.4945,
+        "median_ratio": 1.0388,
+        "passes": {
+          "codex": 9,
+          "gemini": 8
+        },
+        "reviewed_surface": 9,
+        "surface": 50
+      },
+      "distinct": 50,
+      "eligible": {
+        "codex": 1,
+        "codex+gemini": 7,
+        "neither": 1
+      },
+      "fidelity": {
+        "codex+gemini": 8,
+        "neither": 1
+      },
+      "gemini": {
+        "anchor": 49,
+        "both": 8,
+        "changed": 48,
+        "disagree": 0,
+        "eligible": 7,
+        "flagged": {
+          "modality": 39,
+          "name": 16,
+          "negation": 40,
+          "quantity": 1,
+          "quote": 10,
+          "time": 6
+        },
+        "floors": {
+          "0.05": 8,
+          "0.1": 7,
+          "0.15": 5,
+          "0.2": 2,
+          "0.3": 0
+        },
+        "length": 50,
+        "median_edit": 0.2134,
+        "median_ratio": 1.0038,
+        "passes": {
+          "codex": 8,
+          "gemini": 8
+        },
+        "reviewed_surface": 8,
+        "surface": 47
+      },
+      "max_words": 509,
+      "min_words": 200,
+      "sources": 50,
+      "surface": {
+        "codex": 3,
+        "codex+gemini": 47
+      },
+      "words": 14218
+    },
+    "travel": {
+      "audited": 11,
+      "codex": {
+        "anchor": 50,
+        "both": 8,
+        "changed": 50,
+        "disagree": 2,
+        "eligible": 8,
+        "flagged": {
+          "modality": 46,
+          "name": 18,
+          "negation": 45,
+          "quantity": 16,
+          "quote": 7,
+          "time": 13
+        },
+        "floors": {
+          "0.05": 8,
+          "0.1": 8,
+          "0.15": 8,
+          "0.2": 8,
+          "0.3": 8
+        },
+        "length": 50,
+        "median_edit": 0.4821,
+        "median_ratio": 1.0544,
+        "passes": {
+          "codex": 9,
+          "gemini": 9
+        },
+        "reviewed_surface": 11,
+        "surface": 50
+      },
+      "distinct": 50,
+      "eligible": {
+        "codex": 2,
+        "codex+gemini": 6,
+        "gemini": 1,
+        "neither": 2
+      },
+      "fidelity": {
+        "codex": 2,
+        "codex+gemini": 6,
+        "gemini": 1,
+        "neither": 2
+      },
+      "gemini": {
+        "anchor": 50,
+        "both": 7,
+        "changed": 50,
+        "disagree": 4,
+        "eligible": 7,
+        "flagged": {
+          "modality": 43,
+          "name": 14,
+          "negation": 42,
+          "quantity": 8,
+          "quote": 5,
+          "time": 15
+        },
+        "floors": {
+          "0.05": 7,
+          "0.1": 7,
+          "0.15": 7,
+          "0.2": 6,
+          "0.3": 2
+        },
+        "length": 50,
+        "median_edit": 0.2339,
+        "median_ratio": 1.0122,
+        "passes": {
+          "codex": 8,
+          "gemini": 10
+        },
+        "reviewed_surface": 11,
+        "surface": 50
+      },
+      "max_words": 584,
+      "min_words": 202,
+      "sources": 50,
+      "surface": {
+        "codex+gemini": 50
+      },
+      "words": 14293
+    },
+    "ux": {
+      "audited": 6,
+      "codex": {
+        "anchor": 50,
+        "both": 6,
+        "changed": 50,
+        "disagree": 0,
+        "eligible": 6,
+        "flagged": {
+          "modality": 49,
+          "name": 23,
+          "negation": 47,
+          "quantity": 4,
+          "quote": 7,
+          "time": 16
+        },
+        "floors": {
+          "0.05": 6,
+          "0.1": 6,
+          "0.15": 6,
+          "0.2": 6,
+          "0.3": 6
+        },
+        "length": 50,
+        "median_edit": 0.5404,
+        "median_ratio": 1.0329,
+        "passes": {
+          "codex": 6,
+          "gemini": 6
+        },
+        "reviewed_surface": 6,
+        "surface": 50
+      },
+      "distinct": 50,
+      "eligible": {
+        "codex": 1,
+        "codex+gemini": 5
+      },
+      "fidelity": {
+        "codex": 1,
+        "codex+gemini": 5
+      },
+      "gemini": {
+        "anchor": 50,
+        "both": 5,
+        "changed": 48,
+        "disagree": 1,
+        "eligible": 5,
+        "flagged": {
+          "modality": 44,
+          "name": 18,
+          "negation": 45,
+          "quote": 5,
+          "time": 6
+        },
+        "floors": {
+          "0.05": 5,
+          "0.1": 5,
+          "0.15": 4,
+          "0.2": 4,
+          "0.3": 0
+        },
+        "length": 50,
+        "median_edit": 0.2241,
+        "median_ratio": 1.0148,
+        "passes": {
+          "codex": 6,
+          "gemini": 5
+        },
+        "reviewed_surface": 6,
+        "surface": 48
+      },
+      "max_words": 465,
+      "min_words": 200,
+      "sources": 50,
+      "surface": {
+        "codex": 2,
+        "codex+gemini": 48
+      },
+      "words": 14096
+    },
+    "workplace": {
+      "audited": 14,
+      "codex": {
+        "anchor": 50,
+        "both": 12,
+        "changed": 50,
+        "disagree": 1,
+        "eligible": 12,
+        "flagged": {
+          "modality": 50,
+          "name": 23,
+          "negation": 47,
+          "quantity": 9,
+          "quote": 7,
+          "time": 14
+        },
+        "floors": {
+          "0.05": 12,
+          "0.1": 12,
+          "0.15": 12,
+          "0.2": 12,
+          "0.3": 12
+        },
+        "length": 50,
+        "median_edit": 0.5251,
+        "median_ratio": 1.0421,
+        "passes": {
+          "codex": 12,
+          "gemini": 13
+        },
+        "reviewed_surface": 14,
+        "surface": 50
+      },
+      "distinct": 50,
+      "eligible": {
+        "codex": 4,
+        "codex+gemini": 8,
+        "neither": 2
+      },
+      "fidelity": {
+        "codex": 4,
+        "codex+gemini": 8,
+        "neither": 2
+      },
+      "gemini": {
+        "anchor": 50,
+        "both": 8,
+        "changed": 50,
+        "disagree": 3,
+        "eligible": 8,
+        "flagged": {
+          "modality": 44,
+          "name": 14,
+          "negation": 47,
+          "quantity": 1,
+          "quote": 11,
+          "time": 12
+        },
+        "floors": {
+          "0.05": 8,
+          "0.1": 8,
+          "0.15": 8,
+          "0.2": 7,
+          "0.3": 4
+        },
+        "length": 50,
+        "median_edit": 0.2565,
+        "median_ratio": 1.0158,
+        "passes": {
+          "codex": 8,
+          "gemini": 11
+        },
+        "reviewed_surface": 14,
+        "surface": 50
+      },
+      "max_words": 553,
+      "min_words": 207,
+      "sources": 50,
+      "surface": {
+        "codex+gemini": 50
+      },
+      "words": 14213
+    },
+    "worldbuilding": {
+      "audited": 7,
+      "codex": {
+        "anchor": 50,
+        "both": 7,
+        "changed": 50,
+        "disagree": 0,
+        "eligible": 7,
+        "flagged": {
+          "list": 1,
+          "modality": 46,
+          "name": 23,
+          "negation": 45,
+          "quantity": 8,
+          "quote": 4,
+          "time": 14
+        },
+        "floors": {
+          "0.05": 7,
+          "0.1": 7,
+          "0.15": 7,
+          "0.2": 7,
+          "0.3": 7
+        },
+        "length": 50,
+        "median_edit": 0.4946,
+        "median_ratio": 1.0426,
+        "passes": {
+          "codex": 7,
+          "gemini": 7
+        },
+        "reviewed_surface": 7,
+        "surface": 50
+      },
+      "distinct": 50,
+      "eligible": {
+        "codex": 1,
+        "codex+gemini": 6
+      },
+      "fidelity": {
+        "codex+gemini": 7
+      },
+      "gemini": {
+        "anchor": 50,
+        "both": 7,
+        "changed": 48,
+        "disagree": 0,
+        "eligible": 6,
+        "flagged": {
+          "modality": 38,
+          "name": 15,
+          "negation": 39,
+          "quantity": 5,
+          "quote": 3,
+          "time": 4
+        },
+        "floors": {
+          "0.05": 6,
+          "0.1": 6,
+          "0.15": 6,
+          "0.2": 4,
+          "0.3": 0
+        },
+        "length": 50,
+        "median_edit": 0.2148,
+        "median_ratio": 1.003,
+        "passes": {
+          "codex": 7,
+          "gemini": 7
+        },
+        "reviewed_surface": 6,
+        "surface": 48
+      },
+      "max_words": 599,
+      "min_words": 200,
+      "sources": 50,
+      "surface": {
+        "codex": 2,
+        "codex+gemini": 48
+      },
+      "words": 14248
+    }
+  },
+  "by_length": {
+    "200": {
+      "audited": 48,
+      "codex": {
+        "anchor": 218,
+        "both": 42,
+        "changed": 218,
+        "disagree": 6,
+        "eligible": 42,
+        "flagged": {
+          "list": 1,
+          "modality": 208,
+          "name": 72,
+          "negation": 193,
+          "quantity": 35,
+          "quote": 30,
+          "time": 54
+        },
+        "floors": {
+          "0.05": 42,
+          "0.1": 42,
+          "0.15": 42,
+          "0.2": 42,
+          "0.3": 42
+        },
+        "length": 218,
+        "median_edit": 0.5021,
+        "median_ratio": 1.054,
+        "passes": {
+          "codex": 42,
+          "gemini": 48
+        },
+        "reviewed_surface": 48,
+        "surface": 218
+      },
+      "distinct": 218,
+      "eligible": {
+        "codex": 10,
+        "codex+gemini": 32,
+        "gemini": 4,
+        "neither": 2
+      },
+      "fidelity": {
+        "codex": 8,
+        "codex+gemini": 34,
+        "gemini": 4,
+        "neither": 2
+      },
+      "gemini": {
+        "anchor": 218,
+        "both": 38,
+        "changed": 213,
+        "disagree": 8,
+        "eligible": 36,
+        "flagged": {
+          "modality": 175,
+          "name": 54,
+          "negation": 169,
+          "quantity": 11,
+          "quote": 26,
+          "time": 37
+        },
+        "floors": {
+          "0.05": 37,
+          "0.1": 36,
+          "0.15": 33,
+          "0.2": 29,
+          "0.3": 6
+        },
+        "length": 218,
+        "median_edit": 0.2316,
+        "median_ratio": 1.0139,
+        "passes": {
+          "codex": 40,
+          "gemini": 44
+        },
+        "reviewed_surface": 46,
+        "surface": 213
+      },
+      "max_words": 249,
+      "min_words": 200,
+      "sources": 218,
+      "surface": {
+        "codex": 5,
+        "codex+gemini": 213
+      },
+      "words": 48605
+    },
+    "250": {
+      "audited": 24,
+      "codex": {
+        "anchor": 123,
+        "both": 18,
+        "changed": 123,
+        "disagree": 5,
+        "eligible": 18,
+        "flagged": {
+          "modality": 117,
+          "name": 52,
+          "negation": 115,
+          "quantity": 26,
+          "quote": 19,
+          "time": 35
+        },
+        "floors": {
+          "0.05": 18,
+          "0.1": 18,
+          "0.15": 18,
+          "0.2": 18,
+          "0.3": 18
+        },
+        "length": 123,
+        "median_edit": 0.5137,
+        "median_ratio": 1.0584,
+        "passes": {
+          "codex": 19,
+          "gemini": 22
+        },
+        "reviewed_surface": 24,
+        "surface": 123
+      },
+      "distinct": 123,
+      "eligible": {
+        "codex": 4,
+        "codex+gemini": 14,
+        "gemini": 3,
+        "neither": 3
+      },
+      "fidelity": {
+        "codex": 3,
+        "codex+gemini": 15,
+        "gemini": 3,
+        "neither": 3
+      },
+      "gemini": {
+        "anchor": 121,
+        "both": 18,
+        "changed": 120,
+        "disagree": 4,
+        "eligible": 17,
+        "flagged": {
+          "modality": 99,
+          "name": 33,
+          "negation": 98,
+          "quantity": 11,
+          "quote": 11,
+          "time": 20
+        },
+        "floors": {
+          "0.05": 18,
+          "0.1": 17,
+          "0.15": 17,
+          "0.2": 12,
+          "0.3": 2
+        },
+        "length": 123,
+        "median_edit": 0.2297,
+        "median_ratio": 1.011,
+        "passes": {
+          "codex": 18,
+          "gemini": 22
+        },
+        "reviewed_surface": 23,
+        "surface": 118
+      },
+      "max_words": 299,
+      "min_words": 250,
+      "sources": 123,
+      "surface": {
+        "codex": 5,
+        "codex+gemini": 118
+      },
+      "words": 33556
+    },
+    "300": {
+      "audited": 20,
+      "codex": {
+        "anchor": 119,
+        "both": 19,
+        "changed": 119,
+        "disagree": 0,
+        "eligible": 19,
+        "flagged": {
+          "list": 1,
+          "modality": 118,
+          "name": 62,
+          "negation": 114,
+          "quantity": 36,
+          "quote": 11,
+          "time": 30
+        },
+        "floors": {
+          "0.05": 19,
+          "0.1": 19,
+          "0.15": 19,
+          "0.2": 19,
+          "0.3": 19
+        },
+        "length": 119,
+        "median_edit": 0.4892,
+        "median_ratio": 1.04,
+        "passes": {
+          "codex": 19,
+          "gemini": 19
+        },
+        "reviewed_surface": 20,
+        "surface": 119
+      },
+      "distinct": 119,
+      "eligible": {
+        "codex": 8,
+        "codex+gemini": 11,
+        "neither": 1
+      },
+      "fidelity": {
+        "codex": 8,
+        "codex+gemini": 11,
+        "neither": 1
+      },
+      "gemini": {
+        "anchor": 118,
+        "both": 11,
+        "changed": 117,
+        "disagree": 6,
+        "eligible": 11,
+        "flagged": {
+          "list": 1,
+          "modality": 110,
+          "name": 42,
+          "negation": 107,
+          "quantity": 13,
+          "quote": 13,
+          "time": 24
+        },
+        "floors": {
+          "0.05": 11,
+          "0.1": 11,
+          "0.15": 9,
+          "0.2": 6,
+          "0.3": 1
+        },
+        "length": 119,
+        "median_edit": 0.2236,
+        "median_ratio": 1.0091,
+        "passes": {
+          "codex": 12,
+          "gemini": 16
+        },
+        "reviewed_surface": 20,
+        "surface": 116
+      },
+      "max_words": 398,
+      "min_words": 300,
+      "sources": 119,
+      "surface": {
+        "codex": 3,
+        "codex+gemini": 116
+      },
+      "words": 41311
+    },
+    "400": {
+      "audited": 8,
+      "codex": {
+        "anchor": 40,
+        "both": 6,
+        "changed": 40,
+        "disagree": 1,
+        "eligible": 6,
+        "flagged": {
+          "modality": 40,
+          "name": 22,
+          "negation": 40,
+          "quantity": 11,
+          "quote": 10,
+          "time": 19
+        },
+        "floors": {
+          "0.05": 6,
+          "0.1": 6,
+          "0.15": 6,
+          "0.2": 6,
+          "0.3": 6
+        },
+        "length": 40,
+        "median_edit": 0.5013,
+        "median_ratio": 1.0544,
+        "passes": {
+          "codex": 7,
+          "gemini": 6
+        },
+        "reviewed_surface": 8,
+        "surface": 40
+      },
+      "distinct": 40,
+      "eligible": {
+        "codex": 1,
+        "codex+gemini": 5,
+        "gemini": 1,
+        "neither": 1
+      },
+      "fidelity": {
+        "codex": 1,
+        "codex+gemini": 5,
+        "gemini": 1,
+        "neither": 1
+      },
+      "gemini": {
+        "anchor": 40,
+        "both": 6,
+        "changed": 39,
+        "disagree": 1,
+        "eligible": 6,
+        "flagged": {
+          "modality": 40,
+          "name": 15,
+          "negation": 35,
+          "quantity": 5,
+          "quote": 8,
+          "time": 12
+        },
+        "floors": {
+          "0.05": 6,
+          "0.1": 6,
+          "0.15": 4,
+          "0.2": 3,
+          "0.3": 0
+        },
+        "length": 40,
+        "median_edit": 0.2222,
+        "median_ratio": 1.0054,
+        "passes": {
+          "codex": 6,
+          "gemini": 7
+        },
+        "reviewed_surface": 8,
+        "surface": 39
+      },
+      "max_words": 599,
+      "min_words": 400,
+      "sources": 40,
+      "surface": {
+        "codex": 1,
+        "codex+gemini": 39
+      },
+      "words": 19413
+    }
+  },
+  "codex": {
+    "anchor": 500,
+    "both": 85,
+    "changed": 500,
+    "disagree": 12,
+    "eligible": 85,
+    "flagged": {
+      "list": 2,
+      "modality": 483,
+      "name": 208,
+      "negation": 462,
+      "quantity": 108,
+      "quote": 70,
+      "time": 138
+    },
+    "floors": {
+      "0.05": 85,
+      "0.1": 85,
+      "0.15": 85,
+      "0.2": 85,
+      "0.3": 85
+    },
+    "length": 500,
+    "median_edit": 0.5,
+    "median_ratio": 1.0501,
+    "passes": {
+      "codex": 87,
+      "gemini": 95
+    },
+    "reviewed_surface": 100,
+    "surface": 500
+  },
+  "control_rejections_out_of_10": {
+    "codex": 10,
+    "gemini": 10
+  },
+  "distinct": 500,
+  "eligible": {
+    "codex": 23,
+    "codex+gemini": 62,
+    "gemini": 8,
+    "neither": 7
+  },
+  "fidelity": {
+    "codex": 20,
+    "codex+gemini": 65,
+    "gemini": 8,
+    "neither": 7
+  },
+  "gemini": {
+    "anchor": 497,
+    "both": 73,
+    "changed": 489,
+    "disagree": 19,
+    "eligible": 70,
+    "flagged": {
+      "list": 1,
+      "modality": 424,
+      "name": 144,
+      "negation": 409,
+      "quantity": 40,
+      "quote": 58,
+      "time": 93
+    },
+    "floors": {
+      "0.05": 72,
+      "0.1": 70,
+      "0.15": 63,
+      "0.2": 50,
+      "0.3": 9
+    },
+    "length": 500,
+    "median_edit": 0.2275,
+    "median_ratio": 1.0112,
+    "passes": {
+      "codex": 76,
+      "gemini": 89
+    },
+    "reviewed_surface": 97,
+    "surface": 486
+  },
+  "gemini_minus_codex_pp": {
+    "both": [
+      -21,
+      -12,
+      -3
+    ],
+    "eligible": [
+      -23,
+      -15,
+      -7
+    ]
+  },
+  "max_words": 599,
+  "min_words": 200,
+  "sources": 500,
+  "surface": {
+    "codex": 14,
+    "codex+gemini": 486
+  },
+  "words": 142885
+}

@@ -1,0 +1,13 @@
+{
+  "flags": {
+    "length": 3,
+    "modality": 5,
+    "negation": 2,
+    "time": 1
+  },
+  "statuses": {
+    "ok": 12
+  },
+  "total": 12,
+  "unflagged": 4
+}

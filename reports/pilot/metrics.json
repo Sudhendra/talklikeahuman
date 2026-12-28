@@ -1,0 +1,27 @@
+{
+  "cost_usd": 0,
+  "sources": 25,
+  "drafts": 100,
+  "accepted_by_prompt": [
+    1,
+    7,
+    17,
+    7
+  ],
+  "wrappers": 16,
+  "families_with_pass": 21,
+  "exported_families": 21,
+  "sft": 13,
+  "pairs_per_arm": 13,
+  "fact_pairs_per_arm": 10,
+  "excluded": [
+    "e5",
+    "o2",
+    "o3",
+    "d5"
+  ],
+  "missed_by_rules": 5,
+  "rule_clear": 7,
+  "reserved_prose": 30,
+  "input_hash": "00ce76273cb9ea00df75c35cfd616e456a145988e4051cb32cb0764c52c320a3"
+}

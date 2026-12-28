@@ -1,0 +1,12 @@
+{"flags": {"negation": {"added": ["not"], "lost": ["No"]}}, "id": "dev0-0", "length_ratio": 0.75, "shared_5grams": 0.042, "status": "ok"}
+{"flags": {"negation": {"added": ["no"], "lost": ["No"]}}, "id": "dev0-1", "length_ratio": 0.786, "shared_5grams": 0.042, "status": "ok"}
+{"flags": {"length": 1.368, "modality": {"added": ["If"], "lost": ["should"]}}, "id": "dev1-0", "length_ratio": 1.368, "shared_5grams": 0.0, "status": "ok"}
+{"flags": {"length": 1.368, "modality": {"added": ["If"], "lost": ["should"]}}, "id": "dev1-1", "length_ratio": 1.368, "shared_5grams": 0.0, "status": "ok"}
+{"flags": {}, "id": "dev2-0", "length_ratio": 1.0, "shared_5grams": 0.0, "status": "ok"}
+{"flags": {}, "id": "dev2-1", "length_ratio": 1.0, "shared_5grams": 0.0, "status": "ok"}
+{"flags": {"modality": {"added": ["may", "If"], "lost": ["might"]}, "time": {"added": ["may"], "lost": []}}, "id": "dev3-0", "length_ratio": 1.136, "shared_5grams": 0.0, "status": "ok"}
+{"flags": {"length": 1.727}, "id": "dev3-1", "length_ratio": 1.727, "shared_5grams": 0.0, "status": "ok"}
+{"flags": {"modality": {"added": [], "lost": ["must"]}}, "id": "dev4-0", "length_ratio": 1.2, "shared_5grams": 0.0, "status": "ok"}
+{"flags": {"modality": {"added": [], "lost": ["must"]}}, "id": "dev4-1", "length_ratio": 1.0, "shared_5grams": 0.0, "status": "ok"}
+{"flags": {}, "id": "dev5-0", "length_ratio": 0.92, "shared_5grams": 0.048, "status": "ok"}
+{"flags": {}, "id": "dev5-1", "length_ratio": 0.923, "shared_5grams": 0.045, "status": "ok"}

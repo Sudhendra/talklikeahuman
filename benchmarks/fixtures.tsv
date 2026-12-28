@@ -1,0 +1,25 @@
+draft	text	expected
+We met on Monday.	We met on Thursday.	time
+Rent is $950.	Rent is $905.	quantity
+Only residents can vote.	Residents can vote.	modality
+The lights might flicker.	The lights will flicker.	modality
+Call if you need help.	Call when you need help.	modality
+She said “wait here” twice.	She said “stay here” twice.	quote
+Visit https://example.org/a today.	Visit https://example.org/b today.	url
+Dear {customer}, welcome.	Dear {name}, welcome.	placeholder
+He did not vote.	He did vote.	negation
+The sample weighs 10 kg.	The sample weighs 10 mg.	quantity
+The chair is blue.	The chair is blue.	copy
+We found a note on the stairs.	Note.	length
+We asked Lucia for help.	We asked Elias for help.	name
+The door was locked.	The door was locked because the owner had gone fishing.	length
+Bring 2 pencils and 2 pens.	Bring 2 pencils and pens.	quantity
+- tea	tea	list
+Backups take 45 minutes.	Backups take 45 seconds.	quantity
+They arrived at 11:30.	They arrived at 10:30.	quantity
+He never skips breakfast.	He skips breakfast.	negation
+Please save me a seat.	Save a seat for me.	clean
+The bus leaves at noon.	At noon the bus leaves.	clean
+We borrowed the car yesterday.	Yesterday we borrowed the car.	clean
+I prefer warm tea.	I like tea warm.	clean
+They carried her bag.	They took her bag.	clean

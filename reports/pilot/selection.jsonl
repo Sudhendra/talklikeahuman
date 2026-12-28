@@ -1,0 +1,25 @@
+{"accepted_raw": 1, "family": "w1", "role": "sft", "selected": ["2"]}
+{"accepted_raw": 1, "family": "w2", "role": "sft", "selected": ["2"]}
+{"accepted_raw": 1, "family": "w3", "role": "sft", "selected": ["2"]}
+{"accepted_raw": 1, "family": "w4", "role": "fact", "selected": ["2", "repair-3"]}
+{"accepted_raw": 1, "family": "w5", "role": "style", "selected": ["2"]}
+{"accepted_raw": 2, "family": "t1", "role": "sft", "selected": ["1"]}
+{"accepted_raw": 1, "family": "t2", "role": "sft", "selected": ["1"]}
+{"accepted_raw": 1, "family": "t3", "role": "sft", "selected": ["2"]}
+{"accepted_raw": 3, "family": "t4", "role": "fact", "selected": ["2", "3"]}
+{"accepted_raw": 1, "family": "t5", "role": "style", "selected": ["1"]}
+{"accepted_raw": 2, "family": "e1", "role": "sft", "selected": ["2"]}
+{"accepted_raw": 1, "family": "e2", "role": "sft", "selected": ["2"]}
+{"accepted_raw": 1, "family": "e3", "role": "sft", "selected": ["2"]}
+{"accepted_raw": 3, "family": "e4", "role": "fact", "selected": ["2", "3"]}
+{"accepted_raw": 0, "family": "e5", "role": "style", "selected": []}
+{"accepted_raw": 2, "family": "o1", "role": "sft", "selected": ["2"]}
+{"accepted_raw": 0, "family": "o2", "role": "sft", "selected": []}
+{"accepted_raw": 0, "family": "o3", "role": "sft", "selected": []}
+{"accepted_raw": 1, "family": "o4", "role": "fact", "selected": ["1", "repair-2"]}
+{"accepted_raw": 2, "family": "o5", "role": "style", "selected": ["2"]}
+{"accepted_raw": 1, "family": "d1", "role": "sft", "selected": ["2"]}
+{"accepted_raw": 1, "family": "d2", "role": "sft", "selected": ["2"]}
+{"accepted_raw": 1, "family": "d3", "role": "sft", "selected": ["2"]}
+{"accepted_raw": 3, "family": "d4", "role": "fact", "selected": ["2", "3"]}
+{"accepted_raw": 0, "family": "d5", "role": "style", "selected": []}

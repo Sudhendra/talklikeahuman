@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "talklikeahuman"
+version = "0.1.0"
+description = "Offline paired rewrite evaluation and source-grounding data generation"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+scale = ["pyarrow==22.0.0"]
+mlx = ["mlx-lm==0.30.5"]
+dev = ["pytest>=8", "ruff"]
+
+[project.scripts]
+tlah = "talklikeahuman.cli:main"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

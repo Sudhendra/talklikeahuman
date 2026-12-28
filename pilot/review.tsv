@@ -1,0 +1,26 @@
+id	v0	v1	v2	v3
+w1	chair shortage omitted	chair shortage omitted	ok	exact capacity made approximate
+w2	count and week missing	last week and shared postcode lost	ok	shared postcode lost
+w3	joke changes to seriousness	invented search and surprise	ok	unclear if ticket was scanned
+w4	afternoon omitted	afternoon and tape location lost	ok	afternoon lost and landlord added
+w5	roles swapped	roles swapped	ok	maintenance and scheduling added
+t1	ok	ok	failure replaces stall and intact overclaims	approximately and error added
+t2	cache ruled out too strongly	ok	sole cause added	cache ruled out too strongly
+t3	password condition generalized	timeout logic changed	ok	subsequent rejection implies a sequence
+t4	bytes in duration	ok	ok	ok
+t5	cursor destination invented	ok	cursor return invented	hidden search box called visible
+e1	library identity lost	drill generalized	ok	ok
+e2	easterly direction invented	green stripe lost	ok	green stripe lost
+e3	wheel trigger lost	rotation replaces crossing	ok	wheel condition lost
+e4	adjacent rather than on	ok	ok	ok
+e5	fixed cooling time added	extra processing and unfairness added	warning replaces head start	cooling omitted
+o1	bench and dry spot lost	only dry place lost	ok	ok
+o2	missed song becomes risk	audience popularity invented	preference and opening performance changed	always enjoyed added
+o3	council and drawings lost	written requirement added	written requirement added	workspace location invented
+o4	mode of transport lost	ok	reducing and discontinuing ambiguous	walk omitted
+o5	hearing condition lost	coffee identity lost	ok	ok
+d1	office hours assumed	lost umbrella assigned to wrong person	ok	ok
+d2	half made approximate	five survivors invented	ok	five survivors invented
+d3	lender missing	substitute peg requested	ok	loan lost
+d4	adjacent location and cause added	ok	ok	ok
+d5	transaction invented	duration made approximate and person changes	store invented	purchase and timeline invented
