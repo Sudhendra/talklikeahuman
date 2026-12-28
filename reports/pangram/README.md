@@ -1,5 +1,21 @@
 # Pangram training pairs
 
+## Batches three through six
+
+These four folders under `runs/pangram/` contain 200 new candidates. Each folder has 50 draft and original pairs covering ten communities. Upload the 100 TXT files from one folder at a time with similarity checks off. Keep the adjacent CSV indexes local. Check the displayed balance before submitting. No additional credits are needed at the estimated rate against the last recorded balance of 1,631. File rounding and word counts can differ.
+
+| Upload | Files | Words | Estimated web credits |
+|---|---:|---:|---:|
+| [web-03](web-03.txt) | 100 | 28,769 | 342 |
+| [web-04](web-04.txt) | 100 | 28,028 | 341 |
+| [web-05](web-05.txt) | 100 | 27,024 | 327 |
+| [web-06](web-06.txt) | 100 | 27,930 | 335 |
+| Total | 400 | 111,751 | 1,345 |
+
+The [upload manifest](uploads.json) binds filenames to the text. Both automated reviewers passed each unmodified pair. The standalone supervised run draws 45 from the original supervised pool, 94 from the training side of the preference experiment and 61 from [cases with a rejected fact swap](swap-only.txt). I screened the latter for objections specific to the proposed substitution. No synthetic fact changes are included. These cases still require a full meaning and context review before acceptance. Keep the original matched preference experiment separate because its training data overlaps this expansion. All 40 development families, the two unused counterfactuals and the 100-source test reserve remain excluded.
+
+There were 43 accepted pairs when these batches were prepared. Reaching 200 requires 157 of 200 new candidates to pass (78.5%). The previous batch yielded 39 of 50 (78%). The new results will determine whether another small batch is needed.
+
 ## Batch two and the supervised dataset
 
 [Batch two results](web-02.csv) · [Selected IDs](web-02.txt) · [Dataset manifest](training.json) · [Inkling plan](inkling.json)
@@ -18,11 +34,11 @@ On December 28, 2026 the second upload completed all 100 checks on Pangram 4.2. 
 | p266 | Both introduce example wording for a follow-up message but omit the example. |
 | p276 | Both give an inconsistent radius and surface area for the sphere. |
 
-The full set now includes 43 distinct Codex pairs across nine communities, with 35,404 Inkling tokens and three batches per epoch. The sole context warning is p166, which credits another answer but explains the method in full. These checks concern preservation of the source, not independent verification of its advice. Only 5 of 43 inputs have any portion classified as fully AI-generated. All are edits of existing human answers. Use fresh, independently AI-written drafts for comparison with EcoHuman-1.
+After batch two, the set included 43 distinct Codex pairs across nine communities, with 35,404 Inkling tokens and three batches per epoch. The sole context warning is p166, which credits another answer but explains the method in full. These checks concern preservation of the source, not independent verification of its advice. Only 5 of 43 inputs have any portion classified as fully AI-generated. All are edits of existing human answers. Use fresh, independently AI-written drafts for comparison with EcoHuman-1.
 
 ## Rebuilding the local dataset
 
-Both uploads are complete. Reuse the saved results. To restore missing local folders from the frozen cache, run `PYTHONPATH=src python3 scripts/web_batch.py web-01` or use `web-02` for the second batch. Existing folders are protected.
+The first two uploads are complete. Reuse their saved results. To restore a missing folder from the frozen cache, run `PYTHONPATH=src python3 scripts/web_batch.py web-03` with the relevant batch name. Existing folders are protected.
 
 For each completed batch, store the results in `reports/pangram/web-NN.csv` using [batch one's columns](web-01.csv). Use the detail view for percentages. Set review to `contrast` only after comparing the complete pair for meaning and missing context. Any other review value holds the pair out. A missing results file leaves the batch pending. The builder rejects partial files and duplicate IDs.
 
