@@ -2,11 +2,27 @@
 
 ## Batch two and the supervised dataset
 
-[Batch two IDs](web-02.txt) · [Dataset manifest](training.json) · [Inkling plan](inkling.json)
+[Batch two results](web-02.csv) · [Selected IDs](web-02.txt) · [Dataset manifest](training.json) · [Inkling plan](inkling.json)
 
-Batch two contains 50 fresh Codex pairs from the reviewed supervised training pool. I screened excerpts for missing context, including dangling quotes and diagrams. The selection spans all ten communities with uneven counts. These examples come from editing human answers. The batch has 100 text files and 29,533 whitespace-separated words. Allow roughly 349 web credits with per-file rounding. Pangram counts words differently.
+On December 28, 2026 the second upload completed all 100 checks on Pangram 4.2. All 50 originals were entirely human according to Pangram. Of the wordier drafts, 47 were Mixed, one was AI (p068) and two were Human (p279 and p414). Of the 47 Mixed drafts, 35 were entirely AI-assisted. The other 12 had multiple categories. The dashboard and history predictions matched by filename. The 12 partial results were checked against the detailed percentages and scanned word counts. The web balance fell from 1,978 to 1,631 credits. No API calls, extra scans or purchases were needed.
 
-For an existing local cache, the files are in `runs/pangram/web-02/`. Select all 100 TXT files in one [dashboard upload](https://www.pangram.com/dashboard). Keep similarity checking off. The CSV outside that folder is the source index. To regenerate missing folders from the frozen cache, run `PYTHONPATH=src python3 scripts/web_batch.py web-01` or use `web-02` for the second batch. Existing folders are protected.
+**39 of 50 pairs entered training.** I compared the complete texts of the 48 flagged pairs with their originals, with detector labels visible. I checked meaning and context, including conditions, numbers, and quoted wording. This was a single model review. The two unflagged drafts already passed, so neither entered training.
+
+| Held out | Reason |
+|---|---|
+| p001, p220, p469 | The draft changed quoted example wording. The training instruction asks for quotes to stay intact. |
+| p108 | The scripted dialogue changed. |
+| p137 | The passage omits the dilemma behind the advice. |
+| p169 | The suggestion to add a lockable door became a statement that one was installed. |
+| p235 | Both texts switch a grid of squares to spheres halfway through the explanation. |
+| p266 | Both introduce example wording for a follow-up message but omit the example. |
+| p276 | Both give an inconsistent radius and surface area for the sphere. |
+
+The full set now includes 43 distinct Codex pairs across nine communities, with 35,404 Inkling tokens and three batches per epoch. The sole context warning is p166, which credits another answer but explains the method in full. These checks concern preservation of the source, not independent verification of its advice. Only 5 of 43 inputs have any portion classified as fully AI-generated. All are edits of existing human answers. Use fresh, independently AI-written drafts for comparison with EcoHuman-1.
+
+## Rebuilding the local dataset
+
+Both uploads are complete. Reuse the saved results. To restore missing local folders from the frozen cache, run `PYTHONPATH=src python3 scripts/web_batch.py web-01` or use `web-02` for the second batch. Existing folders are protected.
 
 For each completed batch, store the results in `reports/pangram/web-NN.csv` using [batch one's columns](web-01.csv). Use the detail view for percentages. Set review to `contrast` only after comparing the complete pair for meaning and missing context. Any other review value holds the pair out. A missing results file leaves the batch pending. The builder rejects partial files and duplicate IDs.
 
@@ -16,7 +32,7 @@ python3 scripts/build_pangram.py
 .venv/bin/python -m talklikeahuman.train plan --pangram
 ```
 
-The builder selects Codex drafts flagged by Pangram whose original scored 100% human and passed review. The four initial pairs are a seed for collecting data. The other two Codex pairs lack context. The Gemini examples remain in the review log. Each local `data/pangram/sft.jsonl` record uses the draft as the user input and the original as the assistant target. Scores, source details and exclusions live in `provenance.jsonl`. Unscored candidates live in `pending.jsonl`. All prose stays outside Git.
+The builder selects Codex drafts flagged by Pangram whose original scored 100% human and passed review. The Gemini examples remain in the review log. Each local `data/pangram/sft.jsonl` record uses the draft as the user input and the original as the assistant target. Scores, source details and exclusions live in `provenance.jsonl`. Unscored candidates live in `pending.jsonl`. All prose stays outside Git.
 
 Inspect the plan after each rebuild and save the approved output as `reports/pangram/inkling.json`. The Fireworks runner uses this subset with `sft --pangram`, retaining all 20 validation examples. The original preview remains the default without that flag. The [live execution and rights checks](../../docs/fireworks.md) still apply. These training passages are excluded from the head-to-head comparison.
 

@@ -78,3 +78,34 @@ def test_sft_subset():
         checked_subset(
             [dict(rows[0], messages=["changed"])], manifest, rows, set(), meta
         )
+
+
+def test_published_training_selection():
+    import json
+    from collections import Counter
+
+    folder = Path("reports/pangram")
+    selected = []
+    counts = Counter()
+    for name in ("web-01", "web-02"):
+        with (folder / f"{name}.csv").open() as f:
+            rows = list(csv.DictReader(f))
+        by_id = {r["family"]: r for r in rows}
+        ids = (
+            list(by_id)
+            if name == "web-01"
+            else (folder / "web-02.txt").read_text().split()
+        )
+        assert len(by_id) == len(rows) and set(by_id) == set(ids)
+        for fid in ids:
+            status = decision(by_id[fid])
+            counts[status] += 1
+            if status == "train":
+                selected.append(fid)
+    manifest = json.loads((folder / "training.json").read_text())
+    plan = json.loads((folder / "inkling.json").read_text())
+    assert counts == manifest["counts"]
+    assert manifest["train_ids"] == selected
+    assert plan["sft"]["sequences"] == len(set(selected)) == len(selected)
+    assert plan["pangram_sft_digest"] == manifest["train_digest"]
+    assert not set(selected).intersection(plan["sft_dev"] + plan["preference_dev"])
