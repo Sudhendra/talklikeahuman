@@ -62,8 +62,10 @@ def packet(stage, m, i):
     return review(m, i)
 
 
-def result(stage, m, i, execute=False):
-    key, prompt = packet(stage, m, i)
+def result(stage, m, i, execute=False, subset=None):
+    key, prompt = subset if subset is not None else packet(stage, m, i)
+    if subset is not None and stage != "verify":
+        raise ValueError("Only verification permits partial batches")
     if not key and stage in ("edit", "verify"):
         return {}, {}
     base = RUN / f"{stage}-{m}-{i:02}-{digest([MODELS[m], prompt])[:12]}"

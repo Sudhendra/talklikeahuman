@@ -1,6 +1,6 @@
 # Talk Like a Human
 
-**[Full review of 500 pairs](reports/scale/full/README.md)** · [Review procedure](reports/scale/full/methods.md)
+**[Full review of 500 pairs](reports/scale/full/README.md)** · [Counterfactual results](reports/scale/full/README.md#counterfactual-results) · [Review procedure](reports/scale/full/methods.md)
 
 **[Initial 500-source pilot](reports/scale/README.md)** · [Full methods](reports/scale/methods.md) · [1,000 automatic checks and 200 masked draft assessments](reports/scale/screen.csv)
 

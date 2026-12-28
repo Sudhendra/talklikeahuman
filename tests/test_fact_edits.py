@@ -178,3 +178,13 @@ def test_preview_round_trip(tmp_path, monkeypatch):
     (tmp_path / "sft.jsonl").write_text("{}\n")
     with pytest.raises(ValueError, match="changed"):
         viewer.render()
+
+
+def test_only_recover_missing_verdicts():
+    from complete_verdict import missing
+
+    key = {"a": 1, "b": 2}
+    assert missing(key, {"a": "F Wrong tense"}) == {"b": 2}
+    for bad in ({}, {"a": "P", "b": "P"}, {"a": "?"}, {"other": "P"}):
+        with pytest.raises(ValueError):
+            missing(key, bad)

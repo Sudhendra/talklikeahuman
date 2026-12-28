@@ -75,7 +75,7 @@ def render():
         sampleFact=example(
             "fact", ["p461", "p302", "p035", "p335", "p164", "p022", "p312", "p198"]
         ),
-        sampleSft=example("sft", ["p035", "p030", "p110", "p095"]),
+        sampleSft=example("sft", ["p414", "p035", "p030", "p110", "p095"]),
     )
     template = Path("scripts/training.html").read_text()
     (OUT / "examples.html").write_text(

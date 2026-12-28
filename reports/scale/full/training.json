@@ -1,0 +1,96 @@
+{
+  "bank_axes": {
+    "attribute": 16,
+    "direction": 1,
+    "entity": 37,
+    "negation": 2,
+    "quantity": 31,
+    "role": 7,
+    "time": 29
+  },
+  "by_domain": {
+    "fact": {
+      "academia": 9,
+      "bicycles": 11,
+      "cooking": 21,
+      "photo": 13,
+      "rpg": 11,
+      "softwareengineering": 16,
+      "travel": 10,
+      "ux": 13,
+      "workplace": 10,
+      "worldbuilding": 7
+    },
+    "sft": {
+      "academia": 26,
+      "bicycles": 26,
+      "cooking": 20,
+      "photo": 21,
+      "rpg": 16,
+      "softwareengineering": 8,
+      "travel": 22,
+      "ux": 11,
+      "workplace": 18,
+      "worldbuilding": 13
+    }
+  },
+  "files": {
+    "control.dpo.jsonl": {
+      "digest": "1aae2610d9397552d03e31a7603c5ba62e8a64ef0606101e113227e7fc016af5",
+      "records": 242
+    },
+    "counterfactuals.jsonl": {
+      "digest": "57f643b2084e725f7d0ebcfff5177e70bb8410c212832bb413a7641d7b581341",
+      "records": 123
+    },
+    "decisions.jsonl": {
+      "digest": "b42246eba4f54dcf79bfbc641cc149e34da8134ad7b77376872d7329dcc9474c",
+      "records": 500
+    },
+    "reversal.dpo.jsonl": {
+      "digest": "46a108ef06e29874456b353cb24bc75b600df0b6495300ed18422213f4ccb70d",
+      "records": 242
+    },
+    "sft.jsonl": {
+      "digest": "b4a68c7407dc8aa49c52925b20bacc6bcf85f12134d4cbd9cdcc471f3bfc8a03",
+      "records": 181
+    }
+  },
+  "first_generator": {
+    "codex": 61,
+    "gemini": 60
+  },
+  "proposal_outcome": {
+    "accepted": 145,
+    "ambiguous after": 2,
+    "ambiguous before": 14,
+    "skip": 29,
+    "verification failed": 152
+  },
+  "proposed": 313,
+  "roles": {
+    "context exclusion": 18,
+    "fact": 121,
+    "no eligible draft": 28,
+    "provenance": 1,
+    "recent revision": 4,
+    "reserve": 2,
+    "sft": 181,
+    "verification failed": 145
+  },
+  "seed": 732,
+  "selected_axes": {
+    "attribute": 15,
+    "direction": 1,
+    "entity": 36,
+    "negation": 2,
+    "quantity": 31,
+    "role": 7,
+    "time": 29
+  },
+  "source_count": 500,
+  "starting_world": {
+    "changed": 61,
+    "original": 60
+  }
+}
