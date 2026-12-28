@@ -1,10 +1,12 @@
 import csv
+import json
 from pathlib import Path
 import sys
 import pytest
 
 from talklikeahuman.core import digest
 from talklikeahuman.train.plan import checked_subset
+from talklikeahuman.train.pangram import BATCHES, batch_ids, original_pair
 
 sys.path.insert(0, str(Path("scripts").resolve()))
 from build_pangram import decision, results
@@ -81,14 +83,21 @@ def test_sft_subset():
 
 
 def test_published_training_selection():
-    import json
     from collections import Counter
 
     folder = Path("reports/pangram")
     selected = []
     counts = Counter()
-    for name in ("web-01", "web-02"):
-        with (folder / f"{name}.csv").open() as f:
+    seen = set()
+    for name in BATCHES:
+        path = folder / f"{name}.csv"
+        if not path.exists():
+            ids = batch_ids(name)
+            assert len(ids) == len(set(ids)) == 50 and not seen.intersection(ids)
+            seen.update(ids)
+            counts["pending"] += len(ids)
+            continue
+        with path.open() as f:
             rows = list(csv.DictReader(f))
         by_id = {r["family"]: r for r in rows}
         ids = (
@@ -97,6 +106,8 @@ def test_published_training_selection():
             else (folder / "web-02.txt").read_text().split()
         )
         assert len(by_id) == len(rows) and set(by_id) == set(ids)
+        assert not seen.intersection(ids)
+        seen.update(ids)
         for fid in ids:
             status = decision(by_id[fid])
             counts[status] += 1
@@ -108,4 +119,43 @@ def test_published_training_selection():
     assert manifest["train_ids"] == selected
     assert plan["sft"]["sequences"] == len(set(selected)) == len(selected)
     assert plan["pangram_sft_digest"] == manifest["train_digest"]
-    assert not set(selected).intersection(plan["sft_dev"] + plan["preference_dev"])
+    assert len(seen) == 260
+    assert not seen.intersection(plan["sft_dev"] + plan["preference_dev"])
+
+
+def test_standalone_pairs_use_original_world():
+    source = dict(id="x", split="pilot", reference="The green bike.")
+    candidates = {
+        "codex": dict(
+            eligible=True,
+            votes=dict(codex="P", gemini="P"),
+            text="The bicycle is green.",
+        )
+    }
+    review = dict(source, candidates=candidates)
+    meta = dict(
+        family="x",
+        role="verification failed",
+        proposal=dict(stage="verification failed", edit=["attribute", "green", "red"]),
+        source_hash=digest(source),
+        review_digest=digest(candidates),
+    )
+    with pytest.raises(ValueError):
+        original_pair(meta, source, review, set())
+    pair = original_pair(meta, source, review, {"x"})
+    row = pair[1]
+    assert row["messages"][1]["content"] == source["reference"]
+    assert row["messages"][0]["content"].endswith(candidates["codex"]["text"])
+    manifest = dict(train_ids=["x"], train_digest=digest([row]))
+    assert checked_subset([row], manifest, [], set(), {}, {"x": pair}) == [row]
+    with pytest.raises(ValueError):
+        checked_subset([row], manifest, [], {"x"}, {}, {"x": pair})
+    with pytest.raises(ValueError):
+        original_pair(dict(meta, role="context exclusion"), source, review, {"x"})
+    with pytest.raises(ValueError):
+        original_pair(meta, dict(source, reference="The red bike."), review, {"x"})
+    candidates["codex"]["votes"]["gemini"] = "F"
+    with pytest.raises(ValueError):
+        original_pair(
+            dict(meta, review_digest=digest(candidates)), source, review, {"x"}
+        )

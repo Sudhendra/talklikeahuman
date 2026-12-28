@@ -6,10 +6,10 @@ from collections import Counter
 from pathlib import Path
 
 from talklikeahuman.core import digest, save
-from web_batch import REPORT, WEB, batch, selection, training_pool
+from talklikeahuman.train.pangram import BATCHES, REPORT
+from web_batch import WEB, batch, selection, training_pool
 
 OUT = Path("data/pangram")
-BATCHES = ("web-01", "web-02")
 
 
 def decision(row):
@@ -53,7 +53,7 @@ def build():
     train, pending, ledger = [], [], []
     for name in BATCHES:
         ids = selection(pool, name)
-        for info, text in batch(name):
+        for info, text in batch(name, pool):
             if (WEB / name / info["filename"]).read_bytes() != text.encode():
                 raise ValueError(f"Upload text changed for {info['filename']}")
         path = REPORT / f"{name}.csv"
@@ -70,6 +70,7 @@ def build():
                 dict(
                     family=fid,
                     batch=name,
+                    preview_role=meta["role"],
                     status=status,
                     scores=score,
                     example_digest=digest(example),

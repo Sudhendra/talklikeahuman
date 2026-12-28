@@ -1,0 +1,54 @@
+{
+  "web-03": {
+    "files": 100,
+    "words": 28769,
+    "estimated_credits": 342,
+    "topics": 10,
+    "source_roles": {
+      "fact": 29,
+      "sft": 9,
+      "verification failed": 12
+    },
+    "max_tokens": 1532,
+    "digest": "67f6168581692a4d631437d95cd49b8ed6334022ca1c283b04ed0e6805dab92d"
+  },
+  "web-04": {
+    "files": 100,
+    "words": 28028,
+    "estimated_credits": 341,
+    "topics": 10,
+    "source_roles": {
+      "fact": 24,
+      "verification failed": 14,
+      "sft": 12
+    },
+    "max_tokens": 1491,
+    "digest": "db6b69cf197515a802fef4cf3afb0f7adc924eef26ad28e8ca120feb8f68599a"
+  },
+  "web-05": {
+    "files": 100,
+    "words": 27024,
+    "estimated_credits": 327,
+    "topics": 10,
+    "source_roles": {
+      "verification failed": 12,
+      "fact": 23,
+      "sft": 15
+    },
+    "max_tokens": 1264,
+    "digest": "48dcb4e3003d3f9bead89064ac6275fe8edaaa178f3afdabaf254ede3644426b"
+  },
+  "web-06": {
+    "files": 100,
+    "words": 27930,
+    "estimated_credits": 335,
+    "topics": 10,
+    "source_roles": {
+      "sft": 9,
+      "fact": 18,
+      "verification failed": 23
+    },
+    "max_tokens": 1450,
+    "digest": "2fafa359d81a5043b5f185523e42c84238ea917ffe1d25bb6a24a269f2928acf"
+  }
+}

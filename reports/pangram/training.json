@@ -3,7 +3,8 @@
     "other_generator": 4,
     "review_hold": 11,
     "train": 43,
-    "no_contrast": 2
+    "no_contrast": 2,
+    "pending": 200
   },
   "train_ids": [
     "p438",
@@ -51,6 +52,6 @@
     "p366"
   ],
   "train_digest": "6f7e60d1fe2c840a1e15d0f1d2b9e651bd30dfb034c17e9a14a5a77e8108e9c3",
-  "pending_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-  "ledger_digest": "5f153a66e86781b0dbe0674ab22524fa3301f511d80e5234411a570117bcb1f9"
+  "pending_digest": "61a0056799e98d5ab1a8c6efc7150bc1c2f79f400e577a1ba3990ca0c8f15645",
+  "ledger_digest": "fafc0d72526f29d37057c7ba3565472869b63bb16bc057cdd49ab99c8f95f91d"
 }

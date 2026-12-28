@@ -7,9 +7,9 @@ from pathlib import Path
 
 from talklikeahuman.core import digest, read, REWRITE
 from talklikeahuman.train.plan import MANIFEST, ROOT, reserve
+from talklikeahuman.train.pangram import BATCHES, REPORT, batch_ids, expanded_pairs
 
 
-REPORT = Path("reports/pangram")
 WEB = Path("runs/pangram")
 
 
@@ -28,24 +28,37 @@ def training_pool():
     excluded = reserve(supervised, meta)
     if excluded != set(plan["sft_dev"]):
         raise ValueError("Development split changed")
-    return {
+    pool = {
         fid: (meta[fid], record)
         for fid, record in supervised.items()
         if fid not in excluded
     }
+    preference = {r["family"] for r in checked("reversal.dpo.jsonl")}
+    dev = reserve(preference, meta)
+    if dev != set(plan["preference_dev"]):
+        raise ValueError("Preference development split changed")
+    extra = expanded_pairs(meta, excluded | dev)
+    for fid in pool.keys() & extra.keys():
+        if pool[fid][1] != extra[fid][1]:
+            raise ValueError("Original supervised pair changed")
+    pool.update(extra)
+    return pool
 
 
 def selection(pool, name):
     first = {}
     for fid in sorted(pool, key=lambda x: digest(["web1", x])):
-        first.setdefault(pool[fid][0]["domain"], fid)
+        if pool[fid][0]["role"] == "sft":
+            first.setdefault(pool[fid][0]["domain"], fid)
     if name == "web-01":
         return [fid for _, fid in sorted(first.items())]
-    if name != "web-02":
-        raise ValueError("Unknown batch")
-    return codex_ids(
-        pool, set(first.values()), (REPORT / "web-02.txt").read_text().split()
-    )
+    previous = set(first.values())
+    for current in BATCHES[1:]:
+        ids = codex_ids(pool, previous, batch_ids(current))
+        if current == name:
+            return ids
+        previous.update(ids)
+    raise ValueError("Unknown batch")
 
 
 def codex_ids(pool, previous, ids):
@@ -59,8 +72,18 @@ def codex_ids(pool, previous, ids):
     return ids
 
 
-def batch(name="web-01"):
-    pool = training_pool()
+def batch(name="web-01", pool=None):
+    if pool is None:
+        pool = training_pool()
+    rows = list(documents(pool, name))
+    if name in BATCHES[2:]:
+        manifest = json.loads((REPORT / "uploads.json").read_text())[name]
+        if digest([[r["filename"], text] for r, text in rows]) != manifest["digest"]:
+            raise ValueError(f"Frozen upload changed for {name}")
+    return rows
+
+
+def documents(pool, name):
     for fid in selection(pool, name):
         meta, record = pool[fid]
         domain = meta["domain"]
@@ -93,9 +116,7 @@ def batch(name="web-01"):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "name", nargs="?", default="web-01", choices=["web-01", "web-02"]
-    )
+    parser.add_argument("name", nargs="?", default="web-01", choices=BATCHES)
     name = parser.parse_args().name
     pairs = list(batch(name))
     if len({text for _, text in pairs}) != len(pairs):

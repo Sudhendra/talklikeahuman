@@ -8,6 +8,7 @@ import re
 from ..core import digest, read, REWRITE
 from ..data import validate, instruction
 from .codec import Codec, batches, CACHE, REV
+from .pangram import expanded_pairs
 
 ROOT = Path("data/scale/training")
 MANIFEST = Path("reports/scale/full/training.json")
@@ -89,7 +90,7 @@ def binding_rows():
     return out
 
 
-def checked_subset(rows, manifest, supervised, dev, meta):
+def checked_subset(rows, manifest, supervised, dev, meta, extra=None):
     ids = [r["family"] for r in rows]
     if (
         not rows
@@ -98,9 +99,15 @@ def checked_subset(rows, manifest, supervised, dev, meta):
         or digest(rows) != manifest["train_digest"]
     ):
         raise ValueError("Pangram training export changed")
-    allowed = {r["family"]: r for r in supervised if r["family"] not in dev}
+    allowed = {r["family"]: r for r in supervised}
     for fid, row in zip(ids, rows, strict=True):
-        if allowed.get(fid) != row or meta[fid]["selection"]["generator"] != "codex":
+        if fid in dev:
+            raise ValueError("Development example in training export")
+        if extra and fid in extra:
+            info, expected = extra[fid]
+        else:
+            info, expected = meta[fid], allowed.get(fid)
+        if expected != row or info["selection"]["generator"] != "codex":
             raise ValueError("Outside reviewed Codex training split")
     return rows
 
@@ -128,8 +135,9 @@ def load(path=CACHE, *, pangram=False):
             read("data/pangram/sft.jsonl"),
             json.loads(Path("reports/pangram/training.json").read_text()),
             s,
-            sv,
+            sv | dv,
             meta,
+            expanded_pairs(meta, sv | dv),
         )
         s = subset + [x for x in s if x["family"] in sv]
     train, val, twins, probes = [], [], [], []
@@ -167,7 +175,9 @@ def load(path=CACHE, *, pangram=False):
         sft_steps=len(sft),
         sft_dev=sorted(sv),
         preference_dev=sorted(dv),
-        sft_generator=dict(
+        sft_generator={"codex": len(train)}
+        if pangram
+        else dict(
             Counter(
                 meta[x["family"]]["selection"]["generator"]
                 for x in s
