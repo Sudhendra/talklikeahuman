@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Talk Like a Human • Training examples</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:1500px;margin:auto;padding:36px 4vw 60px;background:#f6f5ef;color:#173b35;font:16px/1.52 system-ui,sans-serif}
+header{border-top:4px solid;padding-top:14px;display:flex;justify-content:space-between;flex-wrap:wrap}
+h1{font:normal clamp(36px,4.8vw,64px)/1.08 Georgia;margin:20px 0}
+p{max-width:90ch}small,h2,output{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
+nav,.choice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0}
+button,select{font:inherit;color:inherit;border:1px solid #bac7bf;border-radius:6px;background:white;cursor:pointer;padding:8px 12px;max-width:100%}
+button:hover{background:#edf3e9}button:disabled{opacity:.45;cursor:default}
+[aria-pressed=true]{background:#173b35;color:white}button[aria-pressed=true]:hover{background:#234f46}
+output{margin-right:auto}summary{cursor:pointer}a{color:inherit}details{margin:14px 0}
+#compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px}
+article{background:white;border:1px solid #dddcd1;border-top:4px solid #a38957;border-radius:5px;padding:18px;min-width:0}
+article section{font:17px/1.55 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}
+h2{margin:0 0 15px}article.good{border-top-color:#27745b}article.bad{border-top-color:#ab5635}
+mark{background:#fee2a1;color:inherit;border-radius:2px;padding:1px 2px}.good mark{background:#ccedda}.bad mark{background:#f7d3c5}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:14px;border:1px solid #dddcd1;font-size:13px}
+#source{font-size:14px}footer{border-top:1px solid #bac7bf;font-size:14px;margin-top:24px;padding-top:16px}
+[hidden]{display:none!important}
+</style>
+<header><small>Talk Like a Human &nbsp; / &nbsp; Training data</small><small>Local preview · No training run</small></header>
+<h1 id="heading"></h1>
+<p id="intro"></p>
+<nav aria-label="Examples">
+<select id="mode" aria-label="Training dataset"><option value="reversal">Reversal DPO</option><option value="control">Control DPO</option><option value="sft">Supervised fine-tuning</option></select>
+<select id="family" aria-label="Source family"></select>
+<output id="count"></output><button id="prev">← Previous</button><button id="next">Next →</button>
+</nav>
+<div id="switch" class="choice"><button id="one">First prompt</button><button id="two">Second prompt</button>
+<label><input type="checkbox" id="full"> Show complete passages</label></div>
+<p id="source"></p>
+<details><summary>Instruction shared by every example</summary><p id="instruction"></p></details>
+<div id="compare"></div>
+<details><summary id="label"></summary><pre id="raw"></pre></details>
+<footer>The source links identify the original authors. All counterfactuals are synthetic and may describe events that never occurred. Edited passages and model outputs are local research material. Check attribution, licensing and reuse rights before training or sharing.</footer>
+<script type="application/json" id="payload">__PAYLOAD__</script>
+<script>
+const $=id=>document.getElementById(id), data=JSON.parse($('payload').textContent);
+let second=false;
+function el(parent,tag,s){const n=document.createElement(tag);n.textContent=s;parent.append(n);return n}
+function panel(title,cls,text,term){
+ const p=el($('compare'),'article','');p.className=cls;el(p,'h2',title);
+ const t=el(p,'section','');
+ if(!term){t.textContent=text;return}
+ const start=text.indexOf(term),end=start+term.length;
+ const clip=!$('full').checked;
+ t.append((clip&&start>140?'…':'')+text.slice(clip?Math.max(0,start-140):0,start));
+ el(t,'mark',term);
+ t.append(text.slice(end,clip?end+140:undefined)+(clip&&text.length>end+140?'…':''));
+}
+function draw(){
+ const select=$('family'),i=select.selectedIndex,mode=$('mode').value,sft=mode==='sft',flip=mode==='reversal';
+ const sid=select.value,meta=data.meta[sid],idx=meta.row+(sft?0:Number(second)),row=data[mode][idx];
+ $('prev').disabled=!i;$('next').disabled=i===select.length-1;
+ $('count').textContent=(i+1)+' / '+select.length+' families';
+ $('heading').textContent=sft?'Recover the original prose':flip?'Change the fact, flip the answer':'Keep the same fact in both prompts';
+ $('intro').textContent=sft?'The model receives the draft and learns to produce the source author’s text.':flip?'Switch between prompts. The wording changes and one fact changes with it. The same two answers trade places.':'Both drafts convey the same fact. The preferred answer stays the same. Compare the second prompt with the reversal dataset.';
+ $('switch').hidden=sft;
+ $('one').setAttribute('aria-pressed',String(!second));$('two').setAttribute('aria-pressed',String(second));
+ $('source').replaceChildren();
+ const link=el($('source'),'a',meta.author);link.href=meta.url;link.target='_blank';link.rel='noopener';
+ $('source').append(' · '+meta.license+' · '+(sft?meta.generator:meta.generators[Number(second)])+' draft');
+ $('compare').replaceChildren();
+ const input=(sft?row.messages:row.prompt)[0].content,cut=input.indexOf('\n\n');
+ $('instruction').textContent=input.slice(0,cut);
+ const index=Number(flip&&second);
+ const prefer=sft?null:meta.terms[index], reject=sft?null:meta.terms[1-index];
+ panel('Input draft','',input.slice(cut+2),prefer);
+ panel(sft?'Target':'Preferred answer','good',sft?row.messages[1].content:row.chosen,prefer);
+ if(!sft)panel('Rejected answer','bad',row.rejected,reject);
+ $('label').textContent='Show exact JSON · '+mode+(sft?'':'.dpo')+'.jsonl · line '+(idx+1);
+ $('raw').textContent=JSON.stringify(row,null,2);
+}
+function options(){
+ const old=$('family').value,mode=$('mode').value,sft=mode==='sft';
+ const ids=Object.keys(data.meta).filter(k=>(data.meta[k].role==='sft')===sft).sort();
+ $('family').replaceChildren();
+ for(const id of ids){const m=data.meta[id];$('family').add(new Option([id,m.domain,m.axis].filter(Boolean).join(' · '),id))}
+ const fallback=sft?data.sampleSft:data.sampleFact;
+ $('family').value=ids.includes(old)?old:fallback;
+ draw();
+}
+$('mode').onchange=options;$('family').onchange=draw;$('full').onchange=draw;
+$('one').onclick=()=>{second=false;draw()};$('two').onclick=()=>{second=true;draw()};
+$('prev').onclick=()=>{$('family').selectedIndex--;draw()};$('next').onclick=()=>{$('family').selectedIndex++;draw()};
+options();
+</script></html>
