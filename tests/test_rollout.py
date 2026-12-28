@@ -178,3 +178,24 @@ def test_inkling_text_envelope():
     assert rollout.visible_text(start + text) == ""
     assert rollout.visible_text(start + text + end + start + text + end) == ""
     assert rollout.visible_text("<|message_model|><|content_thinking|>test" + end) == ""
+
+
+def test_scan_only_collapses_identical_bytes(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(str(Path("scripts").resolve()))
+    from export_original30 import write_documents
+
+    files = {
+        "a-draft.txt": "Same.",
+        "a-inkling.txt": "Same.",
+        "b-draft.txt": "same.",
+        "b-inkling.txt": "same. ",
+    }
+    rows = write_documents(files, tmp_path)
+    assert len(rows) == 4 and rows[1][-1] == "a-draft.txt"
+    assert len(list((tmp_path / "pangram-unique").glob("*.txt"))) == 3
+    for name, *_, scan in rows:
+        assert (tmp_path / "pangram" / name).read_bytes() == (
+            tmp_path / "pangram-unique" / scan
+        ).read_bytes()

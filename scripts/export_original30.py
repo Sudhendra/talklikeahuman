@@ -35,6 +35,32 @@ def prepare(rows, predictions, config):
     return files, audits
 
 
+def write_documents(files, run):
+    """Keep all paired files and provide a credit-saving, byte-exact scan set."""
+    target = run / "pangram"
+    unique = run / "pangram-unique"
+    if target.exists() or unique.exists():
+        raise FileExistsError("Existing scan folder")
+    target.mkdir()
+    unique.mkdir()
+    seen = {}
+    index = []
+    for name, text in sorted(files.items()):
+        (target / name).write_bytes(text.encode())
+        scan = seen.setdefault(text, name)
+        if scan == name:
+            (unique / name).write_bytes(text.encode())
+        words = len(text.split())
+        index.append([name, words, (words + 99) // 100, digest(text), scan])
+    with (run / "pangram.csv").open("w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(
+            ["filename", "words", "estimated_credits", "text_digest", "scan_filename"]
+        )
+        writer.writerows(index)
+    return index
+
+
 def export(run):
     rows = original30()
     config = json.loads((run / "generation.json").read_text())
@@ -45,24 +71,15 @@ def export(run):
     ] != [config["model"]]:
         raise ValueError("Wrong sampler checkpoint")
     files, audits = prepare(rows, preds, config)
-    target = run / "pangram"
-    if target.exists():
-        raise FileExistsError(target)
-    target.mkdir()
-    index = []
-    for name, text in sorted(files.items()):
-        (target / name).write_bytes(text.encode())
-        words = len(text.split())
-        index.append([name, words, (words + 99) // 100, digest(text)])
-    with (run / "pangram.csv").open("w", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(["filename", "words", "estimated_credits", "text_digest"])
-        writer.writerows(index)
+    index = write_documents(files, run)
+    unique = [row for row in index if row[0] == row[4]]
     save(run / "audits.jsonl", audits)
     summary = dict(
         attempts=len(rows),
         status=dict(Counter(a["status"] for a in audits)),
         files=len(files),
+        unique_files=len(unique),
+        unique_estimated_credits=sum(row[2] for row in unique),
         estimated_credits=sum(row[2] for row in index),
         flags=dict(Counter(k for a in audits for k in a["flags"])),
         inputs=digest(rows),
