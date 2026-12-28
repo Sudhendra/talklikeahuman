@@ -12,22 +12,46 @@ from web_batch import WEB, batch, selection, training_pool
 OUT = Path("data/pangram")
 
 
+def missing_reports(row):
+    # Preserve the successful side of a failed upload. Never infer its partner.
+    missing = set()
+    for side in ("draft", "original"):
+        fields = ["words", "human_pct"]
+        if side == "draft":
+            fields.extend(["dashboard", "assisted_pct", "ai_pct"])
+        values = [row[f"{side}_{k}"] for k in fields]
+        if all(v == "" for v in values):
+            missing.add(side)
+        elif any(v in ("", None) for v in values) or int(values[0]) < 50:
+            raise ValueError(f"Incomplete or invalid {side} report")
+    if bool(missing) != (row["review"] == "upload_failed"):
+        raise ValueError("Missing report must match upload failure")
+    return missing
+
+
 def decision(row):
-    # The dashboard groups assisted and generated passages under Mixed.
-    parts = [int(row[f"draft_{k}_pct"]) for k in ("human", "assisted", "ai")]
-    target = int(row["original_human_pct"])
-    if sum(parts) != 100 or not all(0 <= x <= 100 for x in [target, *parts]):
-        raise ValueError("Invalid Pangram percentages")
-    if min(int(row[k + "_words"]) for k in ("draft", "original")) < 50:
-        raise ValueError("Invalid scanned word count")
-    label = row["draft_dashboard"]
-    if label not in {"Human", "Mixed", "AI"} or (label == "Human") != (parts[0] == 100):
-        raise ValueError("Check dashboard label against breakdown")
+    missing = missing_reports(row)
+    unassigned = int(row.get("draft_unassigned_pct") or 0)
+    if unassigned not in (0, 1) or (unassigned and "draft" in missing):
+        raise ValueError("Invalid unassigned share")
+    if "original" not in missing and not 0 <= int(row["original_human_pct"]) <= 100:
+        raise ValueError("Invalid original percentage")
+    if "draft" not in missing:
+        parts = [int(row[f"draft_{k}_pct"]) for k in ("human", "assisted", "ai")]
+        if sum(parts) + unassigned != 100 or min(parts) < 0:
+            raise ValueError("Invalid Pangram percentages")
+        label = row["draft_dashboard"]
+        if label not in {"Human", "Mixed", "AI"} or (label == "Human") != (
+            parts[0] + unassigned == 100
+        ):
+            raise ValueError("Check dashboard label against breakdown")
+    if missing:
+        return "pending"
     if row["generator"] != "codex":
         return "other_generator"
-    if target != 100 or parts[0] == 100:
+    if int(row["original_human_pct"]) != 100 or row["draft_dashboard"] == "Human":
         return "no_contrast"
-    if row["review"] != "contrast":
+    if unassigned or row["review"] != "contrast":
         return "review_hold"
     return "train"
 

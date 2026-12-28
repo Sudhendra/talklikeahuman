@@ -41,6 +41,39 @@ def test_first_batch():
         decision(dict(row, draft_ai_pct=101))
 
 
+def test_failed_uploads_require_an_explicit_missing_side():
+    with Path("reports/pangram/web-02.csv").open() as f:
+        row = next(r for r in csv.DictReader(f) if r["review"] == "contrast")
+    failed = dict(row, review="upload_failed")
+    with pytest.raises(ValueError):
+        decision(failed)
+    with pytest.raises(ValueError):
+        decision(dict(failed, draft_dashboard=""))
+    for sides in [("draft",), ("original",), ("draft", "original")]:
+        partial = {k: "" if k.startswith(sides) else v for k, v in failed.items()}
+        assert decision(partial) == "pending"
+        with pytest.raises(ValueError):
+            decision(dict(partial, review="contrast"))
+    with pytest.raises(ValueError):
+        decision(
+            dict(failed, original_words="", original_human_pct="", draft_ai_pct=101)
+        )
+
+
+def test_unassigned_share_never_enters_training():
+    with Path("reports/pangram/web-02.csv").open() as f:
+        row = next(r for r in csv.DictReader(f) if r["review"] == "contrast")
+    row.update(draft_assisted_pct=99, draft_ai_pct=0, draft_human_pct=0)
+    with pytest.raises(ValueError):
+        decision(row)
+    row.update(draft_unassigned_pct=1)
+    assert decision(row) == "review_hold"
+    row.update(draft_dashboard="Human", draft_human_pct=99, draft_assisted_pct=0)
+    assert decision(row) == "no_contrast"
+    with pytest.raises(ValueError):
+        decision(dict(row, draft_human_pct=98, draft_unassigned_pct=2))
+
+
 def test_fresh_codex_families():
     ids = Path("reports/pangram/web-02.txt").read_text().split()
     with Path("reports/pangram/web-01.csv").open() as f:
@@ -100,11 +133,7 @@ def test_published_training_selection():
         with path.open() as f:
             rows = list(csv.DictReader(f))
         by_id = {r["family"]: r for r in rows}
-        ids = (
-            list(by_id)
-            if name == "web-01"
-            else (folder / "web-02.txt").read_text().split()
-        )
+        ids = list(by_id) if name == "web-01" else batch_ids(name)
         assert len(by_id) == len(rows) and set(by_id) == set(ids)
         assert not seen.intersection(ids)
         seen.update(ids)
