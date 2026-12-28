@@ -10,6 +10,7 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
+train = ["fireworks-ai[training]==1.2.44", "torch>=2.5", "numpy>=1.26", "tokenizers==0.22.2", "jinja2>=3.1.6", "httpx>=0.27"]
 scale = ["pyarrow==22.0.0"]
 mlx = ["mlx-lm==0.30.5"]
 dev = ["pytest>=8", "ruff"]

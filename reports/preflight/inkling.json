@@ -1,0 +1,107 @@
+{
+  "binding_hash": "843b681b9bec032726b6f0e59aecc9b8167177d516ad5387c8524436e71a8756",
+  "revision": "885d78bfca61a7e9a498e33cfa7ad35850533b8c",
+  "manifest": "1065942ce962d86d8930e52749eca58bcfadf934be41915abf0e926f72f50d2f",
+  "sft": {
+    "sequences": 161,
+    "assistant_tokens": 60703,
+    "tokens": 131004,
+    "max_length": 1622
+  },
+  "validation": {
+    "sequences": 20,
+    "assistant_tokens": 9319,
+    "tokens": 19999,
+    "max_length": 1565
+  },
+  "control": {
+    "sequences": 404,
+    "assistant_tokens": 143322,
+    "tokens": 308930,
+    "max_length": 1532
+  },
+  "reversal": {
+    "sequences": 404,
+    "assistant_tokens": 143322,
+    "tokens": 308942,
+    "max_length": 1532
+  },
+  "sft_steps": 11,
+  "dpo_steps": 26,
+  "sft_dev": [
+    "p009",
+    "p030",
+    "p058",
+    "p081",
+    "p098",
+    "p107",
+    "p113",
+    "p127",
+    "p148",
+    "p194",
+    "p216",
+    "p244",
+    "p341",
+    "p348",
+    "p359",
+    "p361",
+    "p386",
+    "p391",
+    "p437",
+    "p460"
+  ],
+  "preference_dev": [
+    "p035",
+    "p047",
+    "p086",
+    "p100",
+    "p156",
+    "p198",
+    "p252",
+    "p281",
+    "p286",
+    "p291",
+    "p293",
+    "p302",
+    "p311",
+    "p328",
+    "p416",
+    "p427",
+    "p428",
+    "p455",
+    "p461",
+    "p488"
+  ],
+  "overlap_baseline": {
+    "binding": {
+      "tie": 24
+    },
+    "control": {
+      "win": 237,
+      "tie": 5
+    },
+    "reversal": {
+      "win": 238,
+      "tie": 4
+    },
+    "reversal_dev": {
+      "win": 39,
+      "tie": 1
+    }
+  },
+  "sft_generator": {
+    "codex": 112,
+    "gemini": 49
+  },
+  "changed_axes": {
+    "attribute": 14,
+    "entity": 32,
+    "time": 22,
+    "quantity": 24,
+    "role": 6,
+    "direction": 1,
+    "negation": 2
+  },
+  "sft_drafts_with_fewer_words": 37,
+  "sft_sources_with_question_context_flags": 12
+}
