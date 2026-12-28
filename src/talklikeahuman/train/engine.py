@@ -220,11 +220,9 @@ class Loop:
             self.log("rollouts", complete=count, attempted=len(rows))
             if stage == "smoke" and count != 1:
                 raise RuntimeError("Invalid smoke response")
-        if stage == "smoke":
+        if stage == "smoke" or standalone:
             self.trainer.load_state(path).result()
             self.log("reload", **self.validation(plan.validation))
-            return
-        if standalone:
             return
         self.diagnostic("sft-reversal", probes)
         self.diagnostic("sft-binding", plan.binding)

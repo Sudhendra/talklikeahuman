@@ -12,6 +12,17 @@ STOP = "<|content_model_end_sampling|>"
 SETTINGS = dict(max_tokens=1024, temperature=0.45, stop=[STOP])
 
 
+def visible_text(raw):
+    """Accept a single Inkling assistant text message or already-decoded plain text."""
+    text = raw.strip().removesuffix(STOP).strip()
+    start = "<|message_model|><|content_text|>"
+    end = "<|end_message|>"
+    if text.startswith(start) and text.endswith(end):
+        text = text[len(start) : -len(end)].strip()
+    # Never pass partial control messages or other channels to the detector.
+    return "" if "<|" in text else text
+
+
 def generate(service, trainer, client, sdk, snapshot, rows, out):
     codec = Codec()
 
@@ -66,15 +77,11 @@ def generate(service, trainer, client, sdk, snapshot, rows, out):
             response = request.result(timeout=600)
             (seq,) = response.sequences
             tokens = list(seq.tokens)
-            output = (
-                codec.tok.decode(tokens, skip_special_tokens=False)
-                .removesuffix(STOP)
-                .strip()
-            )
+            output = visible_text(codec.tok.decode(tokens, skip_special_tokens=False))
             status = "ok"
             if seq.stop_reason != "stop":
                 status = "truncated"
-            elif not output or "<|" in output:
+            elif not output:
                 status = "invalid"
             result = dict(text=output, status=status, tokens_out=len(tokens))
         except Exception as exc:

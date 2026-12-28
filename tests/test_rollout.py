@@ -167,3 +167,14 @@ def test_ordered_sft_submissions(monkeypatch, tmp_path):
         2,
         None,
     ]
+
+
+def test_inkling_text_envelope():
+    text = "The museum will open at ten on Saturday."
+    start = "<|message_model|><|content_text|>"
+    end = "<|end_message|>"
+    for suffix in ("", rollout.STOP):
+        assert rollout.visible_text(start + text + end + suffix) == text
+    assert rollout.visible_text(start + text) == ""
+    assert rollout.visible_text(start + text + end + start + text + end) == ""
+    assert rollout.visible_text("<|message_model|><|content_thinking|>test" + end) == ""
