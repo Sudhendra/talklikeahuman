@@ -68,7 +68,12 @@ def result(stage, m, i, execute=False, subset=None):
         raise ValueError("Only verification permits partial batches")
     if not key and stage in ("edit", "verify"):
         return {}, {}
-    base = RUN / f"{stage}-{m}-{i:02}-{digest([MODELS[m], prompt])[:12]}"
+    return cached_result(stage, m, i, key, prompt, execute, RUN)
+
+
+def cached_result(stage, m, i, key, prompt, execute, folder):
+    """Run a validated text-only CLI packet or load its content-bound cache."""
+    base = folder / f"{stage}-{m}-{i:02}-{digest([MODELS[m], prompt])[:12]}"
     target = base.with_suffix(".json")
     if not target.exists():
         if not execute:
@@ -92,7 +97,7 @@ def result(stage, m, i, execute=False, subset=None):
                 or "Logged in using ChatGPT" not in auth.stdout + auth.stderr
             ):
                 raise RuntimeError("Check ChatGPT login")
-        RUN.mkdir(parents=True, exist_ok=True)
+        folder.mkdir(parents=True, exist_ok=True)
         tmp = base.with_suffix(".raw")
         base.with_suffix(".txt").write_text(prompt)
         with base.with_suffix(".log").open("w") as log:
@@ -124,7 +129,7 @@ def result(stage, m, i, execute=False, subset=None):
                     text=True,
                     stdout=subprocess.DEVNULL,
                     stderr=log,
-                    cwd=RUN,
+                    cwd=folder,
                     check=True,
                     timeout=540,
                 )
@@ -148,7 +153,7 @@ def result(stage, m, i, execute=False, subset=None):
                         stdin=subprocess.DEVNULL,
                         stdout=out,
                         stderr=log,
-                        cwd=RUN,
+                        cwd=folder,
                         check=True,
                         timeout=540,
                     )

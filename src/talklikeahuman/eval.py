@@ -64,6 +64,20 @@ def check(source, text):
     )
 
 
+def original30(folder=Path("benchmarks/original30")):
+    manifest = json.loads((folder / "manifest.json").read_text())
+    for name in ("briefs.tsv", "drafts.jsonl"):
+        if (
+            hashlib.sha256((folder / name).read_bytes()).hexdigest()
+            != manifest["sha256"][name]
+        ):
+            raise ValueError(f"Original30 hash mismatch for {name}")
+    rows = read(folder / "drafts.jsonl")
+    if len(rows) != manifest["count"] or len({r["family"] for r in rows}) != 30:
+        raise ValueError("Invalid Original30 families")
+    return rows
+
+
 def prose(path, manifest):
     raw = Path(path).read_bytes()
     if hashlib.sha256(raw).hexdigest() != manifest["sha256"]:

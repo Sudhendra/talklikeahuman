@@ -32,7 +32,7 @@ def main():
     p = commands.add_parser("eval")
     p.add_argument(
         "--suite",
-        choices=["fixtures", "prose", "dev", "jsonl", "csv"],
+        choices=["fixtures", "prose", "original30", "dev", "jsonl", "csv"],
         default="fixtures",
     )
     p.add_argument("--file", type=Path)
@@ -72,6 +72,8 @@ def main():
             items = eval.fixtures("benchmarks/fixtures.tsv")
         elif args.suite == "dev":
             items = core.read("benchmarks/dev.jsonl")
+        elif args.suite == "original30":
+            items = eval.original30()
         elif args.suite == "prose":
             items = eval.prose(
                 args.file or "data/prose-test.json",

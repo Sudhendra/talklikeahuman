@@ -1,0 +1,55 @@
+{
+  "suite": "original30-v1",
+  "count": 30,
+  "protocol_commit": "9729f7f8c0194926f247ef0e14b6d3f9f3f401d1",
+  "training_digest": "57d0c356275b91ab29d9a04d8e42a0cbdfd6afeec6e0288cd7180425d1b07537",
+  "sha256": {
+    "briefs.tsv": "4a5ae19d0c0b562e59451ed8c92e74600be3f8bd53bf85d2ec45fd7820fd4903",
+    "drafts.jsonl": "c744b7badc33f90da825755bf5b0ffd74ca6cdb8e200ae5e0355314b6c682e49"
+  },
+  "words": {
+    "o01": 245,
+    "o02": 232,
+    "o03": 240,
+    "o04": 242,
+    "o05": 231,
+    "o06": 241,
+    "o07": 239,
+    "o08": 241,
+    "o09": 243,
+    "o10": 247,
+    "o11": 219,
+    "o12": 243,
+    "o13": 230,
+    "o14": 237,
+    "o15": 233,
+    "o16": 214,
+    "o17": 245,
+    "o18": 237,
+    "o19": 243,
+    "o20": 237,
+    "o21": 214,
+    "o22": 235,
+    "o23": 238,
+    "o24": 231,
+    "o25": 236,
+    "o26": 227,
+    "o27": 234,
+    "o28": 241,
+    "o29": 237,
+    "o30": 235
+  },
+  "models": {
+    "codex": "gpt-6.3-astra",
+    "gemini": "gemini-4-neon-high",
+    "llama": "llama3.2:3b"
+  },
+  "prompt_suffix": "Write 220 to 260 words in English, aiming for 240. Use paragraphs without a title, headings or lists. Return only the passage.",
+  "batch_instruction": "Answer each independent writing prompt once. Do not use tools, access files or execute commands. Return a single valid JSON object mapping each original ID to its passage as a string with escaped paragraph breaks. No markdown, no other keys or explanation.\n",
+  "llama": {
+    "temperature": 0.45,
+    "first_seed": 42,
+    "num_predict": 768,
+    "manifest_sha256": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72"
+  }
+}
