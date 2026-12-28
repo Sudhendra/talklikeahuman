@@ -1,0 +1,11 @@
+family,domain,generator,draft_dashboard,draft_words,draft_ai_pct,draft_assisted_pct,draft_human_pct,original_words,original_human_pct,review
+p326,academia,gemini,Human,266,0,0,100,257,100,same_label
+p021,bicycles,codex,Mixed,370,0,52,48,339,100,missing_diagram
+p438,cooking,codex,Mixed,250,0,100,0,223,100,contrast
+p224,photo,codex,Mixed,404,9,91,0,400,100,contrast
+p134,rpg,codex,Mixed,280,0,100,0,247,100,contrast
+p287,softwareengineering,codex,Mixed,390,0,89,11,381,100,contrast
+p351,travel,codex,Mixed,401,0,100,0,391,100,missing_quote
+p388,ux,gemini,Mixed,350,0,21,79,327,100,contrast
+p059,workplace,gemini,Human,260,0,0,100,255,100,same_label
+p409,worldbuilding,gemini,Human,603,0,0,100,604,100,same_label
