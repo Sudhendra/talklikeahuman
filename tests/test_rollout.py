@@ -88,3 +88,37 @@ def test_one_attempt_and_session_expiry(tmp_path, monkeypatch):
         ("0", "ok", "Rewrite."),
         ("1", "infra", ""),
     ]
+
+
+def test_export_keeps_every_id_and_never_replaces_failed_results(monkeypatch):
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(str(Path("scripts").resolve()))
+    from export_original30 import prepare
+    from talklikeahuman.core import REWRITE, digest
+
+    rows = [dict(id=f"o{i}", draft="A fresh draft. " * 30) for i in range(4)]
+    config = dict(inputs=digest(rows), instruction=REWRITE, first_seed=42)
+    outputs = [
+        dict(
+            id=r["id"],
+            draft_hash=digest(r["draft"]),
+            config=digest(config),
+            seed=42 + i,
+            text="A short output." if i == 1 else "Complete output. " * 30,
+            status=status,
+        )
+        for i, (r, status) in enumerate(
+            zip(rows, ["ok", "ok", "infra", "truncated"], strict=True)
+        )
+    ]
+    files, audits = prepare(rows, outputs, config)
+    assert len(files) == 5 and files["o0-inkling.txt"] == outputs[0]["text"]
+    assert [r["status"] for r in audits] == ["ok", "too_short", "infra", "truncated"]
+    for bad in [
+        outputs[:2],
+        outputs[::-1],
+        [dict(outputs[0], draft_hash="changed"), *outputs[1:]],
+    ]:
+        with pytest.raises(ValueError):
+            prepare(rows, bad, config)
