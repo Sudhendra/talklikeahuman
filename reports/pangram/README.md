@@ -2,19 +2,39 @@
 
 ## Batches three through six
 
-These four folders under `runs/pangram/` contain 200 new candidates. Each folder has 50 draft and original pairs covering ten communities. Upload the 100 TXT files from one folder at a time with similarity checks off. Keep the adjacent CSV indexes local. Check the displayed balance before submitting. No additional credits are needed at the estimated rate against the last recorded balance of 1,631. File rounding and word counts can differ.
+**200 distinct pairs are ready for supervised training across ten communities.** These uploads added 157 to the first 43. The [local Inkling plan](inkling.json) counts 158,857 training tokens and 13 steps per epoch. All 20 supervised validation examples remain separate. No training job has run.
 
-| Upload | Files | Words | Estimated web credits |
-|---|---:|---:|---:|
-| [web-03](web-03.txt) | 100 | 28,769 | 342 |
-| [web-04](web-04.txt) | 100 | 28,028 | 341 |
-| [web-05](web-05.txt) | 100 | 27,024 | 327 |
-| [web-06](web-06.txt) | 100 | 27,930 | 335 |
-| Total | 400 | 111,751 | 1,345 |
+| Saved reports | Files scored | Complete pairs | Draft flagged | Draft Human | Held after flag | Accepted |
+|---|---:|---:|---:|---:|---:|---:|
+| [web-03](web-03.csv) | 100 | 50 | 43 | 7 | 1 | 42 |
+| [web-04](web-04.csv) | 100 | 50 | 45 | 5 | 4 | 41 |
+| [web-05](web-05.csv) | 100 | 50 | 48 | 2 | 4 | 44 |
+| [web-06](web-06.csv) | 86 | 39 | 33 | 6 | 3 | 30 |
+| Total | 386 | 189 | 169 | 20 | 12 | 157 |
 
-The [upload manifest](uploads.json) binds filenames to the text. Both automated reviewers passed each unmodified pair. The standalone supervised run draws 45 from the original supervised pool, 94 from the training side of the preference experiment and 61 from [cases with a rejected fact swap](swap-only.txt). I screened the latter for objections specific to the proposed substitution. No synthetic fact changes are included. These cases still require a full meaning and context review before acceptance. Keep the original matched preference experiment separate because its training data overlaps this expansion. All 40 development families, the two unused counterfactuals and the 100-source test reserve remain excluded.
+The draft columns count complete pairs only. All scored originals showed 100% Human. The Pangram 4.2 web balance went from 1,631 to 339 credits. Fourteen failed uploads in batch six left eight pairs with one report and three with neither. Their 11 rows remain pending. The local folder `runs/pangram/web-06-retry/` contains only the missing files, estimated at 49 credits. No retries are needed to reach 200.
 
-There were 43 accepted pairs when these batches were prepared. Reaching 200 requires 157 of 200 new candidates to pass (78.5%). The previous batch yielded 39 of 50 (78%). The new results will determine whether another small batch is needed.
+### What the scores mean
+
+Of the 200 accepted drafts, Pangram labeled 198 Mixed and two AI. For 147 it identified the entire draft as AI-assisted. Only 17 contained any portion classified as AI-generated. The drafts are edits of human answers and the targets are those original answers. These figures measure the training data. To measure performance against EcoHuman-1, use the same unseen AI-written drafts for both models and require both a fully human score and preserved meaning.
+
+### Review
+
+The [upload manifest](uploads.json) binds each filename to its text. The builder checks the original source, the draft and the two saved full-text assessments from Codex and Gemini. Both reviewers passed each pair in the expansion. The additional checks used scans of the texts for numbers, quotation changes, qualifications and missing references, followed by targeted inspection with labels visible. There was no fresh human review of every passage or independent fact check.
+
+| Held out | Reason |
+|---|---|
+| p061, p245, p410, p483 | The draft changed a quoted definition, quotation or example wording. |
+| p101, p141, p487, p489 | The answers refer to missing designs or an absent route planner example. |
+| p147, p352 | The answers respond point by point to missing questions. |
+| p339 | Rewriting the intentionally misspelled sentence changed the demonstration. |
+| p292 | The Mixed draft displayed only 99% AI Assisted. The remaining percentage was unspecified. |
+
+The Human draft p027 likewise displayed 99% Human, so it is among the 20 without a label change. The CSV records the missing point for both reports without assigning it to a category.
+
+Thirteen accepted targets mention a question or another answer. They retain the relevant advice, but some still refer to their original threads. For example, p123 explains the employers' expectations while referring to two numbered cases. Some targets also have spelling or grammar errors. Review these limitations when assessing output quality.
+
+The 200 candidates came from 45 supervised families, 94 preference training families and 61 [rejected fact swaps](swap-only.txt) where the objection concerned the substitution. Only the unmodified original and its draft are used. The accepted set includes 47 of these 61. The preference experiment overlaps this expansion and should be kept separate. All 40 development families, the two unused counterfactuals and the 100-source test reserve remain excluded.
 
 ## Batch two and the supervised dataset
 
@@ -38,9 +58,9 @@ After batch two, the set included 43 distinct Codex pairs across nine communitie
 
 ## Rebuilding the local dataset
 
-The first two uploads are complete. Reuse their saved results. To restore a missing folder from the frozen cache, run `PYTHONPATH=src python3 scripts/web_batch.py web-03` with the relevant batch name. Existing folders are protected.
+Reuse the saved reports for all six uploads. To restore a missing folder from the frozen cache, run `PYTHONPATH=src python3 scripts/web_batch.py web-03` with the relevant batch name. Existing folders are protected.
 
-For each completed batch, store the results in `reports/pangram/web-NN.csv` using [batch one's columns](web-01.csv). Use the detail view for percentages. Set review to `contrast` only after comparing the complete pair for meaning and missing context. Any other review value holds the pair out. A missing results file leaves the batch pending. The builder rejects partial files and duplicate IDs.
+For each completed batch, store the results in `reports/pangram/web-NN.csv` using [batch one's columns](web-01.csv). Use the detail view for percentages. Set review to `contrast` only after comparing the complete pair for meaning and missing context. For a failed upload, retain the row, leave all fields for the missing side blank and set review to `upload_failed`. Preserve any successful side. A missing results file leaves the batch pending. The builder rejects missing IDs, duplicate IDs and incomplete fields within a scored side. If a report displays only 99% in total, explicitly record 1 in `draft_unassigned_pct`. These pairs cannot enter training.
 
 ```sh
 export PYTHONPATH=src

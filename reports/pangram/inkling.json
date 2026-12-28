@@ -3,10 +3,10 @@
   "revision": "885d78bfca61a7e9a498e33cfa7ad35850533b8c",
   "manifest": "1065942ce962d86d8930e52749eca58bcfadf934be41915abf0e926f72f50d2f",
   "sft": {
-    "sequences": 43,
-    "assistant_tokens": 16296,
-    "tokens": 35404,
-    "max_length": 1353
+    "sequences": 200,
+    "assistant_tokens": 73469,
+    "tokens": 158857,
+    "max_length": 1532
   },
   "validation": {
     "sequences": 20,
@@ -14,7 +14,7 @@
     "tokens": 19999,
     "max_length": 1565
   },
-  "sft_steps": 3,
+  "sft_steps": 13,
   "sft_dev": [
     "p009",
     "p030",
@@ -60,9 +60,9 @@
     "p488"
   ],
   "sft_generator": {
-    "codex": 43
+    "codex": 200
   },
-  "sft_drafts_with_fewer_words": 5,
-  "sft_sources_with_question_context_flags": 1,
-  "pangram_sft_digest": "6f7e60d1fe2c840a1e15d0f1d2b9e651bd30dfb034c17e9a14a5a77e8108e9c3"
+  "sft_drafts_with_fewer_words": 26,
+  "sft_sources_with_question_context_flags": 13,
+  "pangram_sft_digest": "57d0c356275b91ab29d9a04d8e42a0cbdfd6afeec6e0288cd7180425d1b07537"
 }
