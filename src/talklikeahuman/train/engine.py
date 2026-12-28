@@ -196,13 +196,16 @@ class Loop:
     def run(self, plan, stage):
         if stage not in ("sft", "compare", "smoke"):
             raise ValueError("unknown stage")
+        probes = arm_batches(plan.probes, 1)
+        if stage != "smoke":
+            self.diagnostic("base-reversal", probes)
+            self.diagnostic("base-binding", plan.binding)
         self.sft(plan.sft, plan.validation)
         path = self.save("sft")
         if stage == "smoke":
             self.trainer.load_state(path).result()
             self.log("reload", **self.validation(plan.validation))
             return
-        probes = arm_batches(plan.probes, 1)
         self.diagnostic("sft-reversal", probes)
         self.diagnostic("sft-binding", plan.binding)
         if stage == "sft":

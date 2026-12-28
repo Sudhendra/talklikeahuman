@@ -1,5 +1,7 @@
 # Talk Like a Human
 
+**[Inkling preflight and bias audit](reports/preflight/README.md)** · [Fireworks integration](docs/fireworks.md)
+
 **[Full review of 500 pairs](reports/scale/full/README.md)** · [Counterfactual results](reports/scale/full/README.md#counterfactual-results) · [Review procedure](reports/scale/full/methods.md)
 
 **[Initial 500-source pilot](reports/scale/README.md)** · [Full methods](reports/scale/methods.md) · [1,000 automatic checks and 200 masked draft assessments](reports/scale/screen.csv)
@@ -8,7 +10,7 @@
 
 An offline evaluation harness and training-data builder for one-pass, fact-preserving rewriting. [Read the $0 pilot report](reports/pilot/README.md) for results on 25 synthetic passages, the review reasons and why scaling is premature.
 
-**Implemented** — Local generation, reviewed SFT and matched preference exports, benchmark import, leakage checks, lexical triage, resumable inference, blind review and paired bootstrap intervals. Training and hosted detector integrations remain in the [implementation plan](docs/implementation-plan.md). See [budget](docs/budget.md) for estimates.
+**Implemented** — Local generation, reviewed SFT and matched preference exports, benchmark import, leakage checks, lexical triage, resumable inference, blind review and paired bootstrap intervals. The optional Fireworks runner supports supervised training and matched DPO. Hosted detector calls remain outside the integration. See [budget](docs/budget.md) for estimates.
 
 ## Replay without accounts
 
