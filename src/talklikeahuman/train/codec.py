@@ -71,20 +71,20 @@ class Codec:
             _GENERATION_TAG_RE.sub("", (path / "chat_template.jinja").read_text())
         )
 
+    def render(self, messages, generation):
+        text = self.template.render(
+            messages=messages, add_generation_prompt=generation, reasoning_effort="none"
+        )
+        return text, self.tok.encode(text, add_special_tokens=False).ids
+
     def encode(self, messages):
         if [m["role"] for m in messages] != ["user", "assistant"] or any(
             not m["content"].strip() or "<|" in m["content"] for m in messages
         ):
             raise ValueError("Invalid roles, empty message or control token")
 
-        def render(msgs, generation):
-            text = self.template.render(
-                messages=msgs, add_generation_prompt=generation, reasoning_effort="none"
-            )
-            return text, self.tok.encode(text, add_special_tokens=False).ids
-
-        prompt, p = render(messages[:-1], True)
-        full, f = render(messages, False)
+        prompt, p = self.render(messages[:-1], True)
+        full, f = self.render(messages, False)
         if not p or not full.startswith(prompt) or f[: len(p)] != p:
             raise ValueError("template prefix drift")
         if (

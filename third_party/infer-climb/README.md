@@ -1,1 +1,3 @@
 The Fireworks integration adapts the Apache-2.0 licensed [infer-climb trainer](https://github.com/Sudhendra/infer-climb/tree/b1f69fe6bb4076e0a3e5e8156f8ff1a2e9597105/src/infer_climb/train). The account lookup and template compiler come from fireworks_smoke.py. The encoding, batch sizing, cosine schedule and optimizer loop come from fireworks_sft.py. Local changes pin Inkling, remove paid routes, reject invalid records, and add matched factual preference training. The original license is included here.
+
+The in-session generation loop adapts the single-sample call in sampler_client.py. It reuses the training service, validates the live tier and checkpoint route, and records each result without requesting another candidate.

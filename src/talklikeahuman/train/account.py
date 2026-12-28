@@ -77,6 +77,33 @@ def inspect_account(token):
         )
 
 
+def confirm_run(client, session_name, run_id):
+    """Fail closed if the current checkpoint would no longer be a free rollout."""
+    m = re.fullmatch(
+        r"accounts/([a-z0-9-]+)/trainingSessions/(ts-[a-z0-9-]+)", session_name or ""
+    )
+    if not m or not re.fullmatch(r"run-[a-z0-9-]+", run_id or ""):
+        raise RuntimeError("Missing serverless training identity")
+    account, sid = m.groups()
+    name = f"accounts/{account}/trainingRuns/{run_id}"
+    run = client.get(name).raise_for_status().json()
+    session = client.get(session_name).raise_for_status().json()
+    if (
+        run.get("name") != name
+        or run.get("sourceTrainingSessionId") != sid
+        or session.get("name") != session_name
+        or run.get("trainingTier") != "free"
+        or run.get("baseModel") != BASE
+        or any(
+            x.get("state") not in {"ACTIVE", "RUNNING", "READY"} for x in (session, run)
+        )
+    ):
+        raise RuntimeError(
+            f"Unverified active free run (session={session.get('state')}, run={run.get('state')}, tier={run.get('trainingTier')}, base={run.get('baseModel') == BASE}, linked={run.get('sourceTrainingSessionId') == sid})"
+        )
+    return account
+
+
 if __name__ == "__main__":
     import argparse
 

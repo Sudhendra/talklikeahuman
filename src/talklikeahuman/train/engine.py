@@ -5,7 +5,7 @@ import math
 from datetime import date, datetime, timezone
 from contextlib import contextmanager
 from importlib.metadata import version
-from .account import URL, BASE, inspect_account
+from .account import URL, BASE, confirm_run, inspect_account
 from .codec import cosine_lr
 from ..core import digest
 
@@ -38,7 +38,7 @@ def session(sdk, token, account, today):
             seed=42,
             training_tier="free",
         )
-        yield trainer
+        yield service, trainer
     finally:
         try:
             if service.training_session_id:
@@ -138,7 +138,7 @@ class Loop:
         if not sampler:
             raise ValueError("missing sampler checkpoint path")
         self.log("snapshot", name=name, path=sampler)
-        return path
+        return path, sampler
 
     def diagnostic(self, label, batches):
         deltas = []
@@ -193,18 +193,27 @@ class Loop:
             self.optimize(1e-5)
             self.log(label, step=step, **metrics)
 
-    def run(self, plan, stage):
+    def run(self, plan, stage, rollout=None):
         if stage not in ("sft", "compare", "smoke"):
             raise ValueError("unknown stage")
         probes = arm_batches(plan.probes, 1)
-        if stage != "smoke":
+        standalone = stage == "sft" and "pangram_sft_digest" in plan.report
+        if stage != "smoke" and not standalone:
             self.diagnostic("base-reversal", probes)
             self.diagnostic("base-binding", plan.binding)
         self.sft(plan.sft, plan.validation)
-        path = self.save("sft")
+        path, snapshot = self.save("sft")
+        if rollout:
+            rows = rollout(snapshot)
+            count = sum(x["status"] == "ok" for x in rows)
+            self.log("rollouts", complete=count, attempted=len(rows))
+            if stage == "smoke" and count != 1:
+                raise RuntimeError("Invalid smoke response")
         if stage == "smoke":
             self.trainer.load_state(path).result()
             self.log("reload", **self.validation(plan.validation))
+            return
+        if standalone:
             return
         self.diagnostic("sft-reversal", probes)
         self.diagnostic("sft-binding", plan.binding)
@@ -226,8 +235,25 @@ def live(plan, stage, token, out):
         raise RuntimeError("unverified SDK version")
     import fireworks.training.sdk as sdk
 
+    import httpx
+    from .rollout import generate
+    from ..eval import original30
+
+    rows = None
+    if stage == "smoke":
+        rows = [
+            dict(
+                id="smoke",
+                draft="The museum will commence operations at ten on Saturday.",
+            )
+        ]
+    elif stage == "sft" and "pangram_sft_digest" in plan.report:
+        rows = original30()
     account = inspect_account(token)
-    with session(sdk, token, account, datetime.now(timezone.utc).date()) as trainer:
+    with session(sdk, token, account, datetime.now(timezone.utc).date()) as (
+        service,
+        trainer,
+    ):
         loop = Loop(trainer, sdk, out)
         loop.log(
             "session",
@@ -236,4 +262,15 @@ def live(plan, stage, token, out):
             run=trainer.run_id,
             plan=digest(plan.report),
         )
-        loop.run(plan, stage)
+        with httpx.Client(
+            base_url="https://api.fireworks.ai/v1/",
+            headers={"Authorization": "Bearer " + token},
+            timeout=20,
+            trust_env=False,
+        ) as client:
+            confirm_run(client, service.training_session_name, trainer.run_id)
+
+            def rollout(snapshot):
+                return generate(service, trainer, client, sdk, snapshot, rows, out)
+
+            loop.run(plan, stage, rollout if rows else None)
