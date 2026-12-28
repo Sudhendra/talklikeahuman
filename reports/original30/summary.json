@@ -1,0 +1,29 @@
+{
+  "attempts": 30,
+  "status": {
+    "ok": 30
+  },
+  "files": 60,
+  "unique_files": 48,
+  "unique_estimated_credits": 144,
+  "estimated_credits": 180,
+  "flags": {
+    "copy": 12,
+    "negation": 3,
+    "modality": 7,
+    "time": 1
+  },
+  "inputs": "2d911a8744341eb4e8d09916e23a297349f102420cdf4df5243058193e0801fe",
+  "predictions": "1c01544308e45195ba67dbe50c0fd2ffe07a566f841e6cecfb7d17c8400202e2",
+  "training": {
+    "tier": "free",
+    "model": "accounts/fireworks/models/inkling-2-small",
+    "steps": 13,
+    "targets": 73469,
+    "validation_nll": {
+      "base": 0.8588636428485756,
+      "sft_validation": 0.7987784467582548,
+      "reload": 0.7987784467582548
+    }
+  }
+}

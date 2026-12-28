@@ -2,7 +2,7 @@
 
 ## Batches three through six
 
-**200 distinct pairs are ready for supervised training across ten communities.** These uploads added 157 to the first 43. The [local Inkling plan](inkling.json) counts 158,857 training tokens and 13 steps per epoch. All 20 supervised validation examples remain separate. No training job has run.
+**200 distinct pairs are ready for supervised training across ten communities.** These uploads added 157 to the first 43. The [local Inkling plan](inkling.json) counts 158,857 training tokens and 13 steps per epoch. All 20 supervised validation examples remain separate. The [first training run](../original30/README.md) used this exact selection.
 
 | Saved reports | Files scored | Complete pairs | Draft flagged | Draft Human | Held after flag | Accepted |
 |---|---:|---:|---:|---:|---:|---:|

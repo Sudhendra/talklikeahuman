@@ -2,7 +2,7 @@
 
 The first run targets one Inkling rewrite per draft. Compare it with EcoHuman-1 on the same unseen drafts. Count a success only when Pangram labels the whole rewrite human and review finds no change in meaning. Keep every attempt in the denominator.
 
-[Frozen 30-draft test](benchmarks/original30/README.md) · [Free training and EcoHuman options](docs/original30-access.md)
+[First Inkling results](reports/original30/README.md) · [Frozen 30-draft test](benchmarks/original30/README.md) · [Free training and EcoHuman options](docs/original30-access.md)
 
 [Pangram training batches](reports/pangram/README.md) · [Selected training IDs and counts](reports/pangram/training.json) · [Inkling token counts](reports/pangram/inkling.json)
 
