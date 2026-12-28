@@ -22,7 +22,14 @@ INSTRUCTIONS += (
 
 def review(judge, i):
     rng = random.Random(f"scale-01:{judge}:{i}")
-    chosen = [r for r in frozen() if r["audit"]][i * 10 : i * 10 + 10]
+    if not 0 <= i < 50:
+        raise ValueError("review batch out of range")
+    # Keep the initial ten packets and their cache keys unchanged.
+    initial = i < 10
+    offset = i if initial else i - 10
+    chosen = [r for r in frozen() if r["audit"] == initial][
+        offset * 10 : offset * 10 + 10
+    ]
     if len(chosen) != 10:
         raise ValueError("bad audit size")
     rng.shuffle(chosen)

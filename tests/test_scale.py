@@ -78,3 +78,22 @@ def test_paired_resampling():
         )
     ] * 100
     assert interval(rows, "both") == [100, 100, 100]
+
+
+def test_full_review_is_disjoint_extension(monkeypatch):
+    rows = [source(i) for i in range(500)]
+    monkeypatch.setattr(review, "frozen", lambda: rows)
+    monkeypatch.setattr(
+        review,
+        "result",
+        lambda stage, m, j: (None, {r["id"]: m for r in rows[j * 10 : j * 10 + 10]}),
+    )
+    for judge in run.MODELS:
+        batches = [review.review(judge, i)[0] for i in range(50)]
+        for wave, initial in [(batches[:10], True), (batches[10:], False)]:
+            observed = [
+                x for packet in wave for choices in packet.values() for x in choices
+            ]
+            assert sorted(observed) == sorted(
+                (r["id"], m) for r in rows if r["audit"] == initial for m in run.MODELS
+            )

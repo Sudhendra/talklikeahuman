@@ -15,10 +15,10 @@ from talklikeahuman.eval import check, prose
 REPORT = Path("reports/scale")
 
 
-def assessments():
+def assessments(full=False):
     votes = {}
     for j in MODELS:
-        for i in range(10):
+        for i in range(50 if full else 10):
             choices, grades = result("judge", j, i)
             for k, items in choices.items():
                 for idx, g in zip(items, grades[k], strict=True):
@@ -54,8 +54,9 @@ def measure(source, raw, votes):
     )
 
 
-def build():
-    votes = assessments()
+def build(full=False):
+    root = ROOT / "full" if full else ROOT
+    votes = assessments(full)
     rows = frozen()
     reserve = frozen("holdout")
     meta = {x["id"]: x for x in read(ROOT / "provenance.jsonl")}
@@ -85,7 +86,11 @@ def build():
                 raise ValueError("metadata mismatch")
             candidates = {}
             for m, (prompts, outputs) in batch.items():
-                values = measure(r, outputs[sid], votes.pop((sid, m), {}))
+                values = measure(
+                    dict(r, audit=full or r["audit"]),
+                    outputs[sid],
+                    votes.pop((sid, m), {}),
+                )
                 candidates[m] = dict(
                     model=MODELS[m],
                     variant=V[m],
@@ -96,10 +101,13 @@ def build():
             distinct = tokens(candidates["codex"]["text"]) != tokens(
                 candidates["gemini"]["text"]
             )
+            item_source_hash = digest(r)
+            if full:
+                r = dict(r, initial_audit=r["audit"], audit=True)
             pairs.append(
                 dict(
                     **r,
-                    source_hash=digest(r),
+                    source_hash=item_source_hash,
                     provenance=item,
                     candidates=candidates,
                     distinct=distinct,
@@ -108,10 +116,10 @@ def build():
     if votes:
         raise ValueError("unused grades")
     audit_overlap(groups)
-    save(ROOT / "pairs.jsonl", pairs)
-    save(ROOT / "audited.jsonl", [r for r in pairs if r["audit"]])
+    save(root / "pairs.jsonl", pairs)
+    save(root / "audited.jsonl", [r for r in pairs if r["audit"]])
     save(
-        ROOT / "shortlist.jsonl",
+        root / "shortlist.jsonl",
         [
             r
             for r in pairs
@@ -218,16 +226,25 @@ def control_report(rows):
     }
 
 
-def publish(rows):
+def publish(rows, full=False):
+    root = ROOT / "full" if full else ROOT
+    report = REPORT / "full" if full else REPORT
+    report.mkdir(exist_ok=True, parents=True)
     template = Path("scripts/scale.html").read_text()
     payload = json.dumps(rows, ensure_ascii=False).replace("<", "\\u003c")
-    (ROOT / "review.html").write_text(template.replace("__PAIRS__", payload))
+    (root / "review.html").write_text(template.replace("__PAIRS__", payload))
     metrics = summary(rows)
-    if any(RUN.glob("control-*.json")):
+    if not full and any(RUN.glob("control-*.json")):
         metrics["control_rejections_out_of_10"] = control_report(rows)
-    metrics["gemini_minus_codex_pp"] = {
-        k: interval(rows, k) for k in ("both", "eligible")
-    }
+    if full:
+        metrics["by_wave"] = {
+            str(i): summary([r for r in rows if r["initial_audit"] == i])
+            for i in (True, False)
+        }
+    else:
+        metrics["gemini_minus_codex_pp"] = {
+            k: interval(rows, k) for k in ("both", "eligible")
+        }
     metrics["by_domain"] = {
         d: summary([r for r in rows if r["domain"] == d])
         for d in sorted({r["domain"] for r in rows})
@@ -236,10 +253,10 @@ def publish(rows):
         str(n): summary([r for r in rows if n <= r["words"] < end])
         for n, end in [(200, 250), (250, 300), (300, 400), (400, 601)]
     }
-    (REPORT / "summary.json").write_text(
+    (report / "summary.json").write_text(
         json.dumps(metrics, indent=2, sort_keys=True) + "\n"
     )
-    with (REPORT / "screen.csv").open("w", newline="") as f:
+    with (report / "screen.csv").open("w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(
             [
@@ -284,4 +301,9 @@ def publish(rows):
 
 
 if __name__ == "__main__":
-    publish(build())
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--full", action="store_true")
+    full = parser.parse_args().full
+    publish(build(full), full)

@@ -197,7 +197,7 @@ if __name__ == "__main__":
     )
     args = p.parse_args()
     wait_seconds = 480 if args.wait_for_drafts else 0
-    limit = {"gen": 50, "judge": 10, "control": 1}[args.stage]
+    limit = {"gen": 50, "judge": 50, "control": 1}[args.stage]
     if not 0 <= args.start < args.stop <= limit:
         p.error("out of bounds")
     tasks = [

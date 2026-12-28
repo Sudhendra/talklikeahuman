@@ -23,7 +23,7 @@ footer{border-top:1px solid #c5c9bf;padding-top:16px;max-width:92ch;font-size:14
 <h1>How much changed?</h1>
 <p id="summary"></p></header>
 <nav aria-label="Review filters">
-<select id="status" aria-label="Review outcome"><option value="audit">100 audited pairs</option><option value="both">Both eligible</option><option value="codex">Only Codex eligible</option><option value="gemini">Only Gemini eligible</option><option value="neither">Neither eligible</option><option value="split">Reviewers disagree</option><option value="failed">Failed a text check</option><option value="pending">Unaudited</option><option value="all">All pairs</option></select>
+<select id="status" aria-label="Review outcome"><option value="audit">Audited pairs</option><option value="both">Both eligible</option><option value="codex">Only Codex eligible</option><option value="gemini">Only Gemini eligible</option><option value="neither">Neither eligible</option><option value="split">Reviewers disagree</option><option value="failed">Failed a text check</option><option value="pending">Unaudited</option><option value="all">All pairs</option></select>
 <select id="domain" aria-label="Community"><option value="">All communities</option></select>
 <input type="search" id="find" placeholder="Source ID or phrase" aria-label="Search source or ID">
 <output id="count" aria-live="polite"></output><button id="prev">← Previous</button><button id="next">Next →</button></nav>
@@ -32,7 +32,9 @@ footer{border-top:1px solid #c5c9bf;padding-top:16px;max-width:92ch;font-size:14
 <script>
 const $=id=>document.getElementById(id), all=JSON.parse($('pairs').textContent), main=document.querySelector('main');
 const eligible=r=>r.audit && Object.values(r.candidates).every(c=>c.eligible)&&r.distinct;
-$('summary').textContent=all.filter(eligible).length+' of 100 audited sources yielded two distinct eligible drafts. The other 400 sources have automated text checks only.';
+const audited=all.filter(r=>r.audit).length;
+$('summary').textContent=all.filter(eligible).length+' of '+audited+' audited sources yielded two distinct eligible drafts.'+(audited===all.length?'':' The other '+(all.length-audited)+' sources have automated text checks only.');
+if(audited===all.length) $('status').querySelector('[value="pending"]').remove();
 for (const site of [...new Set(all.map(r=>r.domain))].sort()) $('domain').add(new Option(site,site));
 let subset=[],i=0;
 function match(r) {
