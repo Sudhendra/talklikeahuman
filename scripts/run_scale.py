@@ -51,6 +51,10 @@ def packet(stage, m, i):
         from scale_review import controls
 
         return controls(m)
+    if stage in ("edit", "verify"):
+        from fact_edits import prepare
+
+        return prepare(stage, i)
     if stage != "judge":
         raise ValueError("Unknown stage")
     from scale_review import review
@@ -60,6 +64,8 @@ def packet(stage, m, i):
 
 def result(stage, m, i, execute=False):
     key, prompt = packet(stage, m, i)
+    if not key and stage in ("edit", "verify"):
+        return {}, {}
     base = RUN / f"{stage}-{m}-{i:02}-{digest([MODELS[m], prompt])[:12]}"
     target = base.with_suffix(".json")
     if not target.exists():
@@ -153,6 +159,10 @@ def result(stage, m, i, execute=False):
     if stage == "gen":
         if not all(isinstance(v, str) and v.strip() for v in data.values()):
             raise ValueError("blank output")
+    elif stage in ("edit", "verify"):
+        from fact_edits import validate_edit
+
+        validate_edit(stage, data)
     else:
         from scale_review import validate
 
@@ -166,7 +176,7 @@ def work(task, wait_seconds=0):
     stage, m, i = task
     t = time.monotonic()
     try:
-        if stage == "judge" and wait_seconds:
+        if stage in ("judge", "verify") and wait_seconds:
             while True:
                 try:
                     packet(*task)
@@ -185,7 +195,7 @@ def work(task, wait_seconds=0):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("stage", choices=["gen", "judge", "control"])
+    p.add_argument("stage", choices=["gen", "judge", "control", "edit", "verify"])
     p.add_argument("start", type=int)
     p.add_argument("stop", type=int)
     p.add_argument("--workers", type=int, choices=range(1, 13), default=2)
@@ -193,11 +203,13 @@ if __name__ == "__main__":
     p.add_argument(
         "--wait-for-drafts",
         action="store_true",
-        help="Wait up to eight minutes for pending generation batches",
+        help="Wait up to eight minutes for pending inputs",
     )
     args = p.parse_args()
     wait_seconds = 480 if args.wait_for_drafts else 0
-    limit = {"gen": 50, "judge": 50, "control": 1}[args.stage]
+    if args.stage == "edit" and args.model != "codex":
+        p.error("edit requires --model codex")
+    limit = {"gen": 50, "judge": 50, "control": 1, "edit": 25, "verify": 25}[args.stage]
     if not 0 <= args.start < args.stop <= limit:
         p.error("out of bounds")
     tasks = [
