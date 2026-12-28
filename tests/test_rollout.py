@@ -122,3 +122,48 @@ def test_export_keeps_every_id_and_never_replaces_failed_results(monkeypatch):
     ]:
         with pytest.raises(ValueError):
             prepare(rows, bad, config)
+
+
+def test_transient_status_read_is_retried(monkeypatch):
+    httpx = pytest.importorskip("httpx")
+    client = control()
+    fetch = client.get
+    calls = []
+
+    def get(name):
+        calls.append(name)
+        if len(calls) == 1:
+            raise httpx.ReadTimeout("brief outage")
+        return fetch(name)
+
+    client.get = get
+    monkeypatch.setattr("time.sleep", lambda _: None)
+    assert confirm_run(client, SESSION, RUN) == "a"
+    assert len(calls) == 3
+
+
+def test_ordered_sft_submissions(monkeypatch, tmp_path):
+    from talklikeahuman.train.engine import Loop
+
+    events = []
+
+    def submit(name):
+        events.append(name)
+        return Obj(result=lambda: events.append("done-" + name))
+
+    trainer = Obj(
+        forward_backward=lambda data, loss: submit("batch" + str(data[0])),
+        optim_step=lambda params: submit("update"),
+    )
+    loop = Loop(trainer, Obj(AdamParams=Obj), tmp_path)
+    monkeypatch.setattr(loop, "validation", lambda batches: {"nll": 1})
+    batches = [[Obj(response=i, datum=lambda sdk, i=i: i)] for i in (1, 2)]
+    loop.sft(batches, [])
+    expected = ["batch1", "update", "batch2", "update"]
+    assert events == expected + ["done-" + x for x in expected]
+    assert [r.get("step") for r in read(tmp_path / "events.jsonl")] == [
+        None,
+        1,
+        2,
+        None,
+    ]

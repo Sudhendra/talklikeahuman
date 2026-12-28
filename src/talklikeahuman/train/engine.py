@@ -104,29 +104,40 @@ class Loop:
 
     def validation(self, batches):
         total, tokens = 0.0, 0
-        for batch in batches:
-            total -= sum(self.forward(batch))
+        pending = [
+            self.trainer.forward(self.datums(b), "cross_entropy") for b in batches
+        ]
+        for batch, future in zip(batches, pending, strict=True):
+            total -= sum(scores(future.result(), batch))
             tokens += sum(x.response for x in batch)
         if tokens <= 0 or not total > 0:
             raise ValueError("empty or invalid validation")
         return dict(nll=total / tokens, response_tokens=tokens)
 
-    def optimize(self, lr):
-        self.trainer.optim_step(
+    def submit_step(self, lr):
+        return self.trainer.optim_step(
             self.sdk.AdamParams(learning_rate=lr, weight_decay=0.01, grad_clip_norm=1.0)
-        ).result()
+        )
 
     def sft(self, batches, val):
         self.log("base", **self.validation(val))
+        # The SDK assigns consecutive training sequence IDs at submission.
+        # Enqueue the fixed schedule in order without a new queue wait per RPC.
+        pending = []
         for i, batch in enumerate(batches, 1):
             lr = cosine_lr(
                 i, len(batches), 1e-4, 1e-5, max(1, round(0.05 * len(batches)))
             )
-            self.trainer.forward_backward(self.datums(batch), "cross_entropy").result()
-            self.optimize(lr)
-            self.log(
-                "sft", step=i, lr=lr, response_tokens=sum(x.response for x in batch)
+            backward = self.trainer.forward_backward(
+                self.datums(batch), "cross_entropy"
             )
+            pending.append(
+                (lr, sum(x.response for x in batch), backward, self.submit_step(lr))
+            )
+        for i, (lr, tokens, backward, step) in enumerate(pending, 1):
+            backward.result()
+            step.result()
+            self.log("sft", step=i, lr=lr, response_tokens=tokens)
         self.log("sft_validation", **self.validation(val))
 
     def save(self, name):
@@ -190,7 +201,7 @@ class Loop:
                 raise ValueError("custom loss was not executed")
             if step == 1 and abs(metrics["dpo_loss"] - math.log(2)) > 0.02:
                 raise ValueError("reference mismatch at initialization")
-            self.optimize(1e-5)
+            self.submit_step(1e-5).result()
             self.log(label, step=step, **metrics)
 
     def run(self, plan, stage, rollout=None):

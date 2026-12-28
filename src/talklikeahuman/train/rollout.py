@@ -1,6 +1,8 @@
 """One-shot evaluation from an active free run. Adapted from infer-climb sampler_client.py."""
 
 import json
+from collections import deque
+from concurrent.futures import Future
 from .account import confirm_run
 from .codec import Codec
 from ..core import REWRITE, digest, save
@@ -37,7 +39,8 @@ def generate(service, trainer, client, sdk, snapshot, rows, out):
     )
     (out / "generation.json").write_text(json.dumps(config, indent=2) + "\n")
     predictions = []
-    for i, row in enumerate(rows):
+
+    def submit(i, row):
         text = row["draft"]
         if not text.strip() or "<|" in text:
             raise ValueError("Invalid draft")
@@ -47,11 +50,20 @@ def generate(service, trainer, client, sdk, snapshot, rows, out):
         params = sdk.SamplingParams(**SETTINGS, seed=42 + i)
         active()
         try:
-            response = sampler.sample(
+            request = sampler.sample(
                 prompt=sdk.ModelInput.from_ints(ids),
                 num_samples=1,
                 sampling_params=params,
-            ).result(timeout=600)
+            )
+        except Exception as exc:
+            request = Future()
+            request.set_exception(exc)
+        return i, row, len(ids), request
+
+    def collect(pending):
+        i, row, size, request = pending.popleft()
+        try:
+            response = request.result(timeout=600)
             (seq,) = response.sequences
             tokens = list(seq.tokens)
             output = (
@@ -73,11 +85,22 @@ def generate(service, trainer, client, sdk, snapshot, rows, out):
             dict(
                 id=row["id"],
                 config=digest(config),
-                draft_hash=digest(text),
+                draft_hash=digest(row["draft"]),
                 seed=42 + i,
-                tokens_in=len(ids),
+                tokens_in=size,
                 **result,
             )
         )
         save(out / "predictions.jsonl", predictions)
+
+    # Bound outstanding requests while persisting results in test order.
+    pending = deque()
+    try:
+        for i, row in enumerate(rows):
+            pending.append(submit(i, row))
+            if len(pending) == 5:
+                collect(pending)
+    finally:
+        while pending:
+            collect(pending)
     return predictions

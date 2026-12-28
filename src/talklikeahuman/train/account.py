@@ -2,6 +2,7 @@
 
 import os
 import re
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -78,6 +79,25 @@ def inspect_account(token):
 
 
 def confirm_run(client, session_name, run_id):
+    """Retry only reads. Never retry an expired, paid or mismatched run."""
+    for delay in (1, 2, None):
+        try:
+            return _active_run(client, session_name, run_id)
+        except Exception as exc:
+            if delay is None or isinstance(exc, RuntimeError):
+                raise
+            import httpx
+
+            transient = isinstance(exc, httpx.TransportError) or (
+                isinstance(exc, httpx.HTTPStatusError)
+                and exc.response.status_code in {429, 500, 502, 503, 504}
+            )
+            if not transient:
+                raise
+            time.sleep(delay)
+
+
+def _active_run(client, session_name, run_id):
     """Fail closed if the current checkpoint would no longer be a free rollout."""
     m = re.fullmatch(
         r"accounts/([a-z0-9-]+)/trainingSessions/(ts-[a-z0-9-]+)", session_name or ""
