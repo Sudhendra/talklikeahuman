@@ -1,5 +1,7 @@
 # Talk Like a Human implementation plan
 
+> Historical v1 work. The [active protocol](original-idea.md) supersedes the proposed next steps here.
+
 December 28, 2026 · Proposed work · [Budget and calculator](budget.md)
 
 ## Decision and research question

@@ -1,5 +1,7 @@
 # Why Inkling copied the draft
 
+> Historical v1 work. The [active protocol](../../docs/original-idea.md) supersedes the proposed next steps here.
+
 [First run](README.md) · [Measured statistics](audit.json) · [Offline audit](../../scripts/audit_inkling.py)
 
 **The first model did little rewriting. The original idea remains untested.** We observed 0/30 joint successes. We never demonstrated that this checkpoint could reliably rewrite a fresh draft or that the proposed teacher could do so without personal writing samples and multiple rounds of feedback. Test those two capabilities separately before scaling.

@@ -1,5 +1,7 @@
 # Inkling 2 Small on Original30
 
+> Historical v1 work. The [active protocol](../../docs/original-idea.md) supersedes the proposed next steps here.
+
 December 28, 2026 · [Frozen test](../../benchmarks/original30/README.md) · [Failure analysis and next experiment](diagnosis.md) · [Edits by ID](edits.csv) · [Summary](summary.json) · [Source review](../pangram/source-review.md)
 
 **Inkling scored 0/30 on the frozen test.** Pangram 4.2 classified 100% of the text as AI in every draft and every output. The percentages refer to the share of text. All 30 drafts were initially flagged, so the conversion rate was also 0/30. There were no wins, no losses and 30 ties. No output could meet the combined requirement of a fully human label and preserved meaning. The independent blind fidelity score remains unmeasured. EcoHuman-1 has yet to run.

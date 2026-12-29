@@ -1,5 +1,7 @@
 # Inkling preflight and research audit
 
+> Historical v1 work. The [active protocol](../../docs/original-idea.md) supersedes the proposed next steps here.
+
 December 28, 2026 · [Token counts and splits](inkling.json) · [Feedback pilot](feedback.json) · [Fireworks runbook](../../docs/fireworks.md)
 
 **Recommendation.** Keep this version as a baseline. Do not make a claim about general humanization, detector evasion or factual reasoning from the current labels. No training or detector requests were made during this preflight.

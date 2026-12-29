@@ -1,5 +1,7 @@
 # Inkling training integration
 
+> Historical v1 work. The [active protocol](original-idea.md) supersedes the proposed next steps here.
+
 [Research audit](../reports/preflight/README.md) · [Frozen preflight](../reports/preflight/inkling.json) · [Training data](../reports/scale/full/README.md) · [Adaptation credits](../third_party/infer-climb/README.md)
 
 ## Eligibility and boundaries

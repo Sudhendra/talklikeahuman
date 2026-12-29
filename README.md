@@ -1,5 +1,11 @@
 # Talk Like a Human
 
+**Current experiment** · [Astra, author samples and iterative Pangram feedback](docs/original-idea.md)
+
+Can Astra use examples of the author's own writing and successive Pangram reports to rewrite fresh AI drafts faithfully, and can Inkling learn that result in one pass from the draft alone? We count only outputs that score 100% Human Written and preserve meaning. The final comparison uses EcoHuman-1 on identical drafts.
+
+## Historical baseline
+
 Inkling 2 Small scored **0/30** on the first one-pass test. Pangram 4.2 classified every draft and output as entirely AI. A success requires both a fully human label and preserved meaning. The EcoHuman-1 comparison is still pending.
 
 [First Inkling results](reports/original30/README.md) · [Why it copied and what to test next](reports/original30/diagnosis.md) · [Frozen 30-draft test](benchmarks/original30/README.md) · [Free training and EcoHuman options](docs/original30-access.md)

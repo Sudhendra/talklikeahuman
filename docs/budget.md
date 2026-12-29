@@ -1,5 +1,7 @@
 # Budget and stop rules
 
+> Historical v1 work. The [active protocol](original-idea.md) supersedes the proposed next steps here.
+
 Estimates in USD at December 28, 2026. These are marginal usage estimates, excluding labor, electricity, tax and any required account top-up. No provider balance or account eligibility is assumed. No jobs have been launched.
 
 **Recommendation. Start with a $0 API budget.** Use local models to create drafts, review a stratified sample by hand and use the eligible Fireworks training sampler. If local data is too noisy, consider a $2 inference limit for the pilot. Keep commercial detector spending at zero until the model wins a blind comparison. These amounts are proposals, not spending authorization.
