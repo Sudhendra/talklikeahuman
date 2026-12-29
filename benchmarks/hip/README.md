@@ -14,6 +14,8 @@ The filter drops pairs that would teach invention or copying: a human target wit
 
 Fireworks free tier only. The steps, learning rate, checkpoints, temperatures and seeds are in the plan. All samples come from the active session. The four Astra pilot drafts are development data and were already scanned at 100% AI.
 
+**Amendment, before any samples.** The first run used batches of 16 for 600 steps at a peak learning rate of 1e-4. Free-tier steps took about 170 seconds each whatever their size, which meant roughly 28 hours. It was stopped at about 21 steps with no checkpoint and no samples. The replacement uses batches of up to 64 (32,000 tokens at most) and a peak rate of 2e-4. The pairs, two epochs, samples and selection rule are unchanged.
+
 ## Choosing what to scan
 
 This stage tests whether a passing rewrite exists, so choosing among samples is allowed. It is not a one-output result.

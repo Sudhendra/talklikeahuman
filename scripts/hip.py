@@ -19,7 +19,7 @@ ROWS = Path("data/hip/sft.jsonl")
 PLAN = Path("benchmarks/hip/plan.json")
 PILOT = Path("runs/astra4/texts")
 FILTER = dict(min_score=9, ratio=[0.8, 1.35], max_jaccard=0.16, new_numbers=0, new_names=1)
-TRAIN = dict(rank=64, alpha=64, batch=16, lr=[1e-4, 1e-5], epochs=2, seed=42, validation=128)
+TRAIN = dict(rank=64, alpha=64, batch=64, lr=[2e-4, 1e-5], epochs=2, seed=42, validation=128)
 # Free only inside the active session. Every condition is fixed before training.
 SAMPLES = [
     dict(name="final-hot", at="final", temperature=1.0, seeds=8, passes=3, inputs="pilot"),
@@ -253,6 +253,10 @@ def train(token, out):
             back = trainer.forward_backward(loop.datums(batch), "cross_entropy")
             pending.append((step, rate, sum(x.response for x in batch), back, loop.submit_step(rate)))
             drain(8)
+            if step % 40 == 0 and step not in (early, total):
+                drain(0)
+                path = trainer.save_state(f"step{step}").result().path
+                loop.log("state", name=f"step{step}", path=path)
             if step == early:
                 drain(0)
                 loop.log("validation", step=step, **loop.validation(val))

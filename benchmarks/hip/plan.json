@@ -28,8 +28,8 @@
     },
     "response_tokens": 1163360,
     "tokens": 2502109,
-    "steps": 600,
-    "early": 300,
+    "steps": 159,
+    "early": 79,
     "filter": {
       "min_score": 9,
       "ratio": [
@@ -43,9 +43,9 @@
     "train": {
       "rank": 64,
       "alpha": 64,
-      "batch": 16,
+      "batch": 64,
       "lr": [
-        0.0001,
+        0.0002,
         1e-05
       ],
       "epochs": 2,
