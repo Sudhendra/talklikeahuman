@@ -47,3 +47,7 @@ The student gets a fixed instruction and the draft alone. No reports, examples o
 Keep incremental spend at **$0**. Use only confirmed included checks in the browser. Verify current credits before uploading. The last observed balance was 195. At three credits each, four raw checks plus twelve primary checks cost at most 48 estimated credits. Four matched control endpoints bring the total to 20 checks, about 60 credits. Recheck actual document costs. Preserve 90 credits for a future student evaluation and pause if the estimate exceeds the available pilot allowance. Further training data and the EcoHuman-1 checks need additional included capacity.
 
 Lock the student and decoding settings before [Original30](../benchmarks/original30/README.md). Run the student and confirmed EcoHuman-1 once each on the identical 30 drafts. Use the same Pangram version and blind fidelity rubric. Report each component, joint successes, paired wins, losses and ties. An advantage on 30 drafts is a result for this set. The teacher's multi-attempt score is never the student's one-pass score.
+
+## Follow-up after the first teacher pilot
+
+The [paired replay](../benchmarks/replay4/README.md) uses Astra 6.3 xhigh for the requested reproduction. First recheck three previously successful documents unchanged. Then compare continuing versus fresh sessions on four new grounded drafts. Both receive real feedback. Historical documents stay separate from generation and training. The budget for this follow-up is 45 included credits out of 135, retaining the original 90-credit reserve.
