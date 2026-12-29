@@ -63,10 +63,27 @@ About 12,000 human documents, each with two AI drafts. The size is an estimate, 
 
 1. **Collect** human writing from before late 2022, 80 to 800 words, with paragraphs kept. Weight it toward opinion, advice, how-to, notices, email, reviews, personal essays and explainers. Cap news, Wikipedia and abstracts at 15%.
 2. **Extract** every claim as a plain list, including who says it, how strongly, and exact quantities.
-3. **Draft** from that list alone. The drafting model never sees the original. Use both free models and varied instructions, so inputs carry real AI structure as well as AI wording.
+3. **Draft** from that list alone. The drafting model never sees the original. Use several model families and varied instructions, so inputs carry real AI structure as well as AI wording.
 4. **Check both ways.** Everything in the draft must be in the original and the reverse. Repair the draft, never the human side. Drop what cannot be repaired.
 5. **Train** draft in, human original out. Add about 10% human text that should come back unchanged, so the model learns to leave good writing alone.
 6. **Make meaning traps.** Change one word in a faithful rewrite: many to most, can to will, weeks to hours. These train the judge and cost nothing.
+
+### Who writes the AI drafts
+
+The owner suggested mixing Astra, Claude and Neon. A mix is better than one family, because each has its own habits and a single source would teach the model to fix only those. Proposed shares, to be adjusted after a 200-document pilot:
+
+| Drafting model | Share | Why |
+|---|---:|---|
+| Gemini 4 Neon | 30% | Most reliable in our earlier drafting test |
+| GPT-6.3 Astra | 30% | A main target for the rewriter |
+| GLM 5.3 Flash | 20% | Open weights, MIT license |
+| Inkling 2 Small | 10% | Open weights, Apache 2.0 |
+| A small local model | 10% | Rougher writing. Our Llama 3.2 3B drafts often broke facts, so expect heavy filtering |
+| Claude | 0%, test only | Kept as a drafting model the rewriter has never seen |
+
+- **Why Claude is test only.** [Anthropic's usage policy](https://www.anthropic.com/legal/aup) bars training an AI model on Claude outputs without its authorization, and does not limit that to competing models. As an unseen source it also gives a fair test of whether the rewriter generalizes.
+- **Astra and Neon have a narrower limit.** [OpenAI](https://openai.com/policies/row-terms-of-use/) and [Google](https://ai.google.dev/gemini-api/terms) bar using outputs to develop *competing* models. Neither defines competing in the pages read. The owner should decide before release, and the open-weight models can take over their share if needed.
+- **Vary the request as much as the model.** Short casual asks, detailed briefs and "make this more professional" each leave different marks. Each human document gets drafts from two different families.
 
 **A second bet, tested separately:** have the model list the claims before writing. That breaks the sentence-by-sentence habit and gives it something to check against. The list is stripped, so there is still one output per draft.
 
