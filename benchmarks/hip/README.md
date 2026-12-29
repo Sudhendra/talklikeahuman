@@ -1,0 +1,27 @@
+# Stage 1: can Inkling learn human wording?
+
+[Protocol](../../docs/original-idea.md) · [Frozen plan](plan.json) · [Runner](../../scripts/hip.py) · [Why human targets](../../reports/signal/README.md)
+
+Frozen on December 28, 2026, before training. The question is narrow. After fine-tuning on AI paraphrase to human original, can Inkling 2 Small produce any faithful rewrite of an Astra draft that Pangram 4.2 labels 100% Human Written?
+
+## Data
+
+The [released pairs](https://huggingface.co/datasets/YixuanEvenXu/HIP-training-and-evaluation-data) come from [Base Models Look Human To AI Detectors](https://arxiv.org/abs/2605.19516). The dataset card lists its license as "other", so upstream terms apply. Text stays in ignored `data/`.
+
+The filter drops pairs that would teach invention or copying: a human target with a number the AI input lacks, more than one missing name, a length ratio outside 0.8 to 1.35, a meaning score below 9, markup, or 4-gram overlap above 0.16. It also drops anything overlapping Original30 or the pilot drafts. The counts are in the frozen plan.
+
+## Training and sampling
+
+Fireworks free tier only. The steps, learning rate, checkpoints, temperatures and seeds are in the plan. All samples come from the active session. The four Astra pilot drafts are development data and were already scanned at 100% AI.
+
+## Choosing what to scan
+
+This stage tests whether a passing rewrite exists, so choosing among samples is allowed. It is not a one-output result.
+
+1. Take every completed `final-hot` sample from passes one to three. Drop lengths outside 0.8 to 1.3 of the draft.
+2. Rank each draft's samples with the local multi-genre probe from [the signal study](../../scripts/signal/control.py), lowest AI score first.
+3. A reviewer who sees no score, pass or condition checks meaning in batches of six in that order. Any addition, omission or changed claim fails.
+4. Scan the first faithful sample per draft. If no sample is faithful, scan the best-ranked one and record that it cannot win.
+5. Four scans, about 12 credits. Stop if the displayed balance would fall below 90.
+
+**Gate.** At least one of four must be 100% Human Written with meaning intact. Otherwise stop.

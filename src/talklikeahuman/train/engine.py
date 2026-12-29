@@ -24,14 +24,14 @@ def free_gate(account, today):
 
 
 @contextmanager
-def session(sdk, token, account, today):
+def session(sdk, token, account, today, rank=32, alpha=32):
     free_gate(account, today)
     service = sdk.FiretitanServiceClient(api_key=token, base_url=URL)
     try:
         trainer = service.create_lora_training_client(
             base_model=BASE,
-            rank=32,
-            alpha=32,
+            rank=rank,
+            alpha=alpha,
             train_mlp=True,
             train_attn=True,
             train_unembed=False,

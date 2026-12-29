@@ -1,0 +1,59 @@
+"""Pair filtering and rewrite chains. No network."""
+
+import importlib.util
+import json
+from pathlib import Path
+from types import SimpleNamespace as Obj
+
+import pytest
+
+spec = importlib.util.spec_from_file_location("hip", Path(__file__).parents[1] / "scripts/hip.py")
+hip = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(hip)
+
+AI = "In 2008 the club, led by Maria Lopez, relocated to a larger ground outside the city."
+HUMAN = "The club moved to a bigger ground just outside the city in 2008 under Maria Lopez."
+
+
+def row(human=HUMAN, score=10):
+    return dict(text=human, paraphrased_text=AI, gpt5_nano_semantic_score=score)
+
+
+@pytest.mark.parametrize(
+    "item,reason",
+    [
+        (row(), None),
+        (row(score=8), "meaning score"),
+        (row(HUMAN + " It won."[:3]), None),
+        (row(HUMAN.replace("2008", "2009")), "number missing from input"),
+        (row(HUMAN.replace("the city", "old York and Leeds")), "names missing from input"),
+        (row("The club moved."), "length"),
+        (row(HUMAN + " [citation needed]"), "markup"),
+        (row(AI), "copied phrasing"),
+    ],
+)
+def test_filter(item, reason):
+    assert hip.reject(item) == reason
+
+
+def test_chains_feed_forward_and_stop_when_truncated(tmp_path):
+    prompts, checks = [], []
+
+    def sample(prompt, num_samples, sampling_params):
+        prompts.append(prompt)
+        stop = "length" if "bad" in prompt else "stop"
+        result = Obj(sequences=[Obj(tokens=[prompt + "+"], stop_reason=stop)])
+        return Obj(result=lambda timeout: result)
+
+    codec = Obj(
+        render=lambda m, g: ("", m[0]["content"].split("\n\n", 1)[1]),
+        tok=Obj(decode=lambda t, skip_special_tokens: t[0]),
+    )
+    sdk = Obj(SamplingParams=lambda **k: Obj(**k), ModelInput=Obj(from_ints=lambda x: x))
+    rows = [dict(id="a", draft="good"), dict(id="b", draft="bad")]
+    spec = dict(name="x", temperature=1.0, seeds=1, passes=3)
+    hip.sample(Obj(sample=sample), sdk, codec, lambda: checks.append(1), rows, spec, tmp_path, lambda *a, **k: None)
+    assert prompts == ["good", "bad", "good+", "good++"]
+    assert len(checks) == len(prompts)
+    saved = [json.loads(x) for x in (tmp_path / "samples.jsonl").read_text().splitlines()]
+    assert [r["status"] for r in saved] == ["ok", "truncated", "ok", "ok"]

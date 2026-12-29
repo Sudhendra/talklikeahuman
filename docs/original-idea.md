@@ -4,7 +4,15 @@
 
 The owner's articles and tweets were examples of optional context. The primary test runs without writing samples. No personal material is needed. The variable we want to isolate is access to Pangram feedback during revision.
 
-**Status.** This is the active plan. The original observation is anecdotal. The [0/30 baseline](../reports/original30/README.md) trained Inkling to recover forum answers from AI edits. It never tested this loop. The [first teacher pilot](../reports/astra4/README.md) is complete. Neither group converted any of the four drafts. The [xhigh follow-up](../reports/replay4/README.md) found that all three historical winners lost the full human label under 4.2. Neither session strategy converted a flagged short draft. Keep training paused pending faithful conversions. The earlier [implementation plan](implementation-plan.md), [diagnosis](../reports/original30/diagnosis.md) and forum-based feedback packet are historical context.
+**Status.** This is the active plan. The original observation is anecdotal. The [0/30 baseline](../reports/original30/README.md) trained Inkling to recover forum answers from AI edits. It never tested this loop. The [first teacher pilot](../reports/astra4/README.md) is complete. Neither group converted any of the four drafts. The [xhigh follow-up](../reports/replay4/README.md) found that all three historical winners lost the full human label under 4.2. Neither session strategy converted a flagged short draft. Training was paused pending faithful conversions until the change of direction below. The earlier [implementation plan](implementation-plan.md), [diagnosis](../reports/original30/diagnosis.md) and forum-based feedback packet are historical context.
+
+## Approved change of direction, December 28, 2026
+
+The owner approved [stage 1](../benchmarks/hip/README.md) of the [human-target plan](../reports/signal/README.md). All 34 scanned Astra revisions stayed 0% human, so Astra could not supply passing targets. The new teacher is Inkling 2 Small, fine-tuned on released pairs of AI paraphrases and their human originals.
+
+- **What stays.** The goal, the $0 budget, the 100% Human Written plus preserved meaning rule, one output per draft in the final test, and Original30 kept out of training, development and selection. The Astra results stay in the record as a failed teacher.
+- **What changes.** Training is no longer paused. Supervised targets may be human-written originals from the public pairs. The earlier rule that targets must come from passing Astra revisions is suspended for this track.
+- **Gate.** Stage 1 may use about 12 credits on four development rewrites. If none is 100% Human Written on Pangram 4.2 with meaning intact, stop and rethink. Later stages need a new decision from the owner.
 
 ## First test the observation
 

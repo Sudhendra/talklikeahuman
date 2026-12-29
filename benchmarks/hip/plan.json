@@ -1,0 +1,104 @@
+{
+  "filtering": {
+    "kept": 4927,
+    "names missing from input": 2004,
+    "markup": 1238,
+    "number missing from input": 1634,
+    "length": 439,
+    "copied phrasing": 230,
+    "meaning score": 109
+  },
+  "run": {
+    "dataset": "YixuanEvenXu/HIP-training-and-evaluation-data",
+    "sha256": "9cd8df86bbf1299c6f12434ea9b711a46e95e4f2bb8e7e9b9ff3dd7a2fd10b99",
+    "rows": "cbc7f4910ad1c8966524dea3424ccf7ee490354a7577a56938726eb0459ad172",
+    "sources": {
+      "tldr_human": 1100,
+      "squad_human": 892,
+      "abstracts": 817,
+      "books": 604,
+      "wiki": 455,
+      "xsum_human": 697,
+      "news": 227,
+      "cnn_human": 7
+    },
+    "pairs": {
+      "train": 4799,
+      "validation": 128
+    },
+    "response_tokens": 1163360,
+    "tokens": 2502109,
+    "steps": 600,
+    "early": 300,
+    "filter": {
+      "min_score": 9,
+      "ratio": [
+        0.8,
+        1.35
+      ],
+      "max_jaccard": 0.16,
+      "new_numbers": 0,
+      "new_names": 1
+    },
+    "train": {
+      "rank": 64,
+      "alpha": 64,
+      "batch": 16,
+      "lr": [
+        0.0001,
+        1e-05
+      ],
+      "epochs": 2,
+      "seed": 42,
+      "validation": 128
+    },
+    "instruction": "02aa1aefdafa5a49b3d2158af64d256b8daf71fd93b16aa08260e51dc4861339",
+    "pilot": "fe5f0fc65bb3e5def165d654ce6b1a25ea459d96fd263ee64519784534db8958",
+    "samples": [
+      {
+        "name": "final-hot",
+        "at": "final",
+        "temperature": 1.0,
+        "seeds": 8,
+        "passes": 3,
+        "inputs": "pilot"
+      },
+      {
+        "name": "final-cool",
+        "at": "final",
+        "temperature": 0.45,
+        "seeds": 8,
+        "passes": 1,
+        "inputs": "pilot"
+      },
+      {
+        "name": "early-hot",
+        "at": "early",
+        "temperature": 1.0,
+        "seeds": 8,
+        "passes": 1,
+        "inputs": "pilot"
+      },
+      {
+        "name": "held-hot",
+        "at": "final",
+        "temperature": 1.0,
+        "seeds": 1,
+        "passes": 1,
+        "inputs": "held"
+      },
+      {
+        "name": "held-cool",
+        "at": "final",
+        "temperature": 0.45,
+        "seeds": 1,
+        "passes": 1,
+        "inputs": "held"
+      }
+    ],
+    "decoding": {
+      "top_p": 0.95,
+      "max_tokens": 1024
+    }
+  }
+}
