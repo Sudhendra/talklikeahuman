@@ -1,8 +1,8 @@
 # Talk Like a Human
 
-**Current experiment** · [Astra, author samples and iterative Pangram feedback](docs/original-idea.md)
+**Current experiment** · [Astra 6.3 High and iterative Pangram feedback](docs/original-idea.md)
 
-Can Astra use examples of the author's own writing and successive Pangram reports to rewrite fresh AI drafts faithfully, and can Inkling learn that result in one pass from the draft alone? We count only outputs that score 100% Human Written and preserve meaning. The final comparison uses EcoHuman-1 on identical drafts.
+Can Astra 6.3 High use Pangram feedback to revise its own drafts across topics until they score 100% Human Written while preserving meaning? Can Inkling learn to do that in one pass from a draft alone? The final comparison uses EcoHuman-1 on identical drafts.
 
 ## Historical baseline
 
