@@ -1,0 +1,83 @@
+{
+  "train_labels": {
+    "dashboard": {
+      "Mixed": 198,
+      "AI": 2
+    },
+    "ai_100pct": 1,
+    "ai_0pct": 183
+  },
+  "train_targets": {
+    "n": 200,
+    "median_word_edit": 0.5,
+    "min_word_edit": 0.32472,
+    "max_word_edit": 0.72355,
+    "edits_under_5pct": 0,
+    "median_matching_prefix_words": 1.0,
+    "same_first_10_words": 4,
+    "median_output_input_word_ratio": 0.95744,
+    "median_output_trigram_fraction_in_input": 0.27338
+  },
+  "validation_targets": {
+    "n": 20,
+    "median_word_edit": 0.49724,
+    "min_word_edit": 0.11032,
+    "max_word_edit": 0.67568,
+    "edits_under_5pct": 0,
+    "median_matching_prefix_words": 2.0,
+    "same_first_10_words": 1,
+    "median_output_input_word_ratio": 0.95803,
+    "median_output_trigram_fraction_in_input": 0.25792
+  },
+  "validation_draft_generators": {
+    "codex": 19,
+    "gemini": 1
+  },
+  "test_outputs": {
+    "n": 30,
+    "median_word_edit": 0.00843,
+    "min_word_edit": 0.0,
+    "max_word_edit": 0.20502,
+    "edits_under_5pct": 22,
+    "median_matching_prefix_words": 10.5,
+    "same_first_10_words": 16,
+    "median_output_input_word_ratio": 1.0,
+    "median_output_trigram_fraction_in_input": 0.98505
+  },
+  "changed_test_outputs": {
+    "n": 18,
+    "median_word_edit": 0.03747,
+    "min_word_edit": 0.00412,
+    "max_word_edit": 0.20502,
+    "edits_under_5pct": 10,
+    "median_matching_prefix_words": 3.0,
+    "same_first_10_words": 4,
+    "median_output_input_word_ratio": 1.0,
+    "median_output_trigram_fraction_in_input": 0.93576
+  },
+  "lamp": {
+    "sha256": "9f9cfc19056f86d6842243bb9f20687c705dfa575106cf366ee9ab9bd9b4c7dc",
+    "all": {
+      "n": 1057,
+      "median_word_edit": 0.31674,
+      "min_word_edit": 0.0,
+      "max_word_edit": 0.95076,
+      "edits_under_5pct": 29,
+      "median_matching_prefix_words": 8,
+      "same_first_10_words": 482,
+      "median_output_input_word_ratio": 0.95023,
+      "median_output_trigram_fraction_in_input": 0.68198
+    },
+    "excluding_literary_fiction": {
+      "n": 242,
+      "median_word_edit": 0.24181,
+      "min_word_edit": 0.0,
+      "max_word_edit": 0.87179,
+      "edits_under_5pct": 16,
+      "median_matching_prefix_words": 8.0,
+      "same_first_10_words": 104,
+      "median_output_input_word_ratio": 0.98098,
+      "median_output_trigram_fraction_in_input": 0.74484
+    }
+  }
+}
