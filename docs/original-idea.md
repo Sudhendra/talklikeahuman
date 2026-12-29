@@ -4,7 +4,7 @@
 
 The owner's articles and tweets were examples of optional context. The primary test runs without writing samples. No personal material is needed. The variable we want to isolate is access to Pangram feedback during revision.
 
-**Status.** This is the active plan. The original observation is anecdotal. The [0/30 baseline](../reports/original30/README.md) trained Inkling to recover forum answers from AI edits. It never tested this loop. The next action is the teacher pilot. The earlier [implementation plan](implementation-plan.md), [diagnosis](../reports/original30/diagnosis.md) and forum-based feedback packet are historical context.
+**Status.** This is the active plan. The original observation is anecdotal. The [0/30 baseline](../reports/original30/README.md) trained Inkling to recover forum answers from AI edits. It never tested this loop. The [first teacher pilot](../reports/astra4/README.md) is complete. Neither group converted any of the four drafts. Reproduce the successful interaction before scaling. The earlier [implementation plan](implementation-plan.md), [diagnosis](../reports/original30/diagnosis.md) and forum-based feedback packet are historical context.
 
 ## First test the observation
 

@@ -4,6 +4,8 @@
 
 Can Astra 6.3 High use Pangram feedback to revise its own drafts across topics until they score 100% Human Written while preserving meaning? Can Inkling learn to do that in one pass from a draft alone? The final comparison uses EcoHuman-1 on identical drafts.
 
+**[Four-draft pilot results](reports/astra4/README.md)** · Astra scored 0/4 after three feedback rounds and 0/4 with the same revision budget and no reports. No qualifying training targets emerged.
+
 ## Historical baseline
 
 Inkling 2 Small scored **0/30** on the first one-pass test. Pangram 4.2 classified every draft and output as entirely AI. A success requires both a fully human label and preserved meaning. The EcoHuman-1 comparison is still pending.

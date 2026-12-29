@@ -1,0 +1,56 @@
+{
+  "f1": {
+    "revisions": 4,
+    "faithful": 3,
+    "readable": 4,
+    "scanned": 4,
+    "fully_ai": 4,
+    "joint": 0,
+    "median_edit": 0.553323
+  },
+  "f2": {
+    "revisions": 4,
+    "faithful": 4,
+    "readable": 4,
+    "scanned": 4,
+    "fully_ai": 4,
+    "joint": 0,
+    "median_edit": 0.479852
+  },
+  "f3": {
+    "revisions": 4,
+    "faithful": 2,
+    "readable": 4,
+    "scanned": 4,
+    "fully_ai": 4,
+    "joint": 0,
+    "median_edit": 0.587591
+  },
+  "c1": {
+    "revisions": 4,
+    "faithful": 4,
+    "readable": 4,
+    "scanned": 0,
+    "fully_ai": null,
+    "joint": null,
+    "median_edit": 0.530805
+  },
+  "c2": {
+    "revisions": 4,
+    "faithful": 4,
+    "readable": 4,
+    "scanned": 0,
+    "fully_ai": null,
+    "joint": null,
+    "median_edit": 0.432734
+  },
+  "c3": {
+    "revisions": 4,
+    "faithful": 3,
+    "readable": 4,
+    "scanned": 4,
+    "fully_ai": 4,
+    "joint": 0,
+    "median_edit": 0.486801
+  }
+}

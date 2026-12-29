@@ -162,12 +162,16 @@ def reports(root):
 
 
 def record(root, name, words, ai, assisted, human, spans, version, credits):
+    require(Path(name).name == name, "Invalid scan name")
     text = text_of(root, name)
     parts = [ai, assisted, human]
     require(
         all(0 <= p <= 100 for p in parts) and sum(parts) in (99, 100), "Percentages"
     )
-    require(credits > 0 and words >= 50 and bool(version), "Invalid report")
+    require(
+        credits == (words + 99) // 100 and words >= 50 and bool(version),
+        "Invalid report",
+    )
     require(abs(len(text.split()) - words) <= 20, "Check filename and words")
     scanned = reports(root)
     require(digest(text) not in scanned, "Reuse existing report")
@@ -255,7 +259,9 @@ def advance(root, arm, execute=False):
         if arm == "f" and any(digest(v) not in scans for v in answers.values()):
             return [f"{k}-{name}" for k, v in answers.items() if digest(v) not in scans]
     if arm == "c":
-        require(len(ends) == len(drafts), "Wait for all feedback endpoints")
+        # When all preceding rounds are scored, the cap fixes remaining endpoints.
+        for k in drafts:
+            ends.setdefault(k, LIMIT)
         return [
             f"{k}-c{i}"
             for k, i in ends.items()
@@ -264,8 +270,14 @@ def advance(root, arm, execute=False):
     return []
 
 
-def candidates(root):
-    require(not advance(root, "f") and not advance(root, "c"), "Scan endpoints first")
+def candidates(root, *, review=False):
+    feedback = advance(root, "f")
+    require(
+        not feedback or (review and all(n.endswith(f"-f{LIMIT}") for n in feedback)),
+        "Missing feedback report before last round",
+    )
+    controls = advance(root, "c")
+    require(review or not controls, "Scan endpoints first")
     sources = start(root)
     claims = check_claims(root, sources)
     scans = reports(root)
@@ -292,9 +304,9 @@ def candidates(root):
                     )
                 )
                 if arm == "f":
-                    done = row["human"] == 100 or i == LIMIT
+                    done = i == LIMIT or row["human"] == 100
             if done:
-                require(row is not None, "Missing matched control")
+                require(review or row is not None, "Missing matched control")
                 break
     return items
 
@@ -324,7 +336,9 @@ def exports(items, split, held_out):
     require(split in {"dev", "train"}, "Unexpected split")
     sft, contrasts = [], []
     for family in sorted({r["family"] for r in items}):
-        require(split == "dev" or family not in held_out, "Held-out family")
+        require(
+            split == "dev" or family not in set(briefs()) | held_out, "Held-out family"
+        )
         history = sorted(
             [r for r in items if r["family"] == family and r["arm"] == "f"],
             key=lambda r: r["attempt"],
@@ -407,7 +421,40 @@ def score(root):
             ),
         )
     dump(root / "summary.json", summary)
+    dump(root / "rounds.json", round_stats(items))
     return summary
+
+
+def round_stats(items):
+    from statistics import median
+    from compare_generators import edit_fraction
+
+    result = {}
+    for arm in ("f", "c"):
+        for i in range(1, LIMIT + 1):
+            group = [r for r in items if r["arm"] == arm and r["attempt"] == i]
+            if not group:
+                continue
+            checked = [r for r in group if r["report"] is not None]
+            result[f"{arm}{i}"] = dict(
+                revisions=len(group),
+                faithful=sum(r["faithful"] for r in group),
+                readable=sum(r["readable"] for r in group),
+                scanned=len(checked),
+                fully_ai=sum(r["report"]["ai"] == 100 for r in checked)
+                if checked
+                else None,
+                joint=sum(
+                    r["report"]["human"] == 100 and r["faithful"] for r in checked
+                )
+                if checked
+                else None,
+                median_edit=round(
+                    median(edit_fraction(r["original"], r["candidate"]) for r in group),
+                    6,
+                ),
+            )
+    return result
 
 
 def main():
@@ -428,7 +475,7 @@ def main():
             record(ROOT, **row)
         return
     elif args.action == "blind":
-        print(len(blind(ROOT, candidates(ROOT))), "candidates")
+        print(len(blind(ROOT, candidates(ROOT, review=True))), "candidates")
         return
     else:
         print(score(ROOT))

@@ -1,0 +1,19 @@
+{
+  "attempted": 4,
+  "scans": 20,
+  "credits": 60,
+  "preview_sft": 0,
+  "preview_contrasts": 0,
+  "f": {
+    "flagged": 4,
+    "human": 0,
+    "faithful": 2,
+    "joint": 0
+  },
+  "c": {
+    "flagged": 4,
+    "human": 0,
+    "faithful": 3,
+    "joint": 0
+  }
+}
