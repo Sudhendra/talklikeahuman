@@ -25,5 +25,22 @@
       "sft_validation": 0.7987784467582548,
       "reload": 0.7987784467582548
     }
+  },
+  "pangram": {
+    "model": "Pangram 4.2",
+    "unique_reports": 48,
+    "web_credits": 144,
+    "reused_draft_reports": 12,
+    "pairs": 30,
+    "initially_flagged": 30,
+    "draft_fully_human": 0,
+    "output_fully_human": 0,
+    "draft_fully_ai": 30,
+    "output_fully_ai": 30,
+    "wins": 0,
+    "losses": 0,
+    "ties": 30,
+    "joint_successes": 0,
+    "blind_fidelity_passes": null
   }
 }

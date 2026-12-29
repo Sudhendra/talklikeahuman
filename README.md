@@ -1,6 +1,6 @@
 # Talk Like a Human
 
-The first run targets one Inkling rewrite per draft. Compare it with EcoHuman-1 on the same unseen drafts. Count a success only when Pangram labels the whole rewrite human and review finds no change in meaning. Keep every attempt in the denominator.
+Inkling 2 Small scored **0/30** on the first one-pass test. Pangram 4.2 classified every draft and output as entirely AI. A success requires both a fully human label and preserved meaning. The EcoHuman-1 comparison is still pending.
 
 [First Inkling results](reports/original30/README.md) · [Frozen 30-draft test](benchmarks/original30/README.md) · [Free training and EcoHuman options](docs/original30-access.md)
 

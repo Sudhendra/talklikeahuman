@@ -23,7 +23,7 @@ All 30 first responses were retained without editing. Each is a separate family.
 | Llama 3.2 3B via Ollama | 10 | 2,294 | 214–241 |
 | All | 30 | 7,067 | 214–247 |
 
-Three drafts fell below the requested word range. o11 had 219 words and o16 and o21 had 214 each. Counts use whitespace. The paired test has no detector results yet.
+Three drafts fell below the requested word range. o11 had 219 words and o16 and o21 had 214 each. Counts use whitespace. See the [first paired Inkling results](../../reports/original30/README.md).
 
 **Source issues for adjudication.** In o16, a move from 12 bags to 10 is later described as more bags. In o21, the first average should be $55,000 and the second about $55,446 given the stated population and earnings. In o24, the relationship between sunlight angle and shadow length is confused. Keep source problems separate from changes introduced by a rewrite. If a model fixes a claim, record the correction separately and count the change under the strict meaning rule. These are examples from spot checks, not a full factual audit.
 
