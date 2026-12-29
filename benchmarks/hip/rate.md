@@ -18,3 +18,17 @@ All 64 one-pass rewrites that already exist at temperature 1.0: eight seeds for 
 For each checkpoint, out of 32: Pangram passes, faithful rewrites, and both together. Also by draft. The better checkpoint is the one with more rewrites passing both, then more Pangram passes, then lower held-out loss.
 
 Eight samples of one draft are not independent, and there are only four drafts. The rate describes these drafts. Only a large gap between checkpoints would mean anything. The two reused scans were chosen in stage 1 partly by meaning, but every sample in both sets is included, so that does not bias the rate.
+
+## Meaning verdicts, recorded before reading any scan
+
+| Draft | Halfway checkpoint | Final checkpoint |
+|---|---:|---:|
+| Fan photo | 0 of 8 | 4 of 8 |
+| Orchestra column | 0 of 8 | 0 of 8 |
+| Kiln notice | 2 of 8 | 7 of 8 |
+| Night train | 0 of 8 | 3 of 8 |
+| **All** | **2 of 32** | **14 of 32** |
+
+Faithful codes: s01, s02, s03, s04, s08, s15, s22, s23, s25, s28, s33, s40, s42, s43, s47, s58.
+
+These reviewers were asked to fail only changes a careful reader would notice. Stage 1 failed any change. On the 32 final-checkpoint rewrites judged both times, the two reviews agreed on 23. 9 went from fail to faithful and 0 from faithful to fail. About a third of these verdicts were called close by the reviewers, so small differences in the counts are noise.
