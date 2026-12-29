@@ -32,3 +32,26 @@ Eight samples of one draft are not independent, and there are only four drafts. 
 Faithful codes: s01, s02, s03, s04, s08, s15, s22, s23, s25, s28, s33, s40, s42, s43, s47, s58.
 
 These reviewers were asked to fail only changes a careful reader would notice. Stage 1 failed any change. On the 32 final-checkpoint rewrites judged both times, the two reviews agreed on 23. 9 went from fail to faithful and 0 from faithful to fail. About a third of these verdicts were called close by the reviewers, so small differences in the counts are noise.
+
+## Results, December 29, 2026
+
+**One try with the final checkpoint passes both checks 6 times in 32. The halfway checkpoint does so 1 time in 32.** Every one of the 64 samples has a result.
+
+Each cell is out of 8, and the last row is out of 32. "100% Human" is the Pangram 4.2 report, "Faithful" is the blind meaning verdict.
+
+| Draft | Halfway: 100% Human | Halfway: faithful | Halfway: both | Final: 100% Human | Final: faithful | Final: both |
+|---|---:|---:|---:|---:|---:|---:|
+| Fan photo | 6 | 0 | 0 | 5 | 4 | 2 |
+| Orchestra column | 0 | 0 | 0 | 0 | 0 | 0 |
+| Kiln notice | 4 | 2 | 1 | 4 | 7 | 4 |
+| Night train | 1 | 0 | 0 | 0 | 3 | 0 |
+| **All** | **11** | **2** | **1** | **9** | **14** | **6** |
+
+Samples passing both: s08, s22, s33, s40, s42, s43, s58.
+
+- **Checkpoint.** The final one is better by the frozen rule. The two get past Pangram about equally often, so the difference is meaning.
+- **Topic decides a lot.** The fan photo and kiln notice pass Pangram often. The orchestra column never does. The night train did once, with a changed meaning.
+- **All wins come from two drafts.** With only four drafts, the rate for new topics is unknown.
+- **Verdicts are soft.** One AI reviewer judged each draft and called about a third of the cases close.
+
+**How the scans were read.** Every Human and Mixed report was opened, and all show version 4.2. One Human label (s60) turned out to be 96% and is counted as a miss. AI rows were read from the history list only, so their percentages and versions were not checked. The owner uploaded the 62 files once each for 188 credits.
