@@ -59,8 +59,9 @@ def packet(rows, drafts, size=6):
     """Batches follow probe order but the order inside a batch is shuffled and unlabeled."""
     groups = defaultdict(list)
     for r in rows:
-        ratio = len(r["text"].split()) / len(drafts[r["id"]].split())
-        if r["condition"] == "final-hot" and r["status"] == "ok" and 0.8 <= ratio <= 1.3:
+        if r["condition"] != "final-hot" or r["status"] != "ok":
+            continue
+        if 0.8 <= len(r["text"].split()) / len(drafts[r["id"]].split()) <= 1.3:
             groups[r["id"]].append(r)
     batches, key = [], {}
     for name, items in sorted(groups.items()):

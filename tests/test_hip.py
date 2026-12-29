@@ -57,3 +57,18 @@ def test_chains_feed_forward_and_stop_when_truncated(tmp_path):
     assert len(checks) == len(prompts)
     saved = [json.loads(x) for x in (tmp_path / "samples.jsonl").read_text().splitlines()]
     assert [r["status"] for r in saved] == ["ok", "truncated", "ok", "ok"]
+
+
+def test_blind_packet_uses_only_final_hot_drafts():
+    from hip_rank import packet
+
+    row = dict(status="ok", seed=1, step=1, score=0.0, text="one two three four")
+    rows = [
+        dict(row, id="hip-1", condition="held-hot"),
+        dict(row, id="a01", condition="early-hot"),
+        dict(row, id="a01", condition="final-hot", text="too short"),
+        dict(row, id="a01", condition="final-hot"),
+    ]
+    batches, key = packet(rows, {"a01": "one two three four"})
+    assert len(batches) == 1 and len(key) == 1
+    assert "score" not in batches[0]

@@ -27,3 +27,30 @@ This stage tests whether a passing rewrite exists, so choosing among samples is 
 5. Four scans, about 12 credits. Stop if the displayed balance would fall below 90.
 
 **Gate.** At least one of four must be 100% Human Written with meaning intact. Otherwise stop.
+
+## Results so far, December 29, 2026
+
+**The gate is not decided.** Training, sampling and the meaning check are done. The four Pangram scans are not.
+
+| Step | Loss on 128 held-out pairs |
+|---:|---:|
+| 0 | 0.915 |
+| 79 | 0.753 |
+| 159 | 0.858 |
+
+The loss rose after the first epoch, so the final model overfit. The rule names the final model, so its samples are still the ones scanned. The run finished on the free tier with no new Fireworks charge.
+
+The local probe flagged 50% of final-model rewrites after one pass, 38% after two and 19% after three. At temperature 0.45 it flagged 59%. On 128 held-out pairs this probe caught only 16% of AI inputs, so these rates are for ranking and do not predict Pangram.
+
+| Draft | Reviewed | Faithful | Sample to scan |
+|---|---:|---:|---|
+| a01, fan photo | 22 | 3 | Faithful, pass 1, probe rank 11 |
+| a02, orchestra column | 24 | 0 | Unfaithful, pass 3, probe rank 1. Cannot win |
+| a03, kiln notice | 24 | 3 | Faithful, pass 3, probe rank 15 |
+| a04, night train | 24 | 1 | Faithful, pass 1, probe rank 6 |
+
+Seven of 94 reviewed rewrites kept the meaning: five from pass 1 (of 32) and one each from passes 2 and 3 (of 31 each). Two of the 96 samples fell outside the length limits and were not reviewed. Most failures were small: "many" became "most", "can" became "will", "weeks" became "hours". The orchestra column lost its opening argument in many samples.
+
+Of the 128 final-model rewrites of the pilot drafts, only one had any paragraph breaks. Only 0.1% of the human training targets have more than one paragraph, so the model learned to write a single block.
+
+**Departures from the plan.** Reviewers saw all of a draft's candidates in one sitting, still without scores, passes or conditions, instead of stopping at the first faithful batch. One reviewer covered each draft, and all were AI agents. The choice of sample still follows the ranked order. The scans will use Pangram's 20 free daily guest credits, so the 90-credit floor on the owner's balance is not touched.
