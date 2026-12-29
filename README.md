@@ -1,8 +1,10 @@
 # Talk Like a Human
 
-**Current experiment** · [Astra 6.3 High and iterative Pangram feedback](docs/original-idea.md)
+**Current experiment** · [Astra 6.3 and iterative Pangram feedback](docs/original-idea.md)
 
-Can Astra 6.3 High use Pangram feedback to revise its own drafts across topics until they score 100% Human Written while preserving meaning? Can Inkling learn to do that in one pass from a draft alone? The final comparison uses EcoHuman-1 on identical drafts.
+Can Astra 6.3 use Pangram feedback to revise its own drafts across topics until they score 100% Human Written while preserving meaning? Can Inkling learn to do that in one pass from a draft alone? The final comparison uses EcoHuman-1 on identical drafts.
+
+**[Historical replay and xhigh results](reports/replay4/README.md)** · All three 4.1 winners lost the full human label on 4.2. Continuing and fresh sessions each converted 0/3 flagged drafts. Pangram marked all new passages as short.
 
 **[Four-draft pilot results](reports/astra4/README.md)** · Astra scored 0/4 after three feedback rounds and 0/4 with the same revision budget and no reports. No qualifying training targets emerged.
 
