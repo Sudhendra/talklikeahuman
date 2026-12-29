@@ -2,7 +2,7 @@
 
 Inkling 2 Small scored **0/30** on the first one-pass test. Pangram 4.2 classified every draft and output as entirely AI. A success requires both a fully human label and preserved meaning. The EcoHuman-1 comparison is still pending.
 
-[First Inkling results](reports/original30/README.md) · [Frozen 30-draft test](benchmarks/original30/README.md) · [Free training and EcoHuman options](docs/original30-access.md)
+[First Inkling results](reports/original30/README.md) · [Why it copied and what to test next](reports/original30/diagnosis.md) · [Frozen 30-draft test](benchmarks/original30/README.md) · [Free training and EcoHuman options](docs/original30-access.md)
 
 [Pangram training batches](reports/pangram/README.md) · [Selected training IDs and counts](reports/pangram/training.json) · [Inkling token counts](reports/pangram/inkling.json)
 
