@@ -72,3 +72,17 @@ def test_blind_packet_uses_only_final_hot_drafts():
     batches, key = packet(rows, {"a01": "one two three four"})
     assert len(batches) == 1 and len(key) == 1
     assert "score" not in batches[0]
+
+
+def test_hit_rate_assignment_is_neutral_and_reuses_scans():
+    from hip_rate import assign
+
+    rows = [
+        dict(status="ok", id="a01", seed=s, step=t, condition=c, text=f"{c} {t} {s}")
+        for c, t in (("early-hot", 1), ("final-hot", 1), ("final-hot", 2), ("held-hot", 1))
+        for s in range(4)
+    ]
+    items = assign(rows, {"final-hot 1 2": "Human"})
+    assert len(items) == 8 and sorted(r["arm"] for r in items.values()) == ["early"] * 4 + ["final"] * 4
+    assert [r["text"] for r in items.values() if r["prior"]] == ["final-hot 1 2"]
+    assert items == assign(rows, {"final-hot 1 2": "Human"})
