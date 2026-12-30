@@ -32,3 +32,24 @@ Claude reviewers judge 40 random kept pairs, each in its old and its tightened v
 | 18 or more wins, no more than two genres without one | Gate 1 passed. Build more pairs this way, then propose the next stage |
 | Otherwise, at least 6 more wins than "first" | Tightening works. Build more pairs this way and retrain |
 | Anything else | Cleaner pairs alone are not enough. Stop and propose training directly on meaning |
+
+## Tightening result, December 30, 2026
+
+**Passed: 465 of 871 pairs remain, and they are far closer in meaning.**
+
+| By Astra's own count, all 871 | Shifts per pair | Clear shifts per pair |
+|---|---:|---:|
+| Before | 7.2 | 1.1 |
+| After one repair | 3.4 | 0.5 |
+| After two | 2.1 | 0.3 |
+
+| Blind check, 40 kept pairs | Old version | Tightened | Needed |
+|---|---:|---:|---|
+| Differences listed | 150 | 22 | At most 75 |
+| Of them material | 6 | 1 | At most 6 |
+| Pairs with no material difference | 34 | 39 | At least 36 |
+
+- **Kept by drafter:** Gemini 242, Astra 185, Qwen 38. By kind: personal 104, advice 103, opinion 79, review 66, explainer 52, notice 43, how-to 13, letter 5.
+- **Thirteen pairs** kept the meaning but went over the 0.20 overlap cap. Median overlap among kept pairs rose from 0.075 to 0.091.
+- **Cost:** about 10% of the weekly Codex plan, no paid credits.
+- **What it changes besides meaning:** the training set is about half the size, so one pass has about half the steps. A weaker result could come from that.
