@@ -1,0 +1,41 @@
+id	genre	drafter	brief
+n01	opinion	astra	Argue that a town should keep its outdoor public pool open even though it loses money. Answer the point that few people use it on cool days.
+n02	opinion	claude	Argue that restaurants should print fewer dishes on their menus. Admit one thing diners would lose.
+n03	opinion	astra	Argue that secondhand bookshops should not sort their fiction by genre. Take a shopkeeper's objection seriously.
+n04	opinion	claude	Argue against giving every volunteer at a festival the same T-shirt. Concede that it helps visitors find staff.
+n05	advice	astra	Advise someone whose upstairs neighbor practices the trumpet every evening and who wants to stay on good terms.
+n06	advice	claude	Advise a new manager who has to tell a well-liked colleague that their reports are always late.
+n07	advice	astra	Advise a person who inherited a large stamp collection and has no interest in stamps.
+n08	advice	claude	Advise someone going back to swimming laps after about ten years away from it.
+n09	howto	astra	Explain how to fix a wooden drawer that sticks in humid weather, starting with the least drastic step.
+n10	howto	claude	Explain how to split an overgrown clump of irises and replant the pieces.
+n11	howto	astra	Explain how to sharpen a kitchen knife on a two-sided whetstone for someone who has never done it.
+n12	howto	claude	Explain how to pack a set of drinking glasses for a move using only newspaper, towels and boxes.
+n13	explainer	astra	Explain to a curious adult why bread goes stale faster in the fridge than on the counter.
+n14	explainer	claude	Explain to a general reader why the far side of the Moon is not always dark.
+n15	explainer	astra	Explain why a phone battery shows a sudden drop in charge on a very cold day and often recovers indoors.
+n16	explainer	claude	Explain why old window glass is sometimes thicker at the bottom, and why slow flow is not the reason.
+n17	notice	astra	Write a notice from a fictional apartment building. The lift is out of service from March 3 to March 6. Residents who cannot use stairs should call the office by February 27. Deliveries can be left in the lobby until 8 pm.
+n18	notice	claude	Write a notice from a fictional public library. Evening hours end at 7 pm instead of 9 pm for the month of August. The book drop stays open all night. Holds will be kept 10 days instead of 5.
+n19	notice	astra	Write a notice from a fictional community garden. Water will be shut off on Saturday morning for a pipe repair. If the repair runs late, it may stay off until Sunday noon. Members may fill watering cans on Friday.
+n20	notice	claude	Write a notice from a fictional youth football club. Practice moves to the school gym while the field is reseeded, probably for three weeks. Players need indoor shoes. The under-10 group keeps its usual time, and the under-14 group starts 30 minutes later.
+n21	email	astra	Write an email asking a landlord to repair a leaking bedroom window. It was reported twice before, on October 4 and October 19. The tenant would like a date for the repair and is home most mornings.
+n22	email	claude	Write an email to a former teacher asking for a reference for a museum internship. The deadline is in three weeks and the teacher taught the writer two years ago.
+n23	email	astra	Write an email to a wedding photographer explaining that the ceremony is now an hour earlier and asking whether the package can still include the evening party.
+n24	email	claude	Write an email declining an invitation to join a charity's board, while offering to help with its spring book sale.
+n25	review	astra	Review a fictional small hotel by a lake. The breakfast and the staff were very good, the walls were thin, and the listed bicycle hire was not available.
+n26	review	claude	Review a fictional pair of waterproof walking boots after four months of use. They kept water out, took weeks to break in, and one eyelet came loose.
+n27	review	astra	Review a fictional community theater production of a comedy. The timing was uneven in the first act and the lead was excellent throughout.
+n28	review	claude	Review a fictional countertop ice maker. It is quick and loud, the ice melts fast, and cleaning it is easier than expected.
+n29	personal	astra	Write a first-person piece about learning to drive at age 41 and failing the test once.
+n30	personal	claude	Write a first-person piece about clearing out a grandfather's workshop and what to do with the jars of screws.
+n31	personal	astra	Write a first-person piece about moving to a town where nobody could pronounce the writer's name.
+n32	personal	claude	Write a first-person piece about giving up a daily crossword habit for a month.
+n33	work	astra	Write a short message to a team explaining that a software release is delayed by a week because of a data migration bug. No customer data was lost. The team will decide on Thursday whether another delay is needed.
+n34	work	claude	Write a short proposal to replace a weekly status meeting with a written update for a six-week trial, saying how it would be judged.
+n35	work	astra	Write a short summary for a shop owner of what 120 customers said in a survey. 71 liked the later opening hours, 32 wanted more seating, and parking complaints were rare but strongly worded.
+n36	work	claude	Write a short handover note for a colleague covering a two-week absence. One supplier contract is waiting for a signature, one client expects a call on Tuesday, and the budget file must not be edited.
+n37	culture	astra	Write a short magazine piece about why people still send postcards.
+n38	culture	claude	Write a short magazine piece about the appeal of watching strangers restore old furniture on video.
+n39	culture	astra	Write a short magazine piece about the way small towns name their annual festivals after vegetables.
+n40	culture	claude	Write a short magazine piece about why station clocks matter to people who all carry phones.

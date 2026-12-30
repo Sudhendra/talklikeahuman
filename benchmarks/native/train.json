@@ -1,0 +1,42 @@
+{
+  "overlap_with_tests": 0,
+  "run": {
+    "rows": "002a6f315b3314ea5853c1786936e6c9178b0d9eab1b546536b11de399299b0a",
+    "pairs": {
+      "train": 807,
+      "validation": 64
+    },
+    "drafters": {
+      "codex": 406,
+      "gemini": 397,
+      "qwen": 68
+    },
+    "response_tokens": 320047,
+    "tokens": 665187,
+    "steps": [
+      22,
+      22,
+      22
+    ],
+    "start": "stage 1 final, fresh optimizer",
+    "train": {
+      "rank": 64,
+      "alpha": 64,
+      "batch": 64,
+      "lr": [
+        0.0001,
+        1e-05
+      ],
+      "epochs": 3,
+      "seed": 42,
+      "held_pieces": 40
+    },
+    "instruction": "02aa1aefdafa5a49b3d2158af64d256b8daf71fd93b16aa08260e51dc4861339",
+    "drafts": "d8e08668bba430adbd4761e208d3b72f9db829b54a8c67b02afab540a3faf8d8",
+    "sample": {
+      "temperature": 1.0,
+      "seeds": 1,
+      "passes": 1
+    }
+  }
+}
