@@ -103,3 +103,14 @@ The owner approved this: add the cap, build 200 new pairs, and go on to 2,000 on
 - **The reviewers caught 3 of 10 planted drafts,** down from 7. Several misses were small, but one changed the speaker from first to third person and one had five listed differences. 39 of 40 is therefore weak evidence.
 
 **Second audit, frozen before it runs.** The same 50 items go to new blind reviewers, who must write out both texts' claims and grade every difference as material or minor. Material means a reader would come away with a different fact, instruction, stance, speaker or certainty, or would miss a point. If fewer than 36 of the 40 kept pairs are free of material differences, scaling stops and the owner is told, even though the four targets were met. How many planted drafts get any difference listed is reported beside it.
+
+**Second audit result.** None of the 40 kept pairs had a material difference, so scaling goes ahead. The reviewers listed a difference in all 10 planted drafts and called five of them material.
+
+**What it does show:** small shifts are common. 33 of the 40 kept pairs had at least one minor difference, 1.7 per pair on average across about 14 claims. Typical ones are a contrast turned into a cause, or "began to realize" becoming "realized". The pairs make the same points, but they are not claim-for-claim identical, and a model trained on them could learn that looseness.
+
+## Scaling to 2,000, started December 30, 2026
+
+- **Recipe:** unchanged, including the three drafters and the 0.20 cap. The 220 confirmation pairs count towards the 2,000. The trial and retest pairs do not.
+- **Pieces:** unused human pieces only, with kinds as even as the supply allows, shuffled into batches of 120 by [the runner](../../scripts/native_scale.py).
+- **It stops by itself** if a stage fails, more than a tenth of a batch's drafts are missing or never checked, or a batch keeps under half its attempts.
+- **After it finishes:** the same four targets on the full set, with a fresh strict audit. Training still needs the owner's approval.

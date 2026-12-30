@@ -1,6 +1,7 @@
 """Build trial pairs: a human web page and AI drafts written only from its points. Subscription CLIs and a local model."""
 
 import argparse
+import fcntl
 import json
 import os
 import random
@@ -177,7 +178,7 @@ def pack(prompt, items):
     return prompt + json.dumps(items, ensure_ascii=False, indent=1)
 
 
-def run(jobs, workers=10):
+def run(jobs, workers=int(os.getenv("NATIVE_WORKERS", "10"))):
     with ThreadPoolExecutor(workers) as pool:
         return list(pool.map(lambda job: job(), jobs))
 
@@ -187,11 +188,13 @@ def local(prompts):
     todo = {k: p for k, p in prompts.items() if not (CACHE / f"qwen-{digest(p)[:16]}.txt").exists()}
     if todo:
         CACHE.mkdir(parents=True, exist_ok=True)
-        job = CACHE / "qwen-job.json"
-        job.write_text(json.dumps({digest(p)[:16]: p for p in todo.values()}))
-        python = os.environ["NATIVE_PYTHON"]  # an interpreter that has mlx-lm installed
-        env = dict(os.environ, HF_HUB_OFFLINE="1")
-        subprocess.run([python, "scripts/native_local.py", str(job), str(CACHE)], check=True, env=env)
+        with (CACHE / "qwen.lock").open("w") as lock:  # one copy of the local model at a time
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            job = CACHE / "qwen-job.json"
+            job.write_text(json.dumps({digest(p)[:16]: p for p in todo.values()}))
+            python = os.environ["NATIVE_PYTHON"]  # an interpreter that has mlx-lm installed
+            env = dict(os.environ, HF_HUB_OFFLINE="1")
+            subprocess.run([python, "scripts/native_local.py", str(job), str(CACHE)], check=True, env=env)
     return {k: (CACHE / f"qwen-{digest(p)[:16]}.txt").read_text() for k, p in prompts.items()}
 
 
@@ -293,18 +296,23 @@ def unused(rows, folder):
     return [r for r in rows if r["keep"] and r["kind"] in KINDS and r["id"] not in spent]
 
 
+def spread(rows, limit):
+    """Take pieces one kind at a time, so the kinds stay as even as the supply allows."""
+    groups, docs = defaultdict(list), []
+    for r in rows:
+        groups[r["kind"]].append(r)
+    while len(docs) < limit and any(groups.values()):
+        for k in KINDS:
+            if groups[k] and len(docs) < limit:
+                docs.append(groups[k].pop(0))
+    return docs
+
+
 def points(args):
     pool = Path(args.pool) if args.pool else DATA
     rows = read(pool / "labeled.jsonl")
     rows = unused(rows, pool) if args.pool else [r for r in rows if r["keep"] and r["kind"] in KINDS]
-    groups = defaultdict(list)
-    for r in rows:
-        groups[r["kind"]].append(r)
-    docs = []
-    while len(docs) < args.docs and any(groups.values()):
-        for k in KINDS:
-            if groups[k] and len(docs) < args.docs:
-                docs.append(groups[k].pop(0))
+    docs = spread(rows, args.docs)
     ok = lambda v: isinstance(v, dict) and isinstance(v.get("about"), str) and isinstance(v.get("points"), list) and len(v["points"]) >= 4
     parts = chunks(docs, 6)
     got = {}

@@ -70,3 +70,16 @@ def test_kept_needs_the_same_points_and_low_overlap(tmp_path, monkeypatch):
     monkeypatch.setattr(n, "ask", lambda *a, **k: None)
     n.check(None)
     assert [p["id"] for p in n.read(tmp_path / "pairs.jsonl")] == ["own"]
+
+
+def test_scale_stops_on_missing_unchecked_or_poor_batches(tmp_path):
+    from native_scale import health
+
+    def batch(kept, checked, total):
+        n.save(tmp_path / "checked.jsonl", [dict(kept=i < kept, first={"x": []} if i < checked else None) for i in range(total)])
+        return health(tmp_path, 10)
+
+    assert batch(12, 20, 20) is None
+    assert "came back" in batch(12, 15, 15)
+    assert "never checked" in batch(12, 15, 20)
+    assert "kept" in batch(8, 20, 20)
