@@ -104,3 +104,20 @@ The owner approved testing the checkpoint saved after the first of three passes,
 - **Stopping early recovers part of the loss, not all.** The old model still keeps meaning more often.
 - **These reviewers were stricter.** They passed 6 of the final model's rewrites where the first review passed 11, and 21 of the old model's where it passed 24. No verdict moved the other way. One reviewer passed none of the first-pass copy's eight, so the result varies by reviewer or draft.
 - **At most 15 wins are possible.** The bar is 9.
+
+### First-pass Pangram labels, provisional
+
+**Exactly at the bar: 9 wins if all nine Human labels are 100%.** One report below 100% means the bar is missed.
+
+| Of 40, same meaning review | Before | First pass | Final |
+|---|---:|---:|---:|
+| Labeled Human | 3 | **26** | 20 |
+| Meaning kept | 21 | 15 | 6 |
+| Both, at most | 2 | **9** | 3 |
+
+- **One pass beats three on both checks.** It has more Human labels as well as more faithful rewrites.
+- **The nine:** k21, k29, k39, k43, k48, k59, k63, k71, k86. They cover six genres: email 3, explainer 2, and one each of advice, notice, how-to and culture. The owner needs to open them for the percentages.
+- **Meaning still blocks most drafts.** 17 of the 26 Human rewrites changed it, 8 of them close calls. Six of the nine wins were close calls too.
+- **By drafter:** 15 of 20 Astra drafts and 11 of 20 Claude drafts are labeled Human.
+
+The owner uploaded the 40 files for 127 credits and asked for the labels to be read from screenshots. That needed scrolling; nothing was clicked.
