@@ -86,3 +86,20 @@ The owner approved this: add the cap, build 200 new pairs, and go on to 2,000 on
 - **Targets:** the same four. A pair dropped by the cap **counts as not kept** in the 60% target. That is the strict reading, and it makes that target the likely one to miss: on the retest it would have been 57.5% (69 of 120).
 - **Audit:** 40 kept pairs and 10 planted drafts, with the stricter reviewer instructions from the retest.
 - **Decision:** all four met means scaling to 2,000. Any miss means stopping and reporting to the owner.
+
+### Confirmation result, December 30, 2026
+
+**All four frozen targets were met, but the blind audit was weak, so it is being repeated before scaling.** 220 of 360 attempts were kept, from 150 human pieces.
+
+| Target | Result | |
+|---|---|---|
+| At least 60% kept, cap drops counted as failures | 61% (220 of 360) | Met, narrowly |
+| At least 36 of 40 pass a blind audit | 39 of 40 | Met, see below |
+| Six kinds with 10 or more pairs | Personal 51, advice 49, opinion 37, review 31, notice 24, explainer 19 | Met |
+| Median four-word overlap at most 0.10 | 0.083, highest 0.182 | Met |
+
+- **The cap removed 19 pairs** that otherwise passed.
+- **By model:** Neon 107 of 144, Astra 104 of 144, Qwen only 9 of 72.
+- **The reviewers caught 3 of 10 planted drafts,** down from 7. Several misses were small, but one changed the speaker from first to third person and one had five listed differences. 39 of 40 is therefore weak evidence.
+
+**Second audit, frozen before it runs.** The same 50 items go to new blind reviewers, who must write out both texts' claims and grade every difference as material or minor. Material means a reader would come away with a different fact, instruction, stance, speaker or certainty, or would miss a point. If fewer than 36 of the 40 kept pairs are free of material differences, scaling stops and the owner is told, even though the four targets were met. How many planted drafts get any difference listed is reported beside it.
