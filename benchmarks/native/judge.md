@@ -22,3 +22,14 @@ Cleaner training pairs did not make the model keep meaning more often. The owner
 The third check matters most, because that comparison is what the model would be trained on. If Astra fails, stop and tell the owner.
 
 **The answers are not perfect.** Two reviewer teams judged the same 80 rewrites and disagreed on 8, always with the second team stricter.
+
+## Practice result, and what is fixed for the final set
+
+| 120 practice rewrites | Astra |
+|---|---:|
+| Passed with at least 2 of 3 votes | 30, of which reviewers passed 27 (90%) |
+| Share of the 42 faithful ones found | 64% |
+| Picks the faithful one from the same draft | 47 of 54 (87%) |
+| Same answer all three times | 107 of 120 |
+
+The prompt was the first one written and was not changed. **Fixed now for the final set:** the same prompt, three readings, at least two votes. When two rewrites have equal votes, the one with fewer clear differences wins, then the one with fewer slight ones.
