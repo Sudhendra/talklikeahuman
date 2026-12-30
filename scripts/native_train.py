@@ -21,6 +21,7 @@ ROWS = Path("data/native/train/sft.jsonl")
 DRAFTS = Path("data/native/train/drafts.jsonl")
 PLAN = Path("benchmarks/native/train.json")
 STAGE1 = Path("runs/hip2/events.jsonl")
+RUN = Path("runs/native-train")
 TRAIN = dict(rank=64, alpha=64, batch=64, lr=[1e-4, 1e-5], epochs=3, seed=42, held_pieces=40)
 # One output per draft from each model, same seeds. "before" is the untouched stage 1 model.
 SAMPLE = dict(temperature=1.0, seeds=1, passes=1)
@@ -85,7 +86,8 @@ def load():
     return epochs, val, report
 
 
-def train(token, out):
+def train(token, out, checkpoint=None):
+    """Train and sample, or with a checkpoint name only sample that saved state in a new free run."""
     import fireworks.training.sdk as sdk
     import httpx
 
@@ -123,6 +125,17 @@ def train(token, out):
                 raise RuntimeError("Unexpected sampler route")
             sample(sampler, sdk, codec, active, drafts, dict(SAMPLE, name=name), out, loop.log)
 
+        if checkpoint:
+            events = [json.loads(x) for x in (RUN / "events.jsonl").read_text().splitlines()]
+            (path,) = [e["path"] for e in events if e["event"] == "state" and e["name"] == checkpoint]
+            trainer.load_state(path).result()
+            loop.log("loaded", source=checkpoint)
+            loss = loop.validation(val)
+            loop.log("validation", name=checkpoint, **loss)
+            if all(abs(loss["nll"] - e["nll"]) > 0.02 for e in events if e["event"] == "validation"):
+                raise RuntimeError("Loaded state does not match any recorded loss")
+            return rewrite(checkpoint)
+
         trainer.load_state(start()).result()
         loop.log("loaded", source="stage 1 final")
         loop.log("validation", step=0, **loop.validation(val))
@@ -157,6 +170,7 @@ def main():
     p.add_argument("--execute-free", action="store_true")
     p.add_argument("--env-file", type=Path)
     p.add_argument("--out", type=Path)
+    p.add_argument("--checkpoint", help="only sample this saved state of the finished run")
     args = p.parse_args()
     if args.stage == "prepare":
         report = dict(overlap_with_tests=prepare(), run=load()[2])
@@ -167,7 +181,7 @@ def main():
         p.error("Training needs --execute-free and a fresh --out directory")
     from talklikeahuman.train.account import key
 
-    train(key(args.env_file), args.out)
+    train(key(args.env_file), args.out, args.checkpoint)
 
 
 if __name__ == "__main__":

@@ -12,11 +12,11 @@ from talklikeahuman.core import read
 ARMS, REVIEWERS, SEED = ("before", "after"), 4, 20261230
 
 
-def codes(rows, seed=SEED):
-    """Shuffle both models' rewrites under codes that say nothing about the model or draft."""
+def codes(rows, seed=SEED, mark="r"):
+    """Shuffle all models' rewrites under codes that say nothing about the model or draft."""
     rows = sorted(rows, key=lambda r: (r["id"], r["condition"]))
     random.Random(seed).shuffle(rows)
-    return {f"r{i:02}": dict(arm=r["condition"], id=r["id"], text=r["text"], status=r["status"]) for i, r in enumerate(rows, 1)}
+    return {f"{mark}{i:02}": dict(arm=r["condition"], id=r["id"], text=r["text"], status=r["status"]) for i, r in enumerate(rows, 1)}
 
 
 def score(items, faithful, human, genres):
@@ -63,14 +63,38 @@ def pack(run, drafts):
     print("uploads", len(ok), "of", len(items), "estimated credits", sum(math.ceil(len(r["text"].split()) * 1.02 / 100) for r in ok))
 
 
+def recheck(run, extra, drafts):
+    """Put a third model's rewrites beside the first two, under new codes, so one reviewer judges all three."""
+    out = extra / "eval"
+    if out.exists():
+        raise SystemExit(f"{out} exists; not overwriting")
+    rows = read(run / "samples.jsonl") + read(extra / "samples.jsonl")
+    if any(r["status"] != "ok" for r in rows) or set(Counter(r["id"] for r in rows).values()) != {3}:
+        raise ValueError("Expected three complete rewrites per draft")
+    items = codes(rows, SEED + 1, "k")
+    (out / "review").mkdir(parents=True)
+    order = random.Random(SEED + 1).sample(drafts, len(drafts))
+    for k in range(5):
+        body = []
+        for d in order[k::5]:
+            body.append(f"# DRAFT {d['id']}\n\n{d['draft']}")
+            body += [f"## REWRITE {c}\n\n{r['text']}" for c, r in items.items() if r["id"] == d["id"]]
+        (out / "review" / f"part{k + 1}.md").write_text("\n\n".join(body) + "\n")
+    (out / "key.json").write_text(json.dumps(items, indent=2))
+    print("items", len(items), Counter(r["arm"] for r in items.values()))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("stage", choices=["pack", "score"])
+    p.add_argument("stage", choices=["pack", "score", "recheck"])
     p.add_argument("run", type=Path)
+    p.add_argument("--extra", type=Path, help="run folder of the third model")
     args = p.parse_args()
     drafts = read(Path("data/native/train/drafts.jsonl"))
     if args.stage == "pack":
         return pack(args.run, drafts)
+    if args.stage == "recheck":
+        return recheck(args.run, args.extra, drafts)
     out = args.run / "eval"
     items = json.loads((out / "key.json").read_text())
     verdicts = json.loads((out / "verdicts.json").read_text())

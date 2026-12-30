@@ -79,3 +79,13 @@ Faithful codes: r01, r02, r07, r08, r12, r16, r20, r23, r24, r25, r28, r29, r31,
 The owner uploaded the 80 files for 266 credits. The labels were read from pictures of the results list the owner left open. Reading it needed scrolling; nothing was clicked.
 
 **Confirmed.** The owner opened the report for r29, one of the old model's three wins, and it is 100% Human Written. The old model therefore has at least one win and the new one at most six, so the gain is at most five. The "not enough" reading is final whatever the other reports show.
+
+## First-pass copy, frozen December 30, 2026 before its rewrites
+
+The owner approved testing the checkpoint saved after the first of three passes, where held-out loss was lowest. No new training. The question is whether stopping early keeps the meaning while staying human.
+
+- **Rewrites:** the same 40 drafts, one try each, same seeds and temperature, in a new free run that only loads the saved state. Its held-out loss must match the recorded value before it rewrites anything.
+- **Meaning:** five new blind reviewers judge all three models' rewrites side by side under new codes, with the same instructions. Comparing within one review avoids mixing stricter and softer reviewers. The earlier verdicts stay as they are.
+- **Scan only if it earns it:** the first-pass copy must keep the meaning on at least 6 more drafts than the final model in this new review. Otherwise no credits are spent and the next step is tightening the pairs.
+- **If scanned (40 files, about 135 credits):** at least 9 of 40 wins, six more than the old model's three, means one pass is the recipe to build on. Anything less means tightening the pairs.
+- **Not a clean result either way.** These drafts have been used once already and this is a second pick from the same run. A pass here would need confirming on new drafts.
