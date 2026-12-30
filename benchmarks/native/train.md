@@ -57,3 +57,23 @@ All 80 rewrites completed. The new model stays much further from the draft's wor
 Each reviewer judged ten drafts, and about half the verdicts were called close. The rewrites differ in paragraphing, so reviewers could tell two styles apart, but not which was new.
 
 Faithful codes: r01, r02, r07, r08, r12, r16, r20, r23, r24, r25, r28, r29, r31, r36, r37, r39, r40, r45, r48, r53, r54, r56, r57, r59, r60, r63, r64, r70, r72, r73, r74, r76, r77, r78, r80.
+
+## Pangram result, December 30, 2026
+
+**By the frozen rule, this is not enough: stop building pairs and rethink.** The new model wins at most 6 of 40 drafts, the old one at most 3. The rule asked for 18, or 6 more than the old model.
+
+| Of 40 | Before | After |
+|---|---:|---:|
+| Labeled Human | 3 | **20** |
+| Mixed | 0 | 5 |
+| AI | 37 | 15 |
+| Meaning kept | **24** | 11 |
+| Both, at most | 3 | 6 |
+
+- **The pairs did the job they were built for.** Seventeen drafts moved to Human and none moved back. It happens on both drafters: 13 of 20 Astra drafts and 7 of 20 Claude drafts, though the model never trained on Claude's writing.
+- **Meaning is now the blocker.** Of the 20 rewrites labeled Human, 14 changed the meaning. Reviewers called 6 of those 14 close.
+- **Wins:** how-to 2, explainer 2, notice 1, work 1. The other six genres have none, and advice has no Human label at all.
+
+**Limits.** Only labels were read, not percentages, so the win counts are upper bounds. A Human label below 100% would be a miss. The reading would change only if all three of the old model's wins fell short and none of the new model's did. The new model had more training as well as new data, and it keeps paragraphs where the old one does not, so the gain cannot be credited to wording alone. One training run, one try per draft. These 40 drafts are now development data.
+
+The owner uploaded the 80 files for 266 credits. The labels were read from pictures of the results list the owner left open. Reading it needed scrolling; nothing was clicked.
