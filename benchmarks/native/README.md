@@ -59,3 +59,20 @@ Source texts, points and drafts stay in ignored `data/`. FineWeb is released und
 - **Targets:** the same four, unchanged, including a median overlap of at most 0.10 with names counted.
 - **Audit:** 40 kept pairs and 10 planted drafts again. The last reviewers missed half the planted drafts, so this time they must list both texts' claims before deciding. That makes the audit stricter than the first one.
 - Scaling up waits for the owner even if all four are met.
+
+### Retest result, December 29, 2026
+
+**Better, but the overlap target was missed again, by a hair.** 80 of 120 attempts were kept.
+
+| Target | Before, same 60 | After | |
+|---|---:|---:|---|
+| At least 60% kept | 78% | 67% (80 of 120) | Met |
+| At least 36 of 40 pass a blind audit | | 38 of 40 | Met |
+| Six kinds with 10 or more pairs | | 10 to 16 each | Met |
+| Median four-word overlap at most 0.10 | 0.122 | 0.103 | **Missed** |
+
+- **The copy check works.** Copied phrases in the notes fell from 175 to 11, and first drafts fell from 0.118 to 0.090.
+- **The repair step puts some wording back.** Among repaired drafts, overlap rose from 0.098 to 0.109.
+- **Fewer pairs survive.** Plainer notes lose some precision, so more drafts still differed in meaning after one repair (40 against 27).
+- **The stricter audit is more believable.** Reviewers caught 7 of 10 planted drafts, up from 5. The planted sets differ, and five of these ten came from Qwen, whose errors are easier to spot. The two kept pairs that failed had small shifts of stance or certainty.
+- **Possible next rule, not yet tested on new pieces.** Dropping any pair above 0.20 would leave 69 of these 80 with a median of 0.090. It was chosen after seeing these results, so it needs confirming on fresh pieces.

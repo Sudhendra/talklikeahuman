@@ -16,7 +16,7 @@ The owner approved [stage 1](../benchmarks/hip/README.md) of the [human-target p
 - **Result, December 29, 2026.** The gate passed with one of four. The sample was chosen from many, so one-pass reliability is untested. Only 7 of 94 reviewed rewrites kept the meaning. [Details](../benchmarks/hip/README.md).
 - **One-pass rate, December 29, 2026.** Without selection, the final checkpoint passes both checks 6 times in 32, on two of the four drafts. [Details](../benchmarks/hip/rate.md).
 - **Gate 0, December 29, 2026.** On inputs that began as human writing, 24 of 24 rewrites are labeled Human. This supports training on drafts an AI wrote from scratch. [Details](../benchmarks/hip/gate0.md).
-- **Pair trial, December 29, 2026.** The owner approved a trial of pairs whose input is an AI's own draft. 196 of 260 attempts were kept. Three of four targets were met; drafts still share too much wording with the human text. [Details](../benchmarks/native/README.md).
+- **Pair trial, December 29, 2026.** The owner approved a trial of pairs whose input is an AI's own draft. 196 of 260 attempts were kept. Three of four targets were met; drafts still share too much wording with the human text. A same-day retest with a copy check cut the overlap from 0.122 to 0.103, just over the 0.10 limit. [Details](../benchmarks/native/README.md).
 
 ## First test the observation
 
