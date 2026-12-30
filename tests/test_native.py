@@ -50,3 +50,23 @@ def test_copied_flags_phrasing_but_not_names_amounts_or_quotes():
     assert n.copied(["Ann Lee of the Ohio State University Center for Race"], human) == []
     assert n.copied(["quote: \u201cwe never saw it coming at all\u201d"], human) == []
     assert n.copied(["medals given out freely"], human) == []
+
+
+def test_unused_skips_pieces_any_batch_has_drafted_from(tmp_path):
+    n.save(tmp_path / "docs.jsonl", [dict(id="a")])
+    n.save(tmp_path / "later" / "docs.jsonl", [dict(id="b")])
+    rows = [dict(id=i, keep=True, kind="advice") for i in "abc"] + [dict(id="d", keep=False, kind="advice"), dict(id="e", keep=True, kind="news")]
+    assert [r["id"] for r in n.unused(rows, tmp_path)] == ["c"]
+
+
+def test_kept_needs_the_same_points_and_low_overlap(tmp_path, monkeypatch):
+    human = " ".join(f"w{i}" for i in range(80))
+    monkeypatch.setattr(n, "DATA", tmp_path)
+    n.save(tmp_path / "docs.jsonl", [dict(id="d", kind="advice", human=human)])
+    fresh = " ".join(f"x{i}" for i in range(80))
+    n.save(tmp_path / "drafts.jsonl", [dict(id=i, doc="d", model="codex", draft=t) for i, t in (("copy", human), ("own", fresh), ("bad", fresh))])
+    none = dict(missing_from_b=[], added_in_b=[], changed_in_b=[])
+    monkeypatch.setattr(n, "compare", lambda tasks, *_: {t["id"]: dict(none, added_in_b=["x"]) if t["id"] == "bad" else none for t in tasks})
+    monkeypatch.setattr(n, "ask", lambda *a, **k: None)
+    n.check(None)
+    assert [p["id"] for p in n.read(tmp_path / "pairs.jsonl")] == ["own"]

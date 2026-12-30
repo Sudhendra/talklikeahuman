@@ -16,6 +16,7 @@ from talklikeahuman.core import digest, read, save
 
 sys.path.insert(0, str(Path(__file__).parent))
 DATA, CACHE = Path(os.getenv("NATIVE_DATA", "data/native")), Path("runs/native")
+CAP = 0.20  # a pair sharing more four-word runs than this with its human text is dropped
 KINDS = ("opinion", "advice", "howto", "notice", "review", "personal", "explainer", "letter")
 STYLES = (
     "Write this up for me.",
@@ -266,11 +267,12 @@ def redo(args):
 
 def label(args):
     rows, old = candidates(json.loads(Path(args.raw).read_text()), 10**9), []
-    if args.append:  # second batch, aimed at kinds the first one was short of
+    if args.append:  # later batches skip sites already seen; --guides aims at the kinds that run short
         old = read(DATA / "labeled.jsonl")
         sites = {urlsplit(r["url"]).netloc.removeprefix("www.") for r in old}
-        rows = [r for r in rows if urlsplit(r["url"]).netloc.removeprefix("www.") not in sites and guides(r["human"])]
-        rows = [dict(r, id="m" + r["id"][1:]) for r in rows]
+        rows = [r for r in rows if urlsplit(r["url"]).netloc.removeprefix("www.") not in sites and (guides(r["human"]) or not args.guides)]
+        rows = [dict(r, id=args.prefix + r["id"][1:]) for r in rows]
+        assert not {r["id"] for r in rows} & {r["id"] for r in old}, "pick an unused --prefix"
     rows = rows[: args.limit]
     print("clean candidates", len(rows))
     parts = chunks(rows, 15)
@@ -285,8 +287,16 @@ def label(args):
     print("kept by kind", Counter(r["kind"] for r in rows if r["keep"] and r["kind"] in KINDS), "rejected", Counter(r["kind"] for r in rows if not (r["keep"] and r["kind"] in KINDS)))
 
 
+def unused(rows, folder):
+    """Usable pieces that no earlier batch in this folder has drafted from."""
+    spent = {d["id"] for f in Path(folder).rglob("docs.jsonl") for d in read(f)}
+    return [r for r in rows if r["keep"] and r["kind"] in KINDS and r["id"] not in spent]
+
+
 def points(args):
-    rows = [r for r in read(DATA / "labeled.jsonl") if r["keep"] and r["kind"] in KINDS]
+    pool = Path(args.pool) if args.pool else DATA
+    rows = read(pool / "labeled.jsonl")
+    rows = unused(rows, pool) if args.pool else [r for r in rows if r["keep"] and r["kind"] in KINDS]
     groups = defaultdict(list)
     for r in rows:
         groups[r["kind"]].append(r)
@@ -373,8 +383,9 @@ def check(args):
     for t in tasks:
         t["second"] = second.get(t["id"])
         verdict = t["second"] if t["repaired"] else t["first"]
-        t["kept"] = bool(verdict) and not any(verdict.values())
         t["overlap"] = overlap(t["final"], docs[t["doc"]]["human"])
+        t["clean"] = bool(verdict) and not any(verdict.values())
+        t["kept"] = t["clean"] and t["overlap"] <= CAP
         t["kind"], t["human"] = docs[t["doc"]]["kind"], docs[t["doc"]]["human"]
     save(DATA / "checked.jsonl", tasks)
     save(DATA / "pairs.jsonl", [dict(id=t["id"], kind=t["kind"], model=t["model"], ai=t["final"], human=t["human"]) for t in tasks if t["kept"]])
@@ -386,6 +397,7 @@ def report():
     kept = [t for t in tasks if t["kept"]]
     clean_first = sum(bool(t["first"]) and not any(t["first"].values()) for t in tasks)
     print(f"attempted {len(tasks)}, clean first time {clean_first}, kept {len(kept)} ({len(kept) / len(tasks):.0%}), pieces {len({t['doc'] for t in kept})}")
+    print("same points but over the cap", sum(t.get("clean", t["kept"]) and not t["kept"] for t in tasks))
     print("by model", {m: f"{sum(t['model'] == m for t in kept)}/{sum(t['model'] == m for t in tasks)}" for m in FAMILIES})
     print("by kind", {k: f"{sum(t['kind'] == k for t in kept)}/{sum(t['kind'] == k for t in tasks)}" for k in KINDS})
     if kept:
@@ -399,6 +411,9 @@ def main():
     p.add_argument("stage", choices=("label", "points", "redo", "draft", "check", "report"))
     p.add_argument("--raw")
     p.add_argument("--append", action="store_true")
+    p.add_argument("--guides", action="store_true")
+    p.add_argument("--prefix", default="m")
+    p.add_argument("--pool", help="folder with the shared labeled.jsonl; pieces used by any batch under it are skipped")
     p.add_argument("--limit", type=int, default=480)
     p.add_argument("--docs", type=int, default=120)
     args = p.parse_args()

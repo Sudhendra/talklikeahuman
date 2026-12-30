@@ -76,3 +76,13 @@ Source texts, points and drafts stay in ignored `data/`. FineWeb is released und
 - **Fewer pairs survive.** Plainer notes lose some precision, so more drafts still differed in meaning after one repair (40 against 27).
 - **The stricter audit is more believable.** Reviewers caught 7 of 10 planted drafts, up from 5. The planted sets differ, and five of these ten came from Qwen, whose errors are easier to spot. The two kept pairs that failed had small shifts of stance or certainty.
 - **Possible next rule, not yet tested on new pieces.** Dropping any pair above 0.20 would leave 69 of these 80 with a median of 0.090. It was chosen after seeing these results, so it needs confirming on fresh pieces.
+
+## Fresh confirmation, frozen December 30, 2026 before any new draft
+
+The owner approved this: add the cap, build 200 new pairs, and go on to 2,000 only if they pass.
+
+- **One change:** a pair is dropped when its four-word overlap with the human text is above 0.20. The copy check on the notes stays. Nothing else changes.
+- **Pieces:** 180 human pieces that no earlier batch drafted from, spread as evenly over the kinds as the supply allows, with two drafts each. That is 360 attempts, fixed in advance. The retest rate predicts about 207 pairs.
+- **Targets:** the same four. A pair dropped by the cap **counts as not kept** in the 60% target. That is the strict reading, and it makes that target the likely one to miss: on the retest it would have been 57.5% (69 of 120).
+- **Audit:** 40 kept pairs and 10 planted drafts, with the stricter reviewer instructions from the retest.
+- **Decision:** all four met means scaling to 2,000. Any miss means stopping and reporting to the owner.
