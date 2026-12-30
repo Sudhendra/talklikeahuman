@@ -77,3 +77,5 @@ Faithful codes: r01, r02, r07, r08, r12, r16, r20, r23, r24, r25, r28, r29, r31,
 **Limits.** Only labels were read, not percentages, so the win counts are upper bounds. A Human label below 100% would be a miss. The reading would change only if all three of the old model's wins fell short and none of the new model's did. The new model had more training as well as new data, and it keeps paragraphs where the old one does not, so the gain cannot be credited to wording alone. One training run, one try per draft. These 40 drafts are now development data.
 
 The owner uploaded the 80 files for 266 credits. The labels were read from pictures of the results list the owner left open. Reading it needed scrolling; nothing was clicked.
+
+**Confirmed.** The owner opened the report for r29, one of the old model's three wins, and it is 100% Human Written. The old model therefore has at least one win and the new one at most six, so the gain is at most five. The "not enough" reading is final whatever the other reports show.
