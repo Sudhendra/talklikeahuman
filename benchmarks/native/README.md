@@ -114,3 +114,19 @@ The owner approved this: add the cap, build 200 new pairs, and go on to 2,000 on
 - **Pieces:** unused human pieces only, with kinds as even as the supply allows, shuffled into batches of 120 by [the runner](../../scripts/native_scale.py).
 - **It stops by itself** if a stage fails, more than a tenth of a batch's drafts are missing or never checked, or a batch keeps under half its attempts.
 - **After it finishes:** the same four targets on the full set, with a fresh strict audit. Training still needs the owner's approval.
+
+### Stopped at 871 pairs, December 30, 2026
+
+**Short of 2,000: the run stopped by itself when the Gemini plan limit ran out.** Four of 13 batches finished. With the 220 confirmation pairs there are 871, from 565 human pieces.
+
+| Target | Result on what exists | |
+|---|---|---|
+| At least 60% kept | 66% (871 of 1,320) | Met |
+| At least 36 of 40 pass a blind audit | 39 of 40 without a material difference, from the 651 new pairs | Met |
+| Six kinds with 10 or more pairs | Personal 236, advice 172, opinion 163, review 116, explainer 86, notice 68, plus how-to 17 and letter 13 | Met |
+| Median four-word overlap at most 0.10 | 0.076, highest 0.199 | Met |
+
+- **Audit detail.** All 10 planted drafts had a difference listed, two of them graded material. 31 of the 40 kept pairs had minor differences only. The one failure is a Qwen draft that turned a company speaking to its customer into a third-person description.
+- **Drafters.** Astra 406 pairs, Neon 397, Qwen 68 of 264 attempts.
+- **Possible spending.** The Gemini CLI has automatic use of AI credits switched on in the owner's settings, which was not checked before the run. The balance reads 0 now and the logs do not show what it was before, so spending is unknown, not confirmed as $0. The runner now reads the plan limits before every stage and stops at 30% of the five-hour limit or 12% of the weekly limit.
+- **To resume.** The weekly limit resets on January 2, 2027 at 23:38 UTC. Two batches stopped part-way through note repair and will redo that step. Nine batches remain, enough on paper to pass 2,000.

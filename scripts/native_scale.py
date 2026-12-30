@@ -1,6 +1,7 @@
 """Build pairs in resumable batches until the target is reached. Stops by itself when calls fail or a batch goes bad."""
 
 import argparse
+import json
 import os
 import random
 import subprocess
@@ -16,6 +17,18 @@ sys.path.insert(0, str(Path(__file__).parent))
 from native_pairs import spread, unused  # noqa: E402
 
 POOL = Path("data/native")
+
+
+def low(report):
+    """Name a Gemini plan limit that is nearly used up. Past the limit the CLI can spend AI credits, which must not happen."""
+    floor = {"gemini-5h": 0.30, "gemini-weekly": 0.12}
+    left = {b["id"]: b["remaining_fraction"] for g in report["command"]["data"]["groups"] for b in g["buckets"]}
+    return next((f"{k} has {left.get(k, 0):.0%} left" for k, v in floor.items() if left.get(k, 0) < v), None)
+
+
+def quota():
+    got = subprocess.run(["agy", "usage", "--json"], capture_output=True, text=True, timeout=60, check=True)
+    return low(json.loads(got.stdout))
 
 
 def health(folder, pieces):
@@ -57,12 +70,19 @@ def main():
             done = folder / f"{made}.done"
             if done.exists():
                 continue
+            why = quota()
+            if why:
+                stop.set()
+                print(f"STOPPED before {folder.name} {stage}: {why}", flush=True)
+                return
             env = dict(os.environ, NATIVE_DATA=str(folder), NATIVE_WORKERS="7")
+            seen = len((folder / "log.txt").read_text()) if (folder / "log.txt").exists() else 0
             with (folder / "log.txt").open("a") as log:
                 code = subprocess.run([sys.executable, "scripts/native_pairs.py", stage, "--docs", "100000"], env=env, stdout=log, stderr=log).returncode
-            if code:
+            text = (folder / "log.txt").read_text()[seen:]
+            if code or text.count("CalledProcessError") > 3:  # a stage with refused calls is run again, never marked done
                 stop.set()
-                print(f"STOPPED {folder.name}: {stage} failed, see {folder / 'log.txt'}", flush=True)
+                print(f"STOPPED {folder.name}: {stage} had failed calls, see {folder / 'log.txt'}", flush=True)
                 return
             if stage == "draft" and len(read(folder / "drafts.jsonl")) < 0.9 * 2 * pieces:
                 stop.set()

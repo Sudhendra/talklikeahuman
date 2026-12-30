@@ -83,3 +83,14 @@ def test_scale_stops_on_missing_unchecked_or_poor_batches(tmp_path):
     assert "came back" in batch(12, 15, 15)
     assert "never checked" in batch(12, 15, 20)
     assert "kept" in batch(8, 20, 20)
+
+
+def test_scale_stops_before_a_plan_limit_can_spill_into_credits():
+    from native_scale import low
+
+    def report(five, week):
+        return dict(command=dict(data=dict(groups=[dict(buckets=[dict(id="gemini-5h", remaining_fraction=five), dict(id="gemini-weekly", remaining_fraction=week)])])))
+
+    assert low(report(1, 1)) is None
+    assert "5h" in low(report(0.2, 1))
+    assert "weekly" in low(report(1, 0.07))
