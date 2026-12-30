@@ -40,3 +40,13 @@ Claude's verdicts are not used anywhere in this. Astra and Pangram decide what t
 - **How strict this is:** only 17% of versions passed twice. The first-pass copy keeps the meaning on 15 of 40 test drafts by the blind reviewers' count, which is softer.
 - **Two runs instead of one:** the first was stopped after 240 versions and resumed with more requests open at once. Same model, prompts and seeds. Both free.
 - **Cost:** about 7% of the weekly Codex plan, no paid credits.
+
+## Scan result, December 30, 2026
+
+**All 174 files that uploaded are labelled Human. The other 26 failed to upload.** The floor of 60 is cleared. Cost: 530 credits, 1,831 left.
+
+- **Missing:** w001 to w024, w028 and w029. They are not needed to clear the floor.
+- **Only labels were read,** not percentages. That is enough for training by the rule above.
+- **The scan told us less than hoped.** These drafts were written from notes on human pages, so a human supplied the ideas. The stage 1 check found the same thing: 24 of 24 on human content. On test drafts, where an AI supplied the ideas, the same model gets 26 of 40, and only 4 of the 10 that Astra says kept the meaning.
+- **So the good examples come from the easy kind of draft.** They can teach meaning. They cannot teach how to keep the meaning and sound human on the hard kind, which is what the test measures. This should have been seen before the files were chosen.
+- **Still missing:** the AI drafts themselves were not scanned. If Pangram already calls some of them Human, these labels say even less.
