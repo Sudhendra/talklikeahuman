@@ -2,13 +2,15 @@
 
 import argparse
 import json
+import os
 import random
 from collections import Counter
 from pathlib import Path
 
 from talklikeahuman.core import read
 
-DATA, OUT = Path("data/native"), Path("runs/native/audit")
+DATA = Path(os.getenv("NATIVE_DATA", "data/native"))
+OUT = Path("runs/native") / ("audit" if DATA.name == "native" else f"audit-{DATA.name}")
 
 
 def pick(tasks, kept=40, planted=10, seed=40):

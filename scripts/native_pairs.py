@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 from talklikeahuman.core import digest, read, save
 
 sys.path.insert(0, str(Path(__file__).parent))
-DATA, CACHE = Path("data/native"), Path("runs/native")
+DATA, CACHE = Path(os.getenv("NATIVE_DATA", "data/native")), Path("runs/native")
 KINDS = ("opinion", "advice", "howto", "notice", "review", "personal", "explainer", "letter")
 STYLES = (
     "Write this up for me.",
@@ -160,6 +160,14 @@ REPAIR = HEAD + (
     "Each item is a draft plus corrections. Return {id: the corrected full draft with paragraph breaks as \\n\\n}. "
     "Apply every correction and change nothing else. Add nothing beyond the corrections.\n\n"
 )
+REDO = HEAD + (
+    "Each item has short notes and a list of phrases that the notes copied word for word from their source. Return {id: [the full "
+    "list of notes, same number, same order]}.\n"
+    "In the notes that contain a copied phrase, say the same thing with a different plain wording: cut glue words, split the phrase or "
+    "turn it round. For a figure of speech, note plainly what it means. Leave a phrase alone if it is a name, title, amount, "
+    "degree of certainty or set technical term with no plain alternative. Never use a fancier or roundabout word. "
+    "Leave every other note exactly as it is. Do not add, drop or change any meaning.\n\n"
+)
 LOCAL = "qwen"
 FAMILIES = ("gemini", "codex", LOCAL)
 
@@ -205,6 +213,55 @@ def overlap(a, b, n=4):
     seen = {tuple(y[i : i + n]) for i in range(len(y) - n + 1)}
     got = [tuple(x[i : i + n]) in seen for i in range(len(x) - n + 1)]
     return sum(got) / max(1, len(got))
+
+
+QUOTED = re.compile(r"[\u201c\"][^\u201d\"]{0,400}[\u201d\"]")
+GLUE = set("a an the of and or for at in on to by with from as is was s it".split())
+
+
+def copied(notes, human, n=4):
+    """Runs of n or more shared words with at least three plain content words: not names, numbers, quotations or glue."""
+    names = {w for t in re.findall(r"\b[A-Z][\w'\u2019]*|\b\d[\w,.]*", human) for w in words(t)}
+    names -= {w for w in words(" ".join(re.findall(r"(?<![\w'\u2019])[a-z][\w'\u2019]*", human)))}
+    y, out = words(human), []
+    seen = {tuple(y[i : i + n]) for i in range(len(y) - n + 1)}
+    for note in notes:
+        x, i = words(QUOTED.sub(" ", note)), 0
+        while i <= len(x) - n:
+            j = i
+            while j <= len(x) - n and tuple(x[j : j + n]) in seen:
+                j += 1
+            if j == i:
+                i += 1
+                continue
+            run_ = x[i : j + n - 1]
+            if sum(w not in GLUE and w not in names and not w.isdigit() for w in run_) >= 3:
+                out.append(" ".join(run_))
+            i = j + n - 1
+    return out
+
+
+def redo(args):
+    """Rewrite notes that copy the source's own phrasing. Two rounds, then keep whichever version copies least."""
+    docs = read(DATA / "docs.jsonl")
+    for d in docs:
+        d.setdefault("first_points", d["points"])
+    print("pieces with copied phrases", sum(bool(copied(d["points"], d["human"])) for d in docs), "phrases", sum(len(copied(d["points"], d["human"])) for d in docs))
+    for turn in range(2):
+        bad = [d for d in docs if copied(d["points"], d["human"])]
+        jobs = []
+        for i, p in enumerate(chunks(bad, 6)):
+            body = pack(REDO, {d["id"]: dict(notes=d["points"], copied=copied(d["points"], d["human"])) for d in p})
+            jobs.append(lambda body=body, p=p, m=("codex", "gemini")[(i + turn) % 2]: ask(m, "redo", body, [d["id"] for d in p], lambda v: isinstance(v, list) and all(isinstance(x, str) for x in v)))
+        got = {}
+        for r in run(jobs):
+            got.update(r or {})
+        for d in bad:
+            new = got.get(d["id"], [])
+            if len(new) == len(d["points"]) and len(copied(new, d["human"])) < len(copied(d["points"], d["human"])):
+                d["points"] = new
+        print("round", turn + 1, "pieces left", sum(bool(copied(d["points"], d["human"])) for d in docs), "phrases", sum(len(copied(d["points"], d["human"])) for d in docs))
+    save(DATA / "docs.jsonl", docs)
 
 
 def label(args):
@@ -339,13 +396,13 @@ def report():
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("stage", choices=("label", "points", "draft", "check", "report"))
+    p.add_argument("stage", choices=("label", "points", "redo", "draft", "check", "report"))
     p.add_argument("--raw")
     p.add_argument("--append", action="store_true")
     p.add_argument("--limit", type=int, default=480)
     p.add_argument("--docs", type=int, default=120)
     args = p.parse_args()
-    dict(label=label, points=points, draft=draft, check=check, report=lambda _: report())[args.stage](args)
+    dict(label=label, points=points, redo=redo, draft=draft, check=check, report=lambda _: report())[args.stage](args)
 
 
 if __name__ == "__main__":

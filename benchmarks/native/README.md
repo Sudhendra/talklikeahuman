@@ -49,3 +49,13 @@ Source texts, points and drafts stay in ignored `data/`. FineWeb is released und
 - **First drafts drift.** Only 76 of 260 were clean before the repair step.
 - **Structure now differs.** Draft and human text have sentence counts within one of each other in 38% of kept pairs, against 75% in the earlier paraphrase data.
 - **Not shown.** Nothing was trained, and neither side was scanned by Pangram. The human side is assumed human from its 2014 to 2021 crawl date.
+
+## Retest, frozen December 29, 2026 before any new draft
+
+**One change:** code finds phrases the notes copied from the human text and sends those notes back for plainer wording, up to two rounds. Names, amounts and quotations are exempt. Everything else is unchanged.
+
+- **Pieces:** 60 from the trial, ten each of opinion, advice, notice, review, personal and explainer, drawn at random. Each gets two fresh drafts.
+- **Before, same 60 pieces:** 93 of 120 attempts kept, median overlap 0.122 in kept pairs. 55 of the 60 had at least one copied phrase in their notes.
+- **Targets:** the same four, unchanged, including a median overlap of at most 0.10 with names counted.
+- **Audit:** 40 kept pairs and 10 planted drafts again. The last reviewers missed half the planted drafts, so this time they must list both texts' claims before deciding. That makes the audit stricter than the first one.
+- Scaling up waits for the owner even if all four are met.

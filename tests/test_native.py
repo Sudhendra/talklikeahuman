@@ -42,3 +42,11 @@ def test_overlap():
 def test_request_never_contains_the_human_text():
     d = dict(human="secret original words here", about="a note", points=["one", "two"])
     assert "secret" not in str(n.request(d, n.STYLES[0]))
+
+
+def test_copied_flags_phrasing_but_not_names_amounts_or_quotes():
+    human = "The army was handing out medals like popcorn to anyone. Dr Ann Lee of the Ohio State University Center for Race paid 40 dollars. She said \u201cwe never saw it coming at all\u201d."
+    assert n.copied(["handing out medals like popcorn"], human) == ["handing out medals like popcorn"]
+    assert n.copied(["Ann Lee of the Ohio State University Center for Race"], human) == []
+    assert n.copied(["quote: \u201cwe never saw it coming at all\u201d"], human) == []
+    assert n.copied(["medals given out freely"], human) == []
