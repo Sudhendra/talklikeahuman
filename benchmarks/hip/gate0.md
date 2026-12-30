@@ -17,3 +17,14 @@ Approved and frozen on December 29, 2026, before any scan. The claim under test:
 **Limits.** The held-out texts are mostly news, Wikipedia and abstracts, and shorter than the pilot drafts. Genre and length differ along with who supplied the content, so a pass supports the diagnosis without proving it. The final-checkpoint comparison is 9 of 32 on the Astra drafts.
 
 The owner uploads and reads the results by hand. No script touches Pangram.
+
+## Test A result, December 29, 2026
+
+**All 24 are labeled Human.** The same checkpoint got 9 of 32 to 100% Human on the Astra drafts. By the frozen table the diagnosis is supported, so the new pairs come first.
+
+- **Not yet confirmed at 100%.** Only the labels were read. In the hit-rate check, 1 of 21 Human labels turned out to be 96%. More than 7 of these 24 would have to fall short to change the reading.
+- **Missing control.** The 24 machine paraphrases that went in were not scanned. If Pangram already calls some of them Human, the model deserves less credit.
+- **Other differences remain.** These texts are shorter (90 to 280 words) and are mostly news, Wikipedia and abstracts. Genre or length could explain part of the gap.
+- **Meaning was not checked** on these 24.
+
+The owner uploaded the files and opened the results. The labels were read from a picture of that page. Cost: 46 credits. Test B, the hand rewrite, is still open.

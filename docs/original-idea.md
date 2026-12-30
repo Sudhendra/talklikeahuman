@@ -15,6 +15,7 @@ The owner approved [stage 1](../benchmarks/hip/README.md) of the [human-target p
 - **Gate.** Stage 1 may use about 12 credits on four development rewrites. If none is 100% Human Written on Pangram 4.2 with meaning intact, stop and rethink. Later stages need a new decision from the owner.
 - **Result, December 29, 2026.** The gate passed with one of four. The sample was chosen from many, so one-pass reliability is untested. Only 7 of 94 reviewed rewrites kept the meaning. [Details](../benchmarks/hip/README.md).
 - **One-pass rate, December 29, 2026.** Without selection, the final checkpoint passes both checks 6 times in 32, on two of the four drafts. [Details](../benchmarks/hip/rate.md).
+- **Gate 0, December 29, 2026.** On inputs that began as human writing, 24 of 24 rewrites are labeled Human. This supports training on drafts an AI wrote from scratch. [Details](../benchmarks/hip/gate0.md).
 
 ## First test the observation
 
