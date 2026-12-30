@@ -61,7 +61,7 @@ Rewrites that keep the meaning may sound less human. Among the first-pass copy's
 
 The numbers are small, and the reviewers' own verdicts show a weaker gap (9 of 15 against 17 of 25). Still, training on meaning alone could pull the model back toward AI-sounding text. The preferred versions should pass both checks, not one.
 
-## Proposed training, not approved yet
+## Proposed training, approved by the owner on December 30, 2026
 
 1. The first-pass copy writes several versions of about 400 training drafts, free, inside an active run.
 2. Astra marks which keep the meaning.
@@ -70,3 +70,5 @@ The numbers are small, and the reviewers' own verdicts show a weaker gap (9 of 1
 5. Same test as before on 40 new drafts, with 18 wins needed.
 
 Without step 3 it costs no credits, but the risk above goes unchecked until the final test.
+
+[Rules and progress](prefer.md)

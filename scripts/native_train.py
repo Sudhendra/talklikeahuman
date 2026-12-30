@@ -110,8 +110,10 @@ def load():
     return epochs, val, report
 
 
-def train(token, out, checkpoint=None):
-    """Train and sample, or with a checkpoint name only sample that saved state in a new free run."""
+def train(token, out, checkpoint=None, jobs=None):
+    """Train and sample, or with a checkpoint name only sample that saved state in a new free run.
+
+    jobs is a list of (drafts, sampling settings) and replaces the usual single rewrite of the test drafts."""
     import fireworks.training.sdk as sdk
     import httpx
 
@@ -147,7 +149,8 @@ def train(token, out, checkpoint=None):
             sampler = service.create_sampling_client(model_path=snapshot, training_client=trainer)
             if sampler.deployment_sampler.model != f"{service.training_session_name}/checkpoints/{snapshot}":
                 raise RuntimeError("Unexpected sampler route")
-            sample(sampler, sdk, codec, active, drafts, dict(SAMPLE, name=name), out, loop.log)
+            for rows, spec in jobs or [(drafts, SAMPLE)]:
+                sample(sampler, sdk, codec, active, rows, dict(spec, name=name), out, loop.log)
 
         if checkpoint:
             path, losses = saved(checkpoint)
