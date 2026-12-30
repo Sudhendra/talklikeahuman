@@ -40,3 +40,12 @@ def test_gate_fails_when_three_genres_never_win():
     after = [i for i in range(40) if i % 10 < 7][:20]
     items, wins, genres = world(range(18), after)
     assert e.score(items, wins, wins, genres)["verdict"] == "not enough"
+
+
+def test_tightened_pair_needs_no_clear_shift_and_two_slight_at_most():
+    import native_tighten as n
+
+    slight, clear = dict(a="", b="", fix="", size="slight"), dict(a="", b="", fix="", size="clear")
+    assert n.passes([]) and n.passes([slight] * 2)
+    assert not n.passes([slight] * 3) and not n.passes([clear]) and not n.passes(None)
+    assert n.shaped([slight]) and not n.shaped([dict(slight, size="big")])
