@@ -89,3 +89,18 @@ The owner approved testing the checkpoint saved after the first of three passes,
 - **Scan only if it earns it:** the first-pass copy must keep the meaning on at least 6 more drafts than the final model in this new review. Otherwise no credits are spent and the next step is tightening the pairs.
 - **If scanned (40 files, about 135 credits):** at least 9 of 40 wins, six more than the old model's three, means one pass is the recipe to build on. Anything less means tightening the pairs.
 - **Not a clean result either way.** These drafts have been used once already and this is a second pick from the same run. A pass here would need confirming on new drafts.
+
+### First-pass meaning result, recorded before any scan
+
+**The first-pass copy earned its scan.** It kept the meaning on 15 drafts, 9 more than the final model in the same review. The rule asked for 6 more.
+
+| Of 40, same reviewers | Before | First pass | Final |
+|---|---:|---:|---:|
+| Meaning kept | 21 | 15 | 6 |
+| Differences listed | 71 | 86 | 93 |
+| Reads badly | 0 | 1 | 3 |
+
+- **Direct comparison:** 12 drafts kept their meaning only in the first-pass version, 3 only in the final one.
+- **Stopping early recovers part of the loss, not all.** The old model still keeps meaning more often.
+- **These reviewers were stricter.** They passed 6 of the final model's rewrites where the first review passed 11, and 21 of the old model's where it passed 24. No verdict moved the other way. One reviewer passed none of the first-pass copy's eight, so the result varies by reviewer or draft.
+- **At most 15 wins are possible.** The bar is 9.
