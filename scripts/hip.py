@@ -180,7 +180,7 @@ def sample(sampler, sdk, codec, active, rows, spec, out, log):
             pending.append(
                 (chain, sampler.sample(prompt=sdk.ModelInput.from_ints(ids), num_samples=1, sampling_params=params))
             )
-            if len(pending) == 16:
+            if len(pending) == spec.get("inflight", 16):
                 collect()
         while pending:
             collect()

@@ -13,6 +13,7 @@ from native_tighten import guard
 from talklikeahuman.core import digest, read, save
 
 RUN = Path("runs/native-prefer")
+MORE = Path("runs/native-prefer-more")  # the same job list, resumed with more requests open at once
 VERSIONS, SCANS, CREDITS, COPY, SEED = 6, 200, 640, 0.25, 20261231
 
 
@@ -22,16 +23,17 @@ def drafts():
 
 
 def write(env):
-    """Six versions of every draft from the first-pass copy, in one free run. Saved every 20 drafts."""
+    """Six versions of every draft from the first-pass copy, in free runs. Saved every 20 drafts; finished parts are not repeated."""
     from native_train import train
     from talklikeahuman.train.account import key
 
-    jobs = [(part, dict(temperature=1.0, seeds=VERSIONS, passes=1)) for part in chunks(drafts(), 20)]
-    train(key(env), RUN, "epoch1", jobs)
+    done = {r["id"] for r in read(RUN / "samples.jsonl")} if RUN.exists() else set()
+    jobs = [(part, dict(temperature=1.0, seeds=VERSIONS, passes=1, inflight=48)) for part in chunks(drafts(), 20) if part[0]["id"] not in done]
+    train(key(env), MORE if done else RUN, "epoch1", jobs)
 
 
 def versions():
-    rows = [r for r in read(RUN / "samples.jsonl") if r["status"] == "ok"]
+    rows = [r for f in (RUN, MORE) for r in read(f / "samples.jsonl") if r["status"] == "ok"]
     return {f"{r['id']}~{r['seed'] // 1000}": r for r in rows}
 
 
