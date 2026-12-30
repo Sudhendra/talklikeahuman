@@ -26,3 +26,26 @@ Frozen on December 29, 2026, before any draft was generated. This tests whether 
 The audit mixes in 10 planted drafts that failed their first check, to show whether the auditors catch real differences.
 
 Source texts, points and drafts stay in ignored `data/`. FineWeb is released under ODC-By, but each page keeps its author's rights, so no text is republished here.
+
+## Result, December 29, 2026
+
+**The method works, but one of the four targets was missed, so it is not cleared to scale yet.** 196 of 260 attempts were kept, from 120 human pieces. No paid calls and no Pangram credits.
+
+| Target | Result | |
+|---|---|---|
+| At least 60% kept | 75% (196 of 260) | Met |
+| At least 36 of 40 pass a blind audit | 40 of 40 | Met, see below |
+| Six kinds with 10 or more pairs | Opinion 31, advice 37, notice 35, review 33, personal 31, explainer 24 | Met |
+| Median four-word overlap at most 0.10 | 0.120, highest 0.408 | **Missed** |
+
+| Drafter | Kept |
+|---|---:|
+| GPT-6.3 Astra | 92 of 104 |
+| Gemini 4 Neon High | 83 of 104 |
+| Qwen3 4B, local | 21 of 52 |
+
+- **Why the overlap is high.** The notes sometimes copied the human wording. In pairs with overlap above 0.2, the notes had a median overlap of 0.128 with the human text, against 0.030 in pairs below 0.1. The fix is to check notes in code and redo any that copy, then measure again.
+- **The audit is lenient.** Reviewers, who are Claude models, caught 5 of the 10 planted drafts. The five misses were mostly small, such as "deserves" becoming "has a right to", though one included several changes. So 40 of 40 rules out obvious errors, not subtle ones.
+- **First drafts drift.** Only 76 of 260 were clean before the repair step.
+- **Structure now differs.** Draft and human text have sentence counts within one of each other in 38% of kept pairs, against 75% in the earlier paraphrase data.
+- **Not shown.** Nothing was trained, and neither side was scanned by Pangram. The human side is assumed human from its 2014 to 2021 crawl date.
