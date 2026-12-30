@@ -19,18 +19,18 @@ def codes(rows, seed=SEED, mark="r"):
     return {f"{mark}{i:02}": dict(arm=r["condition"], id=r["id"], text=r["text"], status=r["status"]) for i, r in enumerate(rows, 1)}
 
 
-def score(items, faithful, human, genres):
+def score(items, faithful, human, genres, arms=ARMS):
     """A win is 100% Human Written and faithful. A rewrite with no text is a miss."""
     win = {(v["arm"], v["id"]): c in faithful and c in human for c, v in items.items()}
     ids = sorted(genres)
-    total = {a: sum(win[a, i] for i in ids) for a in ARMS}
-    zero = sorted({genres[i] for i in ids} - {genres[i] for i in ids if win["after", i]})
-    gain = total["after"] - total["before"]
-    call = "gate passed" if total["after"] >= 18 and len(zero) <= 2 else "helps" if gain >= 6 else "not enough"
+    total = {a: sum(win[a, i] for i in ids) for a in arms}
+    zero = sorted({genres[i] for i in ids} - {genres[i] for i in ids if win[arms[1], i]})
+    gain = total[arms[1]] - total[arms[0]]
+    call = "gate passed" if total[arms[1]] >= 18 and len(zero) <= 2 else "helps" if gain >= 6 else "not enough"
     return dict(
         wins=total,
-        gained=sum(win["after", i] and not win["before", i] for i in ids),
-        lost=sum(win["before", i] and not win["after", i] for i in ids),
+        gained=sum(win[arms[1], i] and not win[arms[0], i] for i in ids),
+        lost=sum(win[arms[0], i] and not win[arms[1], i] for i in ids),
         genres_with_no_win=zero,
         faithful=dict(Counter(items[c]["arm"] for c in faithful)),
         human=dict(Counter(items[c]["arm"] for c in human)),
@@ -38,12 +38,12 @@ def score(items, faithful, human, genres):
     )
 
 
-def pack(run, drafts):
+def pack(run, drafts, arms):
     out = run / "eval"
     if out.exists():
         raise SystemExit(f"{out} exists; not overwriting")
     rows = read(run / "samples.jsonl")
-    if Counter((r["condition"], r["id"]) for r in rows) != Counter((a, d["id"]) for a in ARMS for d in drafts):
+    if Counter((r["condition"], r["id"]) for r in rows) != Counter((a, d["id"]) for a in arms for d in drafts):
         raise ValueError("Expected one rewrite per draft and model")
     items = codes(rows)
     (out / "upload").mkdir(parents=True)
@@ -89,10 +89,12 @@ def main():
     p.add_argument("stage", choices=["pack", "score", "recheck"])
     p.add_argument("run", type=Path)
     p.add_argument("--extra", type=Path, help="run folder of the third model")
+    p.add_argument("--tight", action="store_true", help="second set of drafts, first-pass copy against tightened model")
     args = p.parse_args()
-    drafts = read(Path("data/native/train/drafts.jsonl"))
+    arms = ("first", "tight") if args.tight else ARMS
+    drafts = read(Path("data/native/test2/drafts.jsonl" if args.tight else "data/native/train/drafts.jsonl"))
     if args.stage == "pack":
-        return pack(args.run, drafts)
+        return pack(args.run, drafts, arms)
     if args.stage == "recheck":
         return recheck(args.run, args.extra, drafts)
     out = args.run / "eval"
@@ -104,7 +106,7 @@ def main():
         raise SystemExit("Every rewrite needs a verdict and a scan before scoring")
     faithful = {c for c, v in verdicts.items() if v["faithful"]}
     human = {c for c, v in scans.items() if v == 100}
-    print(json.dumps(score(items, faithful, human, {d["id"]: d["genre"] for d in drafts}), indent=2))
+    print(json.dumps(score(items, faithful, human, {d["id"]: d["genre"] for d in drafts}, arms), indent=2))
 
 
 if __name__ == "__main__":

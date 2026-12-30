@@ -1,0 +1,41 @@
+id	genre	drafter	brief
+q01	opinion	claude	Argue that cities should plant fruit trees along ordinary streets. Deal fairly with the complaint about fallen fruit.
+q02	opinion	astra	Argue that museums should stay open late one night a week even if it means closing one weekday morning.
+q03	opinion	claude	Argue that amateur choirs should not hold auditions. Admit what the sound may lose.
+q04	opinion	astra	Argue that people should stop apologizing for short emails. Concede one situation where a short email is a mistake.
+q05	advice	claude	Advise someone who has agreed to give a toast at a retirement party and barely knows the person retiring.
+q06	advice	astra	Advise a couple who want to adopt an older dog and both work outside the home three days a week.
+q07	advice	claude	Advise someone who keeps lending tools to a friend and never gets them back on time.
+q08	advice	astra	Advise a first-time visitor to a flea market who wants to buy a used film camera.
+q09	howto	claude	Explain how to re-string a set of roller blinds whose cord has frayed, without buying a new blind.
+q10	howto	astra	Explain how to clean and store a cast-iron pan that has started to rust.
+q11	howto	claude	Explain how to make a simple windowsill herb box from a wooden crate, including drainage.
+q12	howto	astra	Explain how to patch a small hole in a wool sweater by hand for someone who can only sew on a button.
+q13	explainer	claude	Explain to a general reader why the sea can look green in one bay and blue in the next.
+q14	explainer	astra	Explain why onions make people cry and why a sharp knife helps.
+q15	explainer	claude	Explain to a curious adult why airplane windows have rounded corners and a tiny hole.
+q16	explainer	astra	Explain why some songs get stuck in the head, making clear what is known and what is only suspected.
+q17	notice	claude	Write a notice from a fictional dental clinic. It is moving to 14 Alder Street on May 6. The old clinic closes on May 2 and there are no appointments between those dates. The phone number stays the same. Patients with urgent pain in that gap should call the number and will be directed to a partner clinic.
+q18	notice	astra	Write a notice from a fictional swimming club. The annual gala moves from June 14 to June 21 because of a booking clash. Entries already sent in remain valid. New entries close on June 10. Volunteers are still needed for timekeeping.
+q19	notice	claude	Write a notice from a fictional town museum. The top floor is closed until further notice after a roof leak. No objects were damaged. Tickets are reduced from 8 to 5 dollars while it is closed. The café is open as usual.
+q20	notice	astra	Write a notice from a fictional office building. A fire drill will take place next Wednesday at some time between 10 and noon. Everyone must leave by the nearest stairs. The lifts will not run. The drill should take about 20 minutes.
+q21	email	claude	Write an email to a furniture shop. The table delivered on November 8 has a scratch on one leg. The writer would accept either a replacement leg or a partial refund and can send photos.
+q22	email	astra	Write an email to a neighbor asking to share the cost of repairing the fence between two gardens. One quote came in at 640 dollars and a second quote is expected on Friday.
+q23	email	claude	Write an email to a school asking whether a child can switch from the violin group to the cello group after the winter break, and what it would cost to hire a cello.
+q24	email	astra	Write an email thanking a colleague for covering a shift during a family emergency and offering to cover one of theirs before the end of the month.
+q25	review	claude	Review a fictional walking tour of a harbor town. The guide knew a great deal, the group was too large to hear at the back, and it ended 25 minutes late.
+q26	review	astra	Review a fictional folding bicycle after three months of commuting. It folds quickly, it is heavier than advertised, and the brakes needed adjusting twice.
+q27	review	claude	Review a fictional soup restaurant. The menu is tiny, the lentil soup was the best dish, the bread cost extra, and the seats are uncomfortable.
+q28	review	astra	Review a fictional nature documentary about river otters. The filming was wonderful, the narration was too solemn, and the last part on pollution felt rushed.
+q29	personal	claude	Write a first-person piece about being the worst player on a neighborhood chess team for a whole season.
+q30	personal	astra	Write a first-person piece about finding an old shopping list in a library book.
+q31	personal	claude	Write a first-person piece about teaching a mother to use video calls and what the calls turned into.
+q32	personal	astra	Write a first-person piece about a summer job painting fences for a farmer who hardly spoke.
+q33	work	claude	Write a short message to staff saying that the office will try quiet hours from 9 to 11 every morning in February. Phone calls should move to the meeting rooms. Feedback is due on March 3.
+q34	work	astra	Write a short summary for a manager of a training day attended by 46 people. 39 rated it useful, several said the afternoon was too long, and the projector failed once.
+q35	work	claude	Write a short proposal for a bakery to stop using single-use coffee cups on weekdays for two months, saying what it would cost and what would count as failure. Invent modest figures.
+q36	work	astra	Write a short note to a client explaining that a logo design will arrive on Monday instead of Friday because the illustrator was ill, and offering a call on Thursday to show progress.
+q37	culture	claude	Write a short magazine piece about why people keep handwritten recipe cards they no longer cook from.
+q38	culture	astra	Write a short magazine piece about the pleasure of a badly drawn hand-painted shop sign.
+q39	culture	claude	Write a short magazine piece about the habit of naming cars.
+q40	culture	astra	Write a short magazine piece about people who swim in cold lakes all year and those who watch them.

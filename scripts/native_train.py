@@ -1,6 +1,6 @@
-"""Continue stage 1 on native-draft pairs, then rewrite the same fresh drafts with the old and the new model.
+"""Continue stage 1 on native-draft pairs, then rewrite the same fresh drafts with an earlier and the new model.
 
-Free Fireworks session only. The frozen plan is benchmarks/native/train.json.
+Free Fireworks session only. The frozen plans are benchmarks/native/train.json and, for --tight, benchmarks/native/tight.json.
 """
 
 import argparse
@@ -20,11 +20,30 @@ FILES = [Path("data/native/capped/pairs.jsonl"), *(Path(f"data/native/scale/b0{i
 ROWS = Path("data/native/train/sft.jsonl")
 DRAFTS = Path("data/native/train/drafts.jsonl")
 PLAN = Path("benchmarks/native/train.json")
+TIGHT = Path("data/native/tight/full.jsonl")
 STAGE1 = Path("runs/hip2/events.jsonl")
 RUN = Path("runs/native-train")
 TRAIN = dict(rank=64, alpha=64, batch=64, lr=[1e-4, 1e-5], epochs=3, seed=42, held_pieces=40)
 # One output per draft from each model, same seeds. "before" is the untouched stage 1 model.
 SAMPLE = dict(temperature=1.0, seeds=1, passes=1)
+
+
+PASSES = TRAIN["epochs"]  # stop after this many, on the same learning-rate schedule
+NAMES = ("before", "after")
+
+
+def use_tight():
+    """Same recipe on the tightened pairs, stopped after one pass, tested on new drafts against the earlier first-pass copy."""
+    global ROWS, DRAFTS, PLAN, PASSES, NAMES
+    ROWS, DRAFTS = Path("data/native/tight/sft.jsonl"), Path("data/native/test2/drafts.jsonl")
+    PLAN, PASSES, NAMES = Path("benchmarks/native/tight.json"), 1, ("first", "tight")
+
+
+def saved(name):
+    """Path of a state saved by the finished three-pass run."""
+    events = [json.loads(x) for x in (RUN / "events.jsonl").read_text().splitlines()]
+    (path,) = [e["path"] for e in events if e["event"] == "state" and e["name"] == name]
+    return path, [e["nll"] for e in events if e["event"] == "validation"]
 
 
 def split(pairs, held, seed):
@@ -49,7 +68,11 @@ def prepare():
             else:
                 pairs.append(p)
     ROWS.parent.mkdir(parents=True, exist_ok=True)
-    save(ROWS, split(pairs, TRAIN["held_pieces"], TRAIN["seed"]))
+    rows = split(pairs, TRAIN["held_pieces"], TRAIN["seed"])
+    if PASSES == 1:  # the same pieces stay held out; only the AI side is replaced
+        fixed = {r["id"]: tidy(r["ai"]) for r in read(TIGHT) if r["kept"]}
+        rows = [dict(r, ai=fixed[r["id"]]) for r in rows if r["id"] in fixed]
+    save(ROWS, rows)
     return dropped
 
 
@@ -77,6 +100,7 @@ def load():
         response_tokens=sum(x.response for x in parts["train"]),
         tokens=sum(len(x.ids) for x in parts["train"]),
         steps=[len(e) for e in epochs],
+        **(dict(passes=PASSES) if PASSES != TRAIN["epochs"] else {}),
         start="stage 1 final, fresh optimizer",
         train=TRAIN,
         instruction=digest(REWRITE),
@@ -126,20 +150,24 @@ def train(token, out, checkpoint=None):
             sample(sampler, sdk, codec, active, drafts, dict(SAMPLE, name=name), out, loop.log)
 
         if checkpoint:
-            events = [json.loads(x) for x in (RUN / "events.jsonl").read_text().splitlines()]
-            (path,) = [e["path"] for e in events if e["event"] == "state" and e["name"] == checkpoint]
+            path, losses = saved(checkpoint)
             trainer.load_state(path).result()
             loop.log("loaded", source=checkpoint)
             loss = loop.validation(val)
             loop.log("validation", name=checkpoint, **loss)
-            if all(abs(loss["nll"] - e["nll"]) > 0.02 for e in events if e["event"] == "validation"):
+            if all(abs(loss["nll"] - x) > 0.02 for x in losses):
                 raise RuntimeError("Loaded state does not match any recorded loss")
             return rewrite(checkpoint)
 
+        if PASSES == 1:
+            trainer.load_state(saved("epoch1")[0]).result()
+            loop.log("loaded", source="epoch1")
+            rewrite(NAMES[0])
         trainer.load_state(start()).result()
         loop.log("loaded", source="stage 1 final")
         loop.log("validation", step=0, **loop.validation(val))
-        rewrite("before")
+        if PASSES > 1:
+            rewrite(NAMES[0])
 
         total, step, pending = sum(map(len, epochs)), 0, deque()
 
@@ -150,7 +178,7 @@ def train(token, out, checkpoint=None):
                 move.result()
                 loop.log("sft", step=n, lr=rate, at=datetime.now(timezone.utc).isoformat(timespec="seconds"))
 
-        for number, epoch in enumerate(epochs, 1):
+        for number, epoch in enumerate(epochs[:PASSES], 1):
             for batch in epoch:
                 step += 1
                 rate = cosine_lr(step, total, *TRAIN["lr"], round(0.05 * total))
@@ -159,9 +187,9 @@ def train(token, out, checkpoint=None):
                 drain(8)
             drain(0)
             loop.log("validation", step=step, **loop.validation(val))
-            if number < len(epochs):
+            if number < PASSES:
                 loop.log("state", name=f"epoch{number}", path=trainer.save_state(f"epoch{number}").result().path)
-        rewrite("after")
+        rewrite(NAMES[1])
 
 
 def main():
@@ -171,7 +199,10 @@ def main():
     p.add_argument("--env-file", type=Path)
     p.add_argument("--out", type=Path)
     p.add_argument("--checkpoint", help="only sample this saved state of the finished run")
+    p.add_argument("--tight", action="store_true", help="use the tightened pairs, one pass and the second set of drafts")
     args = p.parse_args()
+    if args.tight:
+        use_tight()
     if args.stage == "prepare":
         report = dict(overlap_with_tests=prepare(), run=load()[2])
         PLAN.write_text(json.dumps(report, indent=2) + "\n")

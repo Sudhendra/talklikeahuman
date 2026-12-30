@@ -126,12 +126,53 @@ def report(rows):
         print(f"overlap median {median(r['overlap'] for r in kept):.3f}, was {median(overlap(r['before'], r['human']) for r in kept):.3f}")
 
 
+def pack_audit(name, count=40, reviewers=4, seed=40):
+    """Old and tightened versions of random kept pairs, side by side under neutral codes."""
+    folder = Path("runs/native") / f"audit-tight-{name}"
+    folder.mkdir(parents=True)
+    rng = random.Random(seed)
+    rows = rng.sample([r for r in read(OUT / f"{name}.jsonl") if r["kept"]], count)
+    key, parts = {}, [[] for _ in range(reviewers)]
+    for i, r in enumerate(rows):
+        versions = [("old", r["before"]), ("tight", r["ai"])]
+        rng.shuffle(versions)
+        body = [f"# SOURCE {i + 1}\n\n{r['human']}"]
+        for letter, (label, text) in zip("xy", versions):
+            code = f"{letter}{i + 1:02}"
+            key[code] = dict(id=r["id"], version=label, model=r["model"])
+            body.append(f"## VERSION {code}\n\n{text}")
+        parts[i % reviewers].append("\n\n".join(body))
+    for i, part in enumerate(parts, 1):
+        (folder / f"part{i}.md").write_text("\n\n".join(part) + "\n")
+    (folder / "key.json").write_text(json.dumps(key, indent=1))
+    print(folder, len(key), "unchanged pairs", sum(r["ai"] == r["before"] for r in rows))
+
+
+def score_audit(name):
+    folder = Path("runs/native") / f"audit-tight-{name}"
+    key, got = json.loads((folder / "key.json").read_text()), {}
+    for f in sorted(folder.glob("verdict*.json")):
+        got.update(json.loads(f.read_text()))
+    if set(got) != set(key):
+        raise SystemExit(f"Verdicts do not match: {sorted(set(got) ^ set(key))}")
+    out = {}
+    for v in ("old", "tight"):
+        rows = [got[c] for c in key if key[c]["version"] == v]
+        out[v] = dict(material=sum(len(r["material"]) for r in rows), minor=sum(len(r["minor"]) for r in rows), clean=sum(not r["material"] for r in rows))
+    total = {v: out[v]["material"] + out[v]["minor"] for v in out}
+    ok = total["tight"] <= total["old"] / 2 and out["tight"]["material"] <= out["old"]["material"] and out["tight"]["clean"] >= 36
+    print(json.dumps(dict(out, passed=ok), indent=1))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("name", help="output name under data/native/tight")
     p.add_argument("--sample", type=int, help="only this many random pairs")
     p.add_argument("--workers", type=int, default=10)
+    p.add_argument("--audit", choices=["pack", "score"])
     args = p.parse_args()
+    if args.audit:
+        return dict(pack=pack_audit, score=score_audit)[args.audit](args.name)
     pairs = [r for f in FILES for r in read(f)]
     if args.sample:
         pairs = random.Random(1231).sample(pairs, args.sample)

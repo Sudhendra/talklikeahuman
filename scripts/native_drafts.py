@@ -2,6 +2,7 @@
 
 import csv
 import json
+import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -10,8 +11,8 @@ from pathlib import Path
 from astra import DRAFT, EFFORT, HEADER, MODEL
 from talklikeahuman.core import save
 
-BRIEFS = Path("benchmarks/native/briefs.tsv")
-OUT = Path("data/native/train")
+BRIEFS = Path(os.getenv("NATIVE_BRIEFS", "benchmarks/native/briefs.tsv"))
+OUT = Path(os.getenv("NATIVE_DRAFTS", "data/native/train"))
 RULE = DRAFT.replace("220 to 260", "200 to 300") + " No title, headings, bullets or bold. If a name is needed, invent one instead of leaving a placeholder."
 
 

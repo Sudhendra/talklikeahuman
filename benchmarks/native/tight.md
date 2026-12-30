@@ -17,3 +17,18 @@ Astra compares each pair sentence by sentence, lists every shift in meaning, rep
 Claude reviewers judge 40 random kept pairs, each in its old and its tightened version, under neutral codes. They list every difference and grade it material or minor. Claude selects nothing that goes into training.
 
 **Go ahead only if** the tightened versions have at most half as many differences as the old ones, no more material differences than the old ones, and at least 36 of 40 with no material difference. At least 400 pairs must remain. Otherwise stop and tell the owner.
+
+## Retraining test, frozen before the tightened pairs were seen
+
+- **Training:** the stage 1 final model again, one pass over the tightened pairs, on the same learning-rate schedule as the first pass of the [earlier run](train.md). The same 40 human pieces stay held out. Dropped pairs mean fewer steps.
+- **Drafts:** 40 [new ones](briefs2.tsv), four in each of ten genres, 20 from Astra 6.3 High and 20 from Claude. Nothing has been trained, chosen or tested on them.
+- **Compared models:** the first-pass copy trained on the original pairs ("first") and the new model ("tight"). One try each, same seeds, temperature 1.0. Testing both on new drafts also shows whether the first-pass copy's 8 of 40 holds up.
+- **Meaning:** five blind reviewers, both rewrites of a draft side by side, same instructions as before, recorded before any scan.
+- **Scan:** if "tight" keeps the meaning on fewer drafts than "first", stop without spending credits. Otherwise the owner uploads all 80, about 260 credits.
+- **Human** means a report of 100%. Every Human label that decides a win must have its percentage read.
+
+| "Tight" result | Next |
+|---|---|
+| 18 or more wins, no more than two genres without one | Gate 1 passed. Build more pairs this way, then propose the next stage |
+| Otherwise, at least 6 more wins than "first" | Tightening works. Build more pairs this way and retrain |
+| Anything else | Cleaner pairs alone are not enough. Stop and propose training directly on meaning |
