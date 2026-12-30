@@ -50,3 +50,15 @@ Claude's verdicts are not used anywhere in this. Astra and Pangram decide what t
 - **The scan told us less than hoped.** These drafts were written from notes on human pages, so a human supplied the ideas. The stage 1 check found the same thing: 24 of 24 on human content. On test drafts, where an AI supplied the ideas, the same model gets 26 of 40, and only 4 of the 10 that Astra says kept the meaning.
 - **So the good examples come from the easy kind of draft.** They can teach meaning. They cannot teach how to keep the meaning and sound human on the hard kind, which is what the test measures. This should have been seen before the files were chosen.
 - **Still missing:** the AI drafts themselves were not scanned. If Pangram already calls some of them Human, these labels say even less.
+
+# Adding hard drafts
+
+The owner approved this on December 30, 2026, after the scan above. Rules written before any of these drafts existed. A hard draft is one where the AI supplies the ideas as well as the words, like the test drafts.
+
+1. **Briefs:** Astra invents 200 one-line writing tasks, 20 in each of the ten test genres. Any that shares a topic with an earlier test brief is dropped. The next test gets new briefs that share no topic with these.
+2. **Drafts:** Astra 6.3 High writes them under the same instruction as the test drafts. Claude writes none, since its text is for testing only, and the Gemini limit is used up until January 2. So all hard drafts sound like Astra, while half of each test is Claude's writing.
+3. **Versions and meaning:** as above. Six per draft from the first-pass copy, and a good one passes Astra twice.
+4. **Scan, at most 100 files and an estimated 320 credits:** 90 good versions, one per draft where possible, then second versions of the same drafts if there are too few. Plus 10 AI drafts from the first batch, unrevised, to see whether Pangram flags them at all.
+5. **Stop if fewer than 25 of the 90 are labelled Human.** Otherwise freeze the training settings here and train on these together with the 174.
+
+If 5 or more of the 10 unrevised drafts are labelled Human, the 174 labels show little and that is reported before training.

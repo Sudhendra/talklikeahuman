@@ -17,8 +17,20 @@ MORE = Path("runs/native-prefer-more")  # the same job list, resumed with more r
 VERSIONS, SCANS, CREDITS, COPY, SEED = 6, 200, 640, 0.25, 20261231
 
 
+HARD = Path("data/native/hard/drafts.jsonl")
+hard = False
+
+
+def use_hard():
+    """The same steps on drafts whose ideas also came from an AI."""
+    global RUN, MORE, SCANS, CREDITS, hard
+    RUN, MORE, SCANS, CREDITS, hard = Path("runs/native-hard"), Path("runs/native-hard-more"), 90, 290, True
+
+
 def drafts():
-    """AI sides of the tightened training pairs. Held-out pieces and every test draft stay out."""
+    """AI sides of the tightened training pairs, or the hard drafts. Held-out pieces and every test draft stay out."""
+    if hard:
+        return [dict(id=r["id"], draft=r["draft"], kind=r["genre"], model="codex") for r in read(HARD)]
     return [dict(id=r["id"], draft=r["ai"], kind=r["kind"], model=r["model"]) for r in read(Path("data/native/tight/sft.jsonl")) if r["split"] == "train"]
 
 
@@ -86,8 +98,19 @@ def cost(text):
     return math.ceil(len(text.split()) * 1.02 / 100)
 
 
-def choose(rows, source, scans=SCANS, credits=CREDITS, seed=SEED):
-    """One good version for each draft that also has a bad one: the one sharing least wording with the draft."""
+def controls(count=10):
+    """Unrevised AI drafts behind versions already labelled Human."""
+    first = Path("runs/native-prefer")
+    key, labels = (json.loads((first / f).read_text()) for f in ("key.json", "labels.json"))
+    ids = {key[w].rsplit("~", 1)[0] for w, label in labels.items() if label == "Human"}
+    rows = [r for r in read(Path("data/native/tight/sft.jsonl")) if r["id"] in ids]
+    return [dict(code=r["id"] + "~draft", id=r["id"], text=r["ai"]) for r in random.Random(SEED).sample(rows, count)]
+
+
+def choose(rows, source, scans, credits, seed=SEED):
+    """One good version for each draft that also has a bad one: the one sharing least wording with the draft.
+
+    Second and third choices are used only when there are too few drafts."""
     by_draft = defaultdict(list)
     for r in rows:
         by_draft[r["id"]].append(r)
@@ -96,13 +119,14 @@ def choose(rows, source, scans=SCANS, credits=CREDITS, seed=SEED):
         fine = [(overlap(r["text"], source[i]), r["code"], r) for r in group if good(r)]
         fine = [x for x in fine if x[0] <= COPY]
         if fine and any(map(bad, group)):
-            picks.append(min(fine, key=lambda x: x[:2])[2])
+            picks.append([x[2] for x in sorted(fine, key=lambda x: x[:2])])
     random.Random(seed).shuffle(picks)
     out, spent = [], 0
-    for r in picks:
-        if len(out) < scans and spent + cost(r["text"]) <= credits:
-            out.append(r)
-            spent += cost(r["text"])
+    for turn in range(VERSIONS):
+        for r in [p[turn] for p in picks if len(p) > turn]:
+            if len(out) < scans and spent + cost(r["text"]) <= credits:
+                out.append(r)
+                spent += cost(r["text"])
     return out, spent, len(picks)
 
 
@@ -111,16 +135,20 @@ def upload():
     if folder.exists():
         raise SystemExit(f"{folder} exists; not overwriting")
     info, rows = {d["id"]: d for d in drafts()}, read(RUN / "judged.jsonl")
-    got, spent, available = choose(rows, {i: d["draft"] for i, d in info.items()})
+    got, spent, available = choose(rows, {i: d["draft"] for i, d in info.items()}, SCANS, CREDITS)
+    print(Counter(info[r["id"]]["kind"] for r in got), Counter(info[r["id"]]["model"] for r in got), "drafts", len({r["id"] for r in got}))
+    if hard:
+        got += controls()
+        spent = sum(cost(r["text"]) for r in got)
+        random.Random(SEED).shuffle(got)
     folder.mkdir()
-    key = {f"w{n:03}": r["code"] for n, r in enumerate(got, 1)}
+    key = {f"{'h' if hard else 'w'}{n:03}": r["code"] for n, r in enumerate(got, 1)}
     for r, c in zip(got, key, strict=True):
         (folder / f"{c}.txt").write_text(r["text"])
     (RUN / "key.json").write_text(json.dumps(key, indent=1))
     n = Counter("good" if good(r) else "bad" if bad(r) else "unclear" for r in rows)
     print(f"versions {len(rows)} {dict(n)}; drafts with a good one {len({r['id'] for r in rows if good(r)})}, usable {available}")
     print(f"files {len(got)}, estimated credits {spent}, distinct texts {len({digest(r['text']) for r in got})}")
-    print(Counter(info[r["id"]]["kind"] for r in got), Counter(info[r["id"]]["model"] for r in got))
 
 
 if __name__ == "__main__":
@@ -128,5 +156,8 @@ if __name__ == "__main__":
     p.add_argument("action", choices=["write", "judge", "upload"])
     p.add_argument("--env-file", type=Path)
     p.add_argument("--workers", type=int, default=20)
+    p.add_argument("--hard", action="store_true", help="work on the drafts Astra wrote from its own ideas")
     args = p.parse_args()
+    if args.hard:
+        use_hard()
     dict(write=lambda: write(args.env_file), judge=lambda: judge(args.workers), upload=upload)[args.action]()
