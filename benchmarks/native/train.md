@@ -30,3 +30,30 @@ A win needs both checks.
 Six more wins is a judgment call. With 40 drafts, a smaller gain could easily be luck.
 
 **Limits.** One training run and one rewrite per draft. The original drafts are not scanned, so any that Pangram would already call Human are not known. Earlier unrevised Astra pilot drafts were all flagged as AI. The new model has had more training steps as well as new data, so a gain cannot be credited to the data alone.
+
+## Training result, December 30, 2026
+
+The free run finished: 66 steps in about 80 minutes, on 807 training pairs. **Loss on 64 held-out pairs fell after one pass and then rose past its starting point, so the final model overfit.**
+
+| Pass | Held-out loss |
+|---|---:|
+| Before | 1.207 |
+| 1 | 0.978 |
+| 2 | 1.126 |
+| 3, the model tested | 1.246 |
+
+All 80 rewrites completed. The new model stays much further from the draft's wording (median four-word overlap 0.069 against 0.182) and always keeps paragraphs, where stage 1 never did.
+
+## Meaning verdicts, recorded before any scan
+
+| | Before | After |
+|---|---:|---:|
+| Faithful, of 40 | 24 | 11 |
+| Called close by the reviewer | 21 | 18 |
+| Reads badly | 0 | 4 |
+
+**The new model keeps meaning less often, so 18 wins is already out of reach.** It can win at most 11. "The data helps" is still possible only if it beats the old model by six. Typical failures are dropped details, a two o'clock ceremony becoming one o'clock, and garbled sentences. All four reviewers passed fewer of the new model's rewrites than the old model's.
+
+Each reviewer judged ten drafts, and about half the verdicts were called close. The rewrites differ in paragraphing, so reviewers could tell two styles apart, but not which was new.
+
+Faithful codes: r01, r02, r07, r08, r12, r16, r20, r23, r24, r25, r28, r29, r31, r36, r37, r39, r40, r45, r48, r53, r54, r56, r57, r59, r60, r63, r64, r70, r72, r73, r74, r76, r77, r78, r80.
