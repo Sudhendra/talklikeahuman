@@ -61,6 +61,20 @@ def briefs():
     return rows
 
 
+def write(i, part):
+    """Up to three tries for a reply that parses and covers every task. A broken reply is kept under another name."""
+    for turn in range(3):
+        try:
+            got = native_drafts.astra(i, dict(part))
+            if set(got) == {k for k, _ in part} and all(isinstance(v, str) for v in got.values()):
+                return got
+        except json.JSONDecodeError:
+            pass
+        (OUT / f"astra-{i}.raw").rename(OUT / f"astra-{i}.broken{turn}")
+        print("asking again for part", i, flush=True)
+    raise SystemExit(f"Part {i} failed three times")
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     guard()
@@ -70,7 +84,7 @@ def main():
     order = [r for k in range(EACH) for r in rows if int(r["id"][1:]) % EACH == k]
     parts = chunks([(r["id"], r["brief"] + " " + native_drafts.RULE) for r in order], 5)
     with ThreadPoolExecutor(10) as pool:
-        texts = {k: v.strip() for part in pool.map(lambda i: native_drafts.astra(i, dict(parts[i])), range(len(parts))) for k, v in part.items()}
+        texts = {k: v.strip() for part in pool.map(lambda i: write(i, parts[i]), range(len(parts))) for k, v in part.items()}
     held = [r["draft"] for f in ("train", "test2") for r in map(json.loads, open(f"data/native/{f}/drafts.jsonl"))] + [r["draft"] for r in original30()]
     tests = set().union(*map(grams, held))
     out = [dict(r, draft=texts[r["id"]]) for r in rows if len(grams(texts[r["id"]]) & tests) <= 3]
