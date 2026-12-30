@@ -105,7 +105,7 @@ The owner approved testing the checkpoint saved after the first of three passes,
 - **These reviewers were stricter.** They passed 6 of the final model's rewrites where the first review passed 11, and 21 of the old model's where it passed 24. No verdict moved the other way. One reviewer passed none of the first-pass copy's eight, so the result varies by reviewer or draft.
 - **At most 15 wins are possible.** The bar is 9.
 
-### First-pass Pangram labels, provisional
+### First-pass Pangram labels, before the percentages were read
 
 **Exactly at the bar: 9 wins if all nine Human labels are 100%.** One report below 100% means the bar is missed.
 
@@ -121,3 +121,9 @@ The owner approved testing the checkpoint saved after the first of three passes,
 - **By drafter:** 15 of 20 Astra drafts and 11 of 20 Claude drafts are labeled Human.
 
 The owner uploaded the 40 files for 127 credits and asked for the labels to be read from screenshots. That needed scrolling; nothing was clicked.
+
+### First-pass final result, December 30, 2026
+
+**Eight wins, one short of the bar of nine.** The owner opened the nine reports. Eight are 100% Human Written. k59, the advice piece, is 99% and counts as a miss.
+
+By the frozen rule the next step is tightening the pairs. The bar stays where it was set. One pass still did better than three (8 wins against at most 3 in the same review) and is the better starting point for the next run, but it is not confirmed on new drafts. The other 17 Human labels were not opened. Those rewrites had already failed on meaning, so they cannot change the count.
