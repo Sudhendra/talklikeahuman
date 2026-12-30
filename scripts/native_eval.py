@@ -38,7 +38,7 @@ def score(items, faithful, human, genres, arms=ARMS):
     )
 
 
-def pack(run, drafts, arms):
+def pack(run, drafts, arms, reviewers=REVIEWERS):
     out = run / "eval"
     if out.exists():
         raise SystemExit(f"{out} exists; not overwriting")
@@ -52,9 +52,9 @@ def pack(run, drafts, arms):
         if r["status"] == "ok":
             (out / "upload" / f"{c}.txt").write_text(r["text"])
     order = random.Random(SEED).sample(drafts, len(drafts))
-    for k in range(REVIEWERS):
+    for k in range(reviewers):
         body = []
-        for d in order[k::REVIEWERS]:
+        for d in order[k::reviewers]:
             body.append(f"# DRAFT {d['id']}\n\n{d['draft']}")
             body += [f"## REWRITE {c}\n\n{r['text']}" for c, r in items.items() if r["id"] == d["id"] and r["status"] == "ok"]
         (out / "review" / f"part{k + 1}.md").write_text("\n\n".join(body) + "\n")
@@ -94,7 +94,7 @@ def main():
     arms = ("first", "tight") if args.tight else ARMS
     drafts = read(Path("data/native/test2/drafts.jsonl" if args.tight else "data/native/train/drafts.jsonl"))
     if args.stage == "pack":
-        return pack(args.run, drafts, arms)
+        return pack(args.run, drafts, arms, 5 if args.tight else REVIEWERS)
     if args.stage == "recheck":
         return recheck(args.run, args.extra, drafts)
     out = args.run / "eval"

@@ -53,3 +53,24 @@ Claude reviewers judge 40 random kept pairs, each in its old and its tightened v
 - **Thirteen pairs** kept the meaning but went over the 0.20 overlap cap. Median overlap among kept pairs rose from 0.075 to 0.091.
 - **Cost:** about 10% of the weekly Codex plan, no paid credits.
 - **What it changes besides meaning:** the training set is about half the size, so one pass has about half the steps. A weaker result could come from that.
+
+## Retraining result: meaning, recorded before any scan
+
+**Tightening the pairs did not make the model keep meaning more often: 15 of 40 for both models.**
+
+| Of 40 new drafts, same reviewers | First pass, original pairs | One pass, tightened pairs |
+|---|---:|---:|
+| Meaning kept | 15 | 15 |
+| Differences listed | 116 | 99 |
+| Failures called close | 11 of 25 | 8 of 25 |
+| Reads badly | 2 | 2 |
+
+- **It is a tie, not the same drafts.** Each model kept 11 drafts the other lost, and both kept 4. That much disagreement suggests a lot of chance in a single try.
+- **The first-pass copy's meaning rate held up** on new drafts: 15 of 40 again.
+- **Failures look the same as before:** invented details ("next Wednesday" became a date), dropped lines, dollars becoming pounds, "I" becoming "we".
+- **Training:** 430 pairs, 11 steps, free tier. Held-out loss fell from 1.114 to 0.877. That number is on tightened text and cannot be compared with the earlier run's.
+- **What this does not show.** The new model had about half the pairs and half the steps, so cleaner pairs may have made up for less training. This test cannot separate the two.
+
+**Where the frozen rule stands.** A tie allows the scan. Eighteen wins are out of reach, since at most 15 are possible. "Tightening works" would need the new model to win at least 6 more drafts than the other despite the tie on meaning, which is unlikely. The 80 files are ready and unscanned.
+
+Faithful codes: r06 r09 r12 r17 r19 r20 r21 r22 r26 r34 r41 r44 r48 r49 r53 r54 r55 r56 r58 r59 r61 r62 r70 r71 r73 r74 r75 r77 r78 r80.
