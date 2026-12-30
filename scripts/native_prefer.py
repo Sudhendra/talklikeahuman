@@ -33,8 +33,9 @@ def write(env):
 
 
 def versions():
-    rows = [r for f in (RUN, MORE) for r in read(f / "samples.jsonl") if r["status"] == "ok"]
-    return {f"{r['id']}~{r['seed'] // 1000}": r for r in rows}
+    """Finished versions, in the parts of 20 drafts they were written in."""
+    rows = [r for f in (RUN, MORE) if (f / "samples.jsonl").exists() for r in read(f / "samples.jsonl")]
+    return [{f"{r['id']}~{r['seed'] // 1000}": r for r in part if r["status"] == "ok"} for part in chunks(rows, 20 * VERSIONS)]
 
 
 def reading(k, items, workers):
@@ -52,17 +53,22 @@ def reading(k, items, workers):
             raise SystemExit("Stopped: judge calls are failing")
         for r in replies:
             got.update(r or {})
-        print(f"reading {k}: {len(got)} of {len(items)}", flush=True)
     return got
 
 
 def judge(workers):
-    """Every version is read once. Versions that pass are read again, and a good example must pass both."""
-    source, rows = {d["id"]: d["draft"] for d in drafts()}, versions()
-    items = {c: dict(draft=source[r["id"]], rewrite=r["text"]) for c, r in rows.items()}
-    first = reading(0, items, workers)
-    again = reading(1, {c: items[c] for c, v in first.items() if v["faithful"]}, workers)
-    save(RUN / "judged.jsonl", [dict(code=c, id=r["id"], text=r["text"], readings=[first.get(c), again.get(c)]) for c, r in rows.items()])
+    """Every version is read once. Versions that pass are read again, and a good example must pass both.
+
+    Finished parts can be judged while later ones are still being written. Astra's replies are cached, so a rerun only adds new parts."""
+    source, out = {d["id"]: d["draft"] for d in drafts()}, []
+    for n, rows in enumerate(versions(), 1):
+        items = {c: dict(draft=source[r["id"]], rewrite=r["text"]) for c, r in rows.items()}
+        first = reading(0, items, workers)
+        again = reading(1, {c: items[c] for c, v in first.items() if v["faithful"]}, workers)
+        out += [dict(code=c, id=r["id"], text=r["text"], readings=[first.get(c), again.get(c)]) for c, r in rows.items()]
+        save(RUN / "judged.jsonl", out)
+        n_good = {r["id"] for r in out if good(r)}
+        print(f"part {n}: judged {len(out)}, unread {sum(r['readings'][0] is None for r in out)}, passed once {sum(bool(r['readings'][0] and r['readings'][0]['faithful']) for r in out)}, good {sum(map(good, out))} from {len(n_good)} of {len({r['id'] for r in out})} drafts", flush=True)
     guard()
 
 

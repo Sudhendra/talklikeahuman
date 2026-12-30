@@ -21,3 +21,22 @@ Claude's verdicts are not used anywhere in this. Astra and Pangram decide what t
 - The test is the usual one: 40 new drafts, one rewrite each, blind meaning check, then Pangram. **18 wins are needed.** The first-pass copy has 8 of 40.
 
 **Known weak spot:** the bad versions are not scanned, so the model is taught that good versions are better without knowing whether the bad ones sounded human.
+
+## Collected, December 30, 2026, before any scan
+
+**200 files are ready, about 630 credits.**
+
+| | Count |
+|---|---:|
+| Versions written, all complete | 2,580 from 430 drafts |
+| Passed Astra's first reading | 566 |
+| Passed both, so good | 428 |
+| Clearly changed the meaning, so bad | 2,014 |
+| Drafts with a good and a bad version | 243 |
+| Chosen for scanning, one per draft | 200 |
+
+- **By drafter:** Gemini 111, Astra 72, Qwen 17. **By kind:** advice 54, personal 49, opinion 28, review 27, explainer 23, notice 14, how-to 3, letter 2. How-to and letter are thin.
+- **Material per draft:** all but 8 of the 200 drafts have at least two bad versions to compare with.
+- **How strict this is:** only 17% of versions passed twice. The first-pass copy keeps the meaning on 15 of 40 test drafts by the blind reviewers' count, which is softer.
+- **Two runs instead of one:** the first was stopped after 240 versions and resumed with more requests open at once. Same model, prompts and seeds. Both free.
+- **Cost:** about 7% of the weekly Codex plan, no paid credits.
