@@ -2,7 +2,7 @@
 
 [Why](reason.md#scan-result) · [First checking test](check.md) · [Script](../../scripts/native_swap.py)
 
-**Status, December 31, 2026: missed one of five rules.** One check gave 10 rewrites that are both faithful and above the EcoSlop cut, and 12 were needed. A second check, which was only to be reported, gave 15. Free, no training, nothing scanned. [Result](#result).
+**Status, December 31, 2026: missed one of five rules.** One check gave 10 rewrites that are both faithful and above the EcoSlop cut, and 12 were needed. A second check, which was only to be reported, gave 15. Free, no training, nothing scanned yet. The owner approved [a scan of those 15](#scan-of-the-15-rule-written-before-the-scan). [Result](#result).
 
 ## Why
 
@@ -57,4 +57,12 @@ The same 60 held-out drafts. Astra judged meaning, EcoSlop the human signal.
 
 **What this does and does not allow.** The rules said one check decides, and it missed. Two checks were only to be reported, and they would also have missed the limit on words, 9.7% against 8%. So the result does not clear a scan by itself. It is a lead, and following it needs the owner's approval.
 
-**Proposed, not yet approved:** scan the 15 from two checks, about 46 credits, with the same bar as before: at least 9 of 15 labelled Human. Eleven of them come from drafts whose full-rewrite version was already scanned, and 6 of those 11 were Human. So the scan also shows directly whether smaller fixes help.
+## Scan of the 15, rule written before the scan
+
+The owner approved it on December 31, 2026. The 15 from two checks go to Pangram under neutral codes, about 46 credits.
+
+- **At least 9 of 15 labelled Human:** examples made with two swap checks may be used for training.
+- **Fewer:** nothing is trained on them, and the next step needs a new plan.
+- **Also reported, but it decides nothing:** eleven come from drafts whose full-rewrite version was already scanned, and 6 of those 11 were Human. That shows whether smaller fixes help on the same drafts.
+
+The 15 come from held-out drafts and never become training rows. They are not wins for a model, since two models made them.

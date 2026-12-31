@@ -80,4 +80,4 @@ if __name__ == "__main__":
     p.add_argument("--workers", type=int, default=20)
     p.add_argument("--env-file", type=Path)
     args = p.parse_args()
-    dict(run=lambda: run(args.env_file), texts=lambda: save(RUN / "signal-texts.jsonl", [dict(code=c, text=r["rewrite"]) for c, r in sorted(check.answers().items())]), judge=lambda: check.judge(args.workers), report=report, pack=check.pack)[args.action]()
+    dict(run=lambda: run(args.env_file), texts=lambda: save(RUN / "signal-texts.jsonl", [dict(code=c, text=r["rewrite"]) for c, r in sorted(check.answers().items())]), judge=lambda: check.judge(args.workers), report=report, pack=lambda: check.pack(2, "s"))[args.action]()

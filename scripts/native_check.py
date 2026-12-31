@@ -82,17 +82,17 @@ def report():
             print("rules", {k: row[k] >= v for k, v in RULES.items()})
 
 
-def pack():
-    """Files for the owner: the checked rewrites that are faithful and above the EcoSlop cut, under neutral codes."""
+def pack(slot=1, mark="c"):
+    """Files for the owner: one version's rewrites that are faithful and above the EcoSlop cut, under neutral codes."""
     from race import cost
 
     folder = RUN / "upload"
     if folder.exists():
         raise SystemExit(f"{folder} exists; not overwriting")
     texts, votes, seen = answers(), json.loads((RUN / "votes.json").read_text()), {r["code"]: r["pg41_logit"] for r in read(RUN / "signal-scores.jsonl")}
-    good = sorted(c for c in texts if c.endswith("~1") and sum(bool(v and v["faithful"]) for v in votes[c]) >= 2 and seen[c] >= r1.cut(29))
+    good = sorted(c for c in texts if c.endswith(f"~{slot}") and sum(bool(v and v["faithful"]) for v in votes[c]) >= 2 and seen[c] >= r1.cut(29))
     random.Random(31).shuffle(good)
-    key = {f"c{n:02}": dict(id=c[:-2], text=texts[c]["rewrite"]) for n, c in enumerate(good, 1)}
+    key = {f"{mark}{n:02}": dict(id=c[:-2], text=texts[c]["rewrite"]) for n, c in enumerate(good, 1)}
     folder.mkdir()
     for c, r in key.items():
         (folder / f"{c}.txt").write_text(r["text"])
