@@ -2,7 +2,7 @@
 
 [Why](../../reports/review/README.md) · [Runner](../../scripts/race.py) · [Runs on the rented GPU](../../scripts/race_pod.py)
 
-**Status, December 30, 2026: scanned. Exact percentages for the 12 Human labels are still to be read.** The rules below were written before any rival output existed. The owner approved the GPU, up to $8.
+**Status, December 30, 2026: finished. Ours and humanizer tie at 4 wins of 40.** The rules below were written before any rival output existed. The owner approved the GPU, up to $8.
 
 ## Results so far
 
@@ -21,17 +21,18 @@ All 240 rival rewrites finished, none empty or cut off, and no judge reading is 
 
 Only the 28 rewrites that kept the meaning were scanned (87 credits, 1,328 left).
 
-| Contender | Scanned | Human | Mixed | AI |
-|---|---:|---:|---:|---:|
-| Our best copy | 11 | 5 | 1 | 5 |
-| humanizer | 7 | 4 | 0 | 3 |
-| EcoHuman-1 | 3 | 2 | 1 | 0 |
-| Smaug-Humanizer | 7 | 1 | 3 | 3 |
+| Contender | Scanned | Human | Mixed | AI | Wins (100% Human) |
+|---|---:|---:|---:|---:|---:|
+| Our best copy | 11 | 5 | 1 | 5 | **4** |
+| humanizer | 7 | 4 | 0 | 3 | **4** |
+| EcoHuman-1 | 3 | 2 | 1 | 0 | **2** |
+| Smaug-Humanizer | 7 | 1 | 3 | 3 | **1** |
 
-- **A Human label is not yet a win.** A win needs 100%, and the label also covers 99%. The Human column is the most each contender can score.
-- **No one is clearly ahead.** Ours and humanizer are one label apart. All four together have a Human, faithful rewrite for only 10 of the 40 drafts.
-- **The mark for our next model is 18 wins in 40.** No rival can pass 4 here under this judge, so the exact percentages cannot change it.
-- **Our 11 got the same label as in their earlier scan**, every one. In that scan 4 of the 5 Human ones scored 100% and one scored 99%.
+- **A win needs 100%.** The owner read the 12 Human reports: 11 say 100% and one of ours says 99%, a miss.
+- **Ours and humanizer tie.** They won on completely different drafts. The four together won 10 of the 40. These counts are too small to rank any of the four.
+- **The second 40 stay unscanned.** Rule 5 allows a scan when the leader is unclear, but it would cost about 85 credits and could not change the mark below. The credits go to training and the final.
+- **The mark for our next model is 18 wins in 40.** No rival can pass 4 here under this judge.
+- **Our 11 got the same label as in their earlier scan**, every one. The percentages match too.
 - **The judge may favour us.** Astra wrote the drafts, judged our training pairs and is the judge here. It is also strict: it can fail a rewrite over a small detail. A blind check by another reader is needed before we claim a lead over any rival.
 - **EcoHuman-1 ran in its maker's compact build**, on a smaller card than its maker tested.
 
