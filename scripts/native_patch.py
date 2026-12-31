@@ -209,6 +209,8 @@ def train(env):
             write(loop.sampler(name), codec, loop, held[:10], "patched", patch.EFFORT, out / name)
             lists = [patch.parts(r["thinking"])[1] for r in read(out / name / "samples.jsonl")]
             loop.log("look", name=name, checks=sum(bool(x) for x in lists), says_clean=sum(x is not None and x.strip() == patch.CLEAN for x in lists), of=len(lists))
+            if name == "patch-step16" and not any(lists):
+                raise SystemExit("Stopped: no slip list in ten answers after 16 updates")
 
         teach(loop, steps, refs, [cosine_lr(n, len(steps), *TRAIN["lr"], max(1, round(0.05 * len(steps)))) for n in range(1, len(steps) + 1)], look)
         sampler = loop.sampler("patch1")
