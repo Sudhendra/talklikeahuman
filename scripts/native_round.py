@@ -147,14 +147,19 @@ def free_run(env, out):
 
         active()
 
-        def rewrite(name, rows, spec):
+        def sampler(name):
             _, snapshot = loop.save(name)
             if not snapshot.startswith(f"{active()}/{trainer.run_id}/"):
                 raise RuntimeError("Sampler snapshot outside this run")
-            sampler = service.create_sampling_client(model_path=snapshot, training_client=trainer)
-            if sampler.deployment_sampler.model != f"{service.training_session_name}/checkpoints/{snapshot}":
+            got = service.create_sampling_client(model_path=snapshot, training_client=trainer)
+            if got.deployment_sampler.model != f"{service.training_session_name}/checkpoints/{snapshot}":
                 raise RuntimeError("Unexpected sampler route")
-            sample(sampler, sdk, codec, active, rows, dict(spec, name=name), out, loop.log)
+            return got
+
+        def rewrite(name, rows, spec):
+            sample(sampler(name), sdk, codec, active, rows, dict(spec, name=name), out, loop.log)
+
+        loop.sampler, loop.active = sampler, active
 
         yield codec, trainer, loop, rewrite
 
