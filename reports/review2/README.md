@@ -2,7 +2,7 @@
 
 December 31, 2026 · [Fix test](../../benchmarks/native/repair.md) · [Script](../../scripts/probe.py) · [First review](../review/README.md) · [Round 1](../../benchmarks/native/round1.md)
 
-**Status: approved December 31, 2026.** The owner approved the 59-file scan and told us to go ahead with the plan. Training starts only if the scan meets its rule. The checks below were free. [Final benchmark](../../benchmarks/final/README.md).
+**Status: approved December 31, 2026.** The owner approved the 59-file scan and told us to go ahead with the plan. **The scan met both rules:** 19 of 21 stayed Human and 26 of 38 near misses are Human ([results](../../benchmarks/native/repair.md)). The checks below were free. [Final benchmark](../../benchmarks/final/README.md).
 
 ## Answer
 

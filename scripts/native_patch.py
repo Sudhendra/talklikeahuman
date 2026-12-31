@@ -11,11 +11,13 @@ from pathlib import Path
 import native_round as r1
 import native_train
 import probe
+from native_pairs import chunks
+from native_tighten import guard
 from talklikeahuman.core import digest, read, save
 from talklikeahuman.train import patch
 
 RUN, PLAN = Path("runs/patch"), Path("benchmarks/native/patch.json")
-TARGET, CLEAN_SHARE = 400, 0.2
+TARGET, CLEAN_SHARE, SLICE = 400, 0.2, 80
 TRAIN = dict(rank=64, alpha=64, batch=16, lr=[5e-5, 5e-6], passes=1, seed=8, start="epoch1", beta=0.4, guard=5.0, strength=2.0, weights=patch.WEIGHTS)
 
 
@@ -38,11 +40,19 @@ def pick():
 
 
 def fix(workers):
-    """The same two rounds of small fixes as in the test, on the picked rows."""
-    probe.RUN = RUN
-    probe.mend(workers)
-    probe.judge(workers)
-    probe.again(workers)
+    """The same two rounds of small fixes as in the test. In mixed slices, each finished on its own, so the Astra limit can stop it at any point."""
+    order = random.Random(TRAIN["seed"]).sample(read(RUN / "items.jsonl"), len(read(RUN / "items.jsonl")))
+    for n, part in enumerate(chunks(order, SLICE)):
+        probe.RUN = RUN / f"part{n}"
+        if (probe.RUN / "final.jsonl").exists():
+            continue
+        probe.RUN.mkdir(exist_ok=True)
+        save(probe.RUN / "items.jsonl", part)
+        probe.mend(workers)
+        probe.judge(workers)
+        probe.again(workers)
+        print("slice", n, "faithful", sum(r["faithful"] for r in read(probe.RUN / "final.jsonl")), "of", len(part), flush=True)
+    guard()
 
 
 def longest(readings):
@@ -50,14 +60,16 @@ def longest(readings):
     return max(([d for d in r["differences"] if d["size"] == "clear"] for r in readings if r), key=len, default=[])
 
 
-def rows(run):
+def rows(runs):
     """A rewrite with slips, the slips and the fixed text. Rewrites Astra passed twice are added with an empty list, so the model learns to leave good text alone."""
-    votes, final, out = json.loads((run / "votes.json").read_text()), {r["id"]: r for r in read(run / "final.jsonl")}, []
-    for r in read(run / "items.jsonl"):
-        if r["group"] == "near" and r["id"] in final and final[r["id"]]["faithful"]:
-            first_fix = votes.get(r["id"] + "~0") or []
-            more = longest(first_fix) if sum(bool(v and v["faithful"]) for v in first_fix) < 2 else []
-            out.append(dict(id=r["id"], draft=r["draft"], first=r["rewrite"], slips=r["found"] + more, final=final[r["id"]]["text"]))
+    out = []
+    for run in runs:
+        votes, final = json.loads((run / "votes.json").read_text()), {r["id"]: r for r in read(run / "final.jsonl")}
+        for r in read(run / "items.jsonl"):
+            if r["group"] == "near" and r["id"] in final and final[r["id"]]["faithful"]:
+                first_fix = votes.get(r["id"] + "~0") or []
+                more = longest(first_fix) if sum(bool(v and v["faithful"]) for v in first_fix) < 2 else []
+                out.append(dict(id=r["id"], draft=r["draft"], first=r["rewrite"], slips=r["found"] + more, final=final[r["id"]]["text"]))
     line, near = r1.cut(29), len(out)
     good = [r for r in read(r1.RUN / "good.jsonl") if r["signal"] >= line]
     for r in random.Random(TRAIN["seed"]).sample(good, min(len(good), round(near * CLEAN_SHARE / (1 - CLEAN_SHARE)))):
@@ -65,10 +77,14 @@ def rows(run):
     return out
 
 
-def load(run):
+def finished():
+    return sorted(p.parent for p in RUN.glob("part*/final.jsonl"))
+
+
+def load(runs):
     from talklikeahuman.train.codec import Codec, batches
 
-    codec, data, held = Codec(), rows(run), [r for r in read(r1.OUT / "drafts.jsonl") if r["held"]]
+    codec, data, held = Codec(), rows(runs), [r for r in read(r1.OUT / "drafts.jsonl") if r["held"]]
     if {r["draft"] for r in data} & {r["draft"] for r in held}:
         raise ValueError("A held-out draft is in the training rows")
     coded = [(patch.trajectory(codec, r["draft"], r["first"], r["slips"], r["final"]), patch.contrasts(codec, r["draft"], r["first"], r["final"])) for r in data]
@@ -154,7 +170,7 @@ def write(sampler, codec, loop, drafts, name, effort, out, most=3000, temperatur
 
 def smoke(env):
     """Three updates on one batch from the fix test, then ten rewrites. Shows that the loss runs and the format is learnable. The copy is thrown away."""
-    steps, held, _ = load(Path("runs/probe"))
+    steps, held, _ = load([Path("runs/probe")])
     out = RUN / f"smoke{len(list(RUN.glob('smoke*')))}"
     with r1.free_run(env, out) as (codec, trainer, loop, _):
         trainer.load_state(native_train.saved(TRAIN["start"])[0]).result()
@@ -165,7 +181,7 @@ def smoke(env):
 
 
 def prepare():
-    PLAN.write_text(json.dumps(load(RUN)[2], indent=2) + "\n")
+    PLAN.write_text(json.dumps(load(finished())[2], indent=2) + "\n")
     print(PLAN.read_text())
 
 
@@ -173,7 +189,7 @@ def train(env):
     """One light pass from our best copy, then one-shot and patched rewrites of the held-out drafts."""
     from talklikeahuman.train.codec import cosine_lr
 
-    steps, held, plan = load(RUN)
+    steps, held, plan = load(finished())
     if plan != json.loads(PLAN.read_text()):
         raise ValueError("Plan drift")
     out = RUN / "train"

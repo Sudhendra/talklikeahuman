@@ -2,7 +2,7 @@
 
 [Why](../../reports/review2/README.md) · [Script](../../scripts/probe.py)
 
-**Status, December 31, 2026: fixes made and judged. The owner approved the scan, and nothing has been scanned yet.** The scan rules below were written before any scan. No training is part of this.
+**Status, December 31, 2026: both scan rules met.** 19 of 21 known-Human rewrites kept the label after the fix, and 26 of 38 near misses are Human. The training set is built this way. The scan rules below were written before any scan. No training is part of this.
 
 ## What was fixed
 
@@ -44,3 +44,18 @@ It rewrites more than it needs to: 13% of words with light thinking and 18% with
 2. **Are fixed near misses good training rows?** At least 19 of the 38 must be labelled Human. Fewer means too many credits per usable row.
 3. **Both met:** build the training set this way. **Only the first:** draw near misses with a better human signal first. **Neither:** drop the method.
 4. Labels are enough here. No win is claimed from these texts, since the fix is a second step that a one-pass model does not get.
+
+## Scan result, December 31, 2026
+
+Pangram's labels for all 59, 182 credits:
+
+| Group | Human | Mixed | AI | Needed |
+|---|---:|---:|---:|---:|
+| Known Human before the fix, 21 | **19** | 0 | 2 | 15 |
+| Near misses, 38 | **26** | 4 | 8 | 19 |
+
+- **Both rules are met.** Astra's small fixes mostly do not show.
+- **Bigger repairs fail more.** The typical fix touched 5% of the words in near misses that came out Human, and 7 to 9% in the others. The failures also started with more errors.
+- **EcoSlop helps to choose.** Of the 26 near misses with the best scores, 21 are Human. Of the other 12, 5 are. The 400 picked for training all score higher than those 12.
+- **The kind of text may matter.** Explainers, how-tos and opinions: 19 of 20. The other kinds: 7 of 18. The groups are small.
+- **What this does not show.** Labels only, no percentages, so none of these is counted as a win. The near misses were never scanned before the fix, so we cannot say how many the fix itself cost.
