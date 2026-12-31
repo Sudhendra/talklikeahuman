@@ -2,7 +2,7 @@
 
 [Why](../../reports/review2/README.md) · [Fix test and scan](repair.md) · [Final benchmark](../final/README.md)
 
-**Status, December 31, 2026: training set and settings frozen, free run starting.** The scan of fixed rewrites met both of its rules, and 378 of 400 fixes passed.
+**Status, December 31, 2026: trained and judged, two of three rules missed.** Nothing goes to Pangram from this run. [Result](#result).
 
 ## Training set
 
@@ -31,3 +31,28 @@ The trained copy rewrites the same 60 held-out drafts twice: once in one shot an
 If the first fails, fix the length and rerun. If the second fails, train another round on the new model's own slips before any scan. If the third fails, the patches are eating the human voice, and the weights in the loss change first.
 
 These 60 drafts have been used for choosing before, so they are for development only. The claim comes from the final benchmark.
+
+## Result
+
+60 held-out drafts, one answer each, all finished. Astra judged meaning with two votes to pass.
+
+| | Faithful | Above the EcoSlop cut | Both | Wording copied |
+|---|---:|---:|---:|---:|
+| Best copy before this training, one shot | 5 | 25 | 4 | 15% |
+| New copy, one shot | 9 | 13 | 1 | 23% |
+| New copy, hidden first try | 14 | 18 | 4 | 21% |
+| **New copy, write, check, patch** | **18** | **19** | **7** | 25% |
+
+| Rule | Needed | Got | |
+|---|---:|---:|---|
+| Answers finish | 57 | 60 | met |
+| Faithful | 24 | 18 | **missed** |
+| Above the EcoSlop cut | 20 | 19 | **missed** |
+
+**What went wrong:**
+
+- **It learned what a check looks like, not how to check.** Its slip lists are about 72 words long and often name slips that are not there. It listed slips for 12 of the 14 first tries that were fine, and said "No slips" for 8 of the 46 that were not.
+- **So the patch does little.** It saved 8 of 46 failed first tries and broke 4 of 14 good ones. That difference could be luck (p = 0.39).
+- **The first try sounds less human than before.** The patching itself did not lower the EcoSlop score, so the training did. More copied wording is a likely reason.
+
+**What this points to.** The untouched Inkling, given room to reason, saved 35 of 59 failed rewrites in the [earlier test](repair.md). Those were other texts, so the numbers do not compare exactly, but the gap is large. We trained on short lists of finished answers and never showed the model the comparing that leads to them. The next version should keep our best copy's voice for the first try and use Inkling's own reasoning for the check.

@@ -4,7 +4,7 @@
 
 Can Astra 6.3 use Pangram feedback to revise its own drafts across topics until they score 100% Human Written while preserving meaning? Can Inkling learn to do that in one pass from a draft alone? The final comparison uses EcoHuman-1 on identical drafts.
 
-**[Second review: teach the fix, not just the pass](reports/review2/README.md)** · Our rewrites often sound human but lose on small slips. Tiny fixes made 59 of 60 faithful. Pangram still calls 19 of 21 human after the fix. [Final benchmark design](benchmarks/final/README.md).
+**[Second review: teach the fix, not just the pass](reports/review2/README.md)** · Our rewrites often sound human but lose on small slips. Tiny fixes made 59 of 60 faithful. Pangram still calls 19 of 21 human after the fix. The first model trained this way missed its test: it imitates the check instead of doing it ([result](benchmarks/native/patch.md#result)). [Final benchmark design](benchmarks/final/README.md).
 
 **[What makes AI text detectable, and a proposed training plan](reports/signal/README.md)** · Token probability alone barely separates our scanned texts. A small probe on a language model's hidden states does. The plan awaits approval.
 
