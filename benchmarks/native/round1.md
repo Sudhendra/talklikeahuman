@@ -2,7 +2,40 @@
 
 [Plan](../../reports/review/README.md) · [Script](../../scripts/native_round.py)
 
-**Status, December 30, 2026: rules frozen before any draft or rewrite of this round existed.** The owner approved step 3 of the plan: about 1,000 new hard drafts, then one light training pass on the rewrites that pass. The work stops there. Nothing in this round is scanned by Pangram without asking first.
+**Status, December 31, 2026: finished. Better on meaning, no real change on sounding human.** The rules below were frozen before any draft or rewrite of this round existed. Pangram has scanned nothing from this round.
+
+## Result
+
+Each copy wrote one rewrite of the same 60 held-out drafts.
+
+| | Before | After round 1 |
+|---|---:|---:|
+| Faithful, by Astra | 5 | **18** |
+| Above the EcoSlop cut | 25 | 22 |
+| Both | 4 | 5 |
+| Average share of wording copied | 14.6% | 17.4% |
+
+- **Meaning improved.** 17 drafts became faithful and 4 stopped being faithful (two-sided sign test, p = 0.007). Astra also chose the training rows, so a different reader should confirm it.
+- **Human signal did not.** EcoSlop's median score fell from 7.79 to 7.13. Only 5 of the 18 faithful rewrites clear the cut.
+- **By rule 13 this counts as better,** but 4 to 5 is one draft. The two sets of wins share no drafts, so it is within chance.
+- **The ceiling is low.** Even if Pangram passed all 18 faithful rewrites, that is 18 of 60. The mark for the next model is 18 of 40, on different drafts.
+
+## How the rows were found
+
+| Step | Left |
+|---|---:|
+| Drafts for training, of 998 written | 938 |
+| Rewrites | 7,504 |
+| At most 25% copied | 6,985 |
+| Above the EcoSlop cut | 2,451 |
+| Faithful on two readings | 181 |
+| After balance | 103 |
+
+That was under 150, so the EcoSlop cut dropped once, as rule 7 allows: 3,141 above it, 244 faithful twice, **155 after balance**. Of those, 127 clear the first cut too. The trained judge failed its test and was skipped. Training used 301 rows: 155 passes, 46 labelled rewrites and 100 human-written targets, in 19 steps. Emails (6) and work texts (5) are thin.
+
+# Rules
+
+The owner approved step 3 of the plan: about 1,000 new hard drafts, then one light training pass on the rewrites that pass. The work stops there. Nothing in this round is scanned by Pangram without asking first.
 
 ## Drafts
 
