@@ -2,7 +2,7 @@
 
 [Why](reason.md#scan-result) · [First checking test](check.md) · [Script](../../scripts/native_swap.py)
 
-**Status, December 31, 2026: missed one of five rules.** One check gave 10 rewrites that are both faithful and above the EcoSlop cut, and 12 were needed. A second check, which was only to be reported, gave 15. Free, no training, nothing scanned yet. The owner approved [a scan of those 15](#scan-of-the-15-rule-written-before-the-scan). [Result](#result).
+**Status, December 31, 2026: missed one of five rules.** One check gave 10 rewrites that are both faithful and above the EcoSlop cut, and 12 were needed. A second check, which was only to be reported, gave 15. Free, no training, [Result](#result). Pangram then called 8 of those 15 Human and 9 were needed, so nothing is trained on them. [Scan result](#scan-result).
 
 ## Why
 
@@ -66,3 +66,28 @@ The owner approved it on December 31, 2026. The 15 from two checks go to Pangram
 - **Also reported, but it decides nothing:** eleven come from drafts whose full-rewrite version was already scanned, and 6 of those 11 were Human. That shows whether smaller fixes help on the same drafts.
 
 The 15 come from held-out drafts and never become training rows. They are not wins for a model, since two models made them.
+
+## Scan result
+
+Pangram's labels for the 15, 44 credits, December 31, 2026:
+
+| Human | Mixed | AI | Needed |
+|---:|---:|---:|---:|
+| **8** | 3 | 4 | 9 Human |
+
+**Missed by one, so nothing is trained on these.** The rate is the same as for the full rewrites, 7 of 13. Smaller fixes did not lift it.
+
+**The first try seems to decide the label, more than the fix does.**
+
+- **Two different fixes, nearly the same labels.** Eleven drafts have now been scanned with a full rewrite and with swaps. Human or not came out the same for 10 of 11 (p = 0.015). The six that were Human stayed Human. The one that changed is the text the full rewrite had spoiled, and with swaps it is Human again.
+- **Fixes can still do harm.** Three of these first tries had scanned Human before any fix. With swaps, two stayed Human and one became Mixed.
+- **The strength of the first try matters.** Adding the 38 near misses that Astra fixed, 52 single-draft texts have a label and an EcoSlop score for the first try, leaving out one whose first try was below the cut:
+
+| EcoSlop score of the first try | Human after the fix |
+|---|---:|
+| 9 or more | 28 of 37 |
+| 8.3 to 9 | 6 of 15 |
+
+The split at 9 was chosen after seeing the labels, so it needs a fresh test. It does hold in both groups: 21 of 26 and 7 of 11 at 9 or more, 5 of 12 and 1 of 3 below.
+
+**Proposed, not yet approved:** build the training examples only from first tries that score 9.5 or more, a little above the split for safety, then fix them with two swap checks. Scan a random 20 of the real examples, with the same 60% bar: at least 12 Human. This tests the very texts we would train on, and it teaches the model a more human first try, which is now the weak spot.
