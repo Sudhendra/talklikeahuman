@@ -45,7 +45,7 @@ def answers():
     """Every finished text by a code the reader cannot decode."""
     drafts, texts = r1.sources(), {}
     for slot, name in enumerate(ARMS[1:], 1):
-        for r in read(RUN / f"{name}.jsonl"):
+        for r in read(RUN / f"{name}.jsonl") if (RUN / f"{name}.jsonl").exists() else []:
             if r["status"] not in ("ok", "broken"):
                 raise ValueError("A request failed on the server's side; ask it again before judging")
             if r["status"] == "ok":
@@ -54,12 +54,15 @@ def answers():
 
 
 def judge(workers):
-    """Two Astra readings of each text, a third where they disagree, two votes to pass."""
-    texts = answers()
-    got = [reading(k, texts, workers) for k in (0, 1)]
-    split = {c: texts[c] for c in texts if len({bool(g.get(c, {}).get("faithful")) for g in got}) == 2}
-    got.append(reading(2, split, workers) if split else {})
-    (RUN / "votes.json").write_text(json.dumps({c: [g.get(c) for g in got] for c in texts}))
+    """Two Astra readings of each text, a third where they disagree, two votes to pass. One version at a time, so a finished one can be judged while the next is written."""
+    texts, votes = answers(), {}
+    for slot in sorted({c[-1] for c in texts}):
+        todo = {c: r for c, r in texts.items() if c[-1] == slot}
+        got = [reading(k, todo, workers) for k in (0, 1)]
+        split = {c: todo[c] for c in todo if len({bool(g.get(c, {}).get("faithful")) for g in got}) == 2}
+        got.append(reading(2, split, workers) if split else {})
+        votes |= {c: [g.get(c) for g in got] for c in todo}
+    (RUN / "votes.json").write_text(json.dumps(votes))
 
 
 def report():
@@ -68,6 +71,8 @@ def report():
     print(ARMS[0], dict(finished=len(start), faithful=sum(r["faithful"] for r in start.values()), above_cut=sum(r["signal"] >= line for r in start.values()), both=sum(r["faithful"] and r["signal"] >= line for r in start.values())))
     for slot, name in enumerate(ARMS[1:], 1):
         mine = {c[:-2]: c for c in texts if c.endswith(f"~{slot}")}
+        if not mine:
+            continue
         good = {i for i, c in mine.items() if sum(bool(v and v["faithful"]) for v in votes[c]) >= 2}
         human = {i for i, c in mine.items() if seen[c] >= line}
         row = dict(finished=len(mine), faithful=len(good), above_cut=len(human), both=len(good & human))
