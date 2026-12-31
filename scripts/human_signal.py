@@ -50,6 +50,7 @@ def scan():
     mod = importlib.util.module_from_spec(spec)
     sys.modules["ecoslop_mlx"] = mod
     spec.loader.exec_module(mod)
+    mod.mx.set_cache_limit(256 * 2**20)  # Texts differ in length, and MLX otherwise keeps a buffer for each. That filled the memory.
     engine = mod.EcoSlopMLXEngine(RUN / "model")
     done = {r["code"] for r in read(SCORES)} if SCORES.exists() else set()
     with SCORES.open("a") as out:
@@ -58,6 +59,7 @@ def scan():
                 got = engine.score_texts([r["text"]], batch_size=1)[0]
                 out.write(json.dumps(dict(got, code=r["code"])) + "\n")
                 out.flush()
+                mod.mx.clear_cache()
 
 
 def auc(pairs):
