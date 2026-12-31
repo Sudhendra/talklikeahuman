@@ -2,7 +2,7 @@
 
 [Why](swap.md#scan-result) · [Script](../../scripts/native_reason.py)
 
-**Status, December 31, 2026: rules set, being built.** Approved by the owner. No training yet.
+**Status, December 31, 2026: 225 examples, 25 short of the 250 needed.** Nothing is scanned or trained yet. [Result](#result-of-the-build).
 
 ## Building
 
@@ -26,3 +26,22 @@ The scanned texts are training rows, so the scan says nothing about how a traine
 ## What the training has to fix
 
 The model should learn two things in one request: a more human first try, and a check that really compares. The test after training stays the same: the 60 held-out drafts, one answer each, against the numbers of our best copy.
+
+## Result of the build
+
+Three free rounds, December 31, 2026:
+
+| Round | First tries checked | Read by Astra | Faithful twice |
+|---|---:|---:|---:|
+| 1 | 410 | 365 | 155 |
+| 2 | 162 | 145 | 55 |
+| 3 | 71 | 63 | 30 |
+| **Total** | **643** | **573** | **240** |
+
+After the limit of 15% for each kind of writing, **225 examples** are left. **That is 25 short.** The typical example has about 10% of its words changed, as in the swap test. Work texts and emails are thin, with 8 and 7.
+
+- **Fewer passed than expected.** 42% of the texts Astra read passed twice. In the swap test 38 of 58 passed, but there two votes out of three were enough. A more human first try may also stray further from the draft.
+- **Nothing more to gain at 9.5.** Only 30 drafts without an example still have an untried first try that strong.
+- **At 9 or more there are 208 drafts,** with 347 untried first tries. In the [older scans](swap.md#scan-result) the split was at 9, and 9.5 was a margin for safety.
+
+**Proposed, not yet approved:** top up from first tries that score 9 or more, with every other rule unchanged. Then draw the 20 for the scan from the full set.
