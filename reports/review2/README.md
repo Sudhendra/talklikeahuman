@@ -2,7 +2,7 @@
 
 December 31, 2026 · [Fix test](../../benchmarks/native/repair.md) · [Script](../../scripts/probe.py) · [First review](../review/README.md) · [Round 1](../../benchmarks/native/round1.md)
 
-**Status: proposal.** The checks below were free. No model was trained, and nothing was scanned or bought. The owner decides.
+**Status: approved December 31, 2026.** The owner approved the 59-file scan and told us to go ahead with the plan. Training starts only if the scan meets its rule. The checks below were free. [Final benchmark](../../benchmarks/final/README.md).
 
 ## Answer
 

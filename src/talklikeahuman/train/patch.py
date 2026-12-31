@@ -1,0 +1,164 @@
+"""Write, check, patch: one answer whose hidden thinking holds a first rewrite and a list of its slips.
+
+The voice is taught on the first rewrite with its wrong words left out. Facts are taught on the slip list, on the patched words,
+and by a contrast between the wrong and the right words at the same spot. No human-sounding rewrite is penalized as a whole."""
+
+import difflib
+import re
+from dataclasses import dataclass
+
+from ..data import instruction
+
+EFFORT = "low"  # thinking on: write, check, patch. "none": the one-shot rewrite
+CLEAN = "No slips."
+WEIGHTS = dict(voice=1.0, slips=1.0, patched=3.0, copied=0.3)
+TAIL = 2  # shared words after a change, so that a pure insertion or deletion can still be compared
+
+
+def words(text):
+    return [(m[0], m.start(), m.end()) for m in re.finditer(r"\S+", text)]
+
+
+def changes(old, new, near=2):
+    """Changed stretches as word ranges (old_from, old_to, new_from, new_to). Those close together are one change."""
+    a, b = [w for w, *_ in words(old)], [w for w, *_ in words(new)]
+    out = []
+    for tag, i, j, k, m in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if tag == "equal":
+            continue
+        if out and i - out[-1][1] <= near:
+            out[-1] = (out[-1][0], j, out[-1][2], m)
+        else:
+            out.append((i, j, k, m))
+    return out
+
+
+def spans(text, ranges):
+    """Character spans of word ranges. An empty range has no span."""
+    w = words(text)
+    return [(w[i][1], w[j - 1][2]) for i, j in ranges if j > i]
+
+
+def slip_list(slips):
+    """What the draft says and what the rewrite made of it, one line each."""
+    lines = [f"- Draft: {' '.join(s['draft'].split())} Rewrite: {' '.join(s['rewrite'].split())}" for s in slips]
+    return "\n".join(lines) or CLEAN
+
+
+def thinking(first, slips):
+    return f"{first}\n\nCheck:\n{slip_list(slips)}"
+
+
+@dataclass(frozen=True)
+class Weighted:
+    """Token ids with a weight for each. Only the answer side has weight."""
+
+    ids: tuple[int, ...]
+    weights: tuple[float, ...]
+
+    def __len__(self):
+        return len(self.ids)
+
+    def datum(self, sdk):
+        import numpy as np
+
+        tensor = sdk.TensorData.from_numpy
+        return sdk.Datum(
+            model_input=sdk.ModelInput.from_ints(list(self.ids[:-1])),
+            loss_fn_inputs=dict(
+                target_tokens=tensor(np.asarray(self.ids[1:], dtype=np.int64)),
+                weights=tensor(np.asarray(self.weights[1:], dtype=np.float32)),
+            ),
+        )
+
+
+def render(codec, messages, generation, effort):
+    return codec.template.render(messages=messages, add_generation_prompt=generation, reasoning_effort=effort)
+
+
+def weigh(codec, full, prompt, marks):
+    """marks are (from, to, weight) in characters. Later marks win. A token takes the weight of its last character."""
+    got = codec.tok.encode(full, add_special_tokens=False)
+    out = []
+    for a, b in got.offsets:
+        w = 0.0
+        if b > prompt:
+            for lo, hi, value in marks:
+                if lo < b <= hi:
+                    w = value
+        out.append(w)
+    if len(got.ids) > 8192 or not any(out):
+        raise ValueError("over 8192 tokens, or nothing to learn from")
+    return Weighted(tuple(got.ids), tuple(out))
+
+
+def trajectory(codec, draft, first, slips, final, weights=WEIGHTS):
+    """The whole answer: first rewrite and slips in hidden thinking, then the patched rewrite."""
+    if "<|" in draft + first + final + slip_list(slips):
+        raise ValueError("control token in the text")
+    ask = instruction(draft)
+    prompt = render(codec, ask, True, EFFORT)
+    full = render(codec, [*ask, dict(role="assistant", reasoning_content=thinking(first, slips), content=final)], False, EFFORT)
+    if not full.startswith(prompt):
+        raise ValueError("template prefix drift")
+    think = full.index(first, len(prompt))
+    answer = full.rindex(final)
+    moved = changes(first, final)
+    marks = [(len(prompt), len(full), 1.0), (think, think + len(first), weights["voice"])]
+    marks += [(think + a, think + b, 0.0) for a, b in spans(first, [(i, j) for i, j, _, _ in moved])]
+    marks += [(think + len(first), answer - 1, weights["slips"]), (answer, answer + len(final), weights["copied"])]
+    marks += [(answer + a, answer + b, weights["patched"]) for a, b in spans(final, [(k, m) for _, _, k, m in moved])]
+    return weigh(codec, full, len(prompt), marks)
+
+
+def contrasts(codec, draft, first, final):
+    """For each change, the same text up to that spot followed by the right words, and by the wrong ones. One-shot mode, so the first try improves too."""
+    ask = instruction(draft)
+    prompt = render(codec, ask, True, "none")
+    a, b, out = words(first), words(final), []
+    for i, j, k, m in changes(first, final):
+        before = final[: b[k - 1][2]] if k else ""
+        good, bad = final[len(before) : b[min(m + TAIL, len(b)) - 1][2]], first[a[i - 1][2] if i else 0 : a[min(j + TAIL, len(a)) - 1][2]]
+        if not good.strip() or not bad.strip() or good == bad:
+            continue
+        pair = []
+        for end in (good, bad):
+            full = render(codec, [*ask, dict(role="assistant", content=before + end)], False, "none")
+            at = full.rindex(before + end) if before + end in full else None
+            if at is None:
+                break
+            pair.append(weigh(codec, full, len(prompt), [(at + len(before), at + len(before) + len(end), 1.0)]))
+        if len(pair) == 2:
+            out.append(tuple(pair))
+    return out
+
+
+def contrast_loss(logps, items, reference, beta=0.4, guard=5.0, limit=40.0):
+    """Prefer the right words over the wrong ones relative to the starting copy. The guard stops the right words from becoming less likely.
+
+    items alternate right, wrong. Summed log-probabilities, since a mean would drown a change of one to three words."""
+    import torch
+
+    if not items or len(items) % 2:
+        raise ValueError("unpaired contrast")
+    moved = []
+    for lp, item, ref in zip(logps, items, reference, strict=True):
+        w = torch.as_tensor(item.weights[1:], dtype=lp.dtype)
+        if lp.numel() != len(w):
+            raise ValueError("target shape mismatch")
+        moved.append((lp.reshape(-1) * w).sum() - ref)
+    moved = torch.stack(moved)
+    right, wrong = moved[::2], moved[1::2]
+    margin = beta * (right - wrong - guard * torch.relu(-right)).clamp(-limit, limit)
+    loss = torch.nn.functional.softplus(-margin).mean()
+    if not torch.isfinite(loss):
+        raise ValueError("nonfinite contrast loss")
+    return loss, dict(contrast=loss.item(), right=right.mean().item(), wrong=wrong.mean().item())
+
+
+def answer(raw):
+    """The final message and the hidden thinking. Empty if the answer is missing or cut off."""
+    parts = re.findall(r"<\|content_(thinking|text)\|>(.*?)<\|end_message\|>", raw, re.S)
+    final = [t for k, t in parts if k == "text"]
+    text = final[-1].strip() if final else ""
+    return ("" if "<|" in text else text), "\n".join(t for k, t in parts if k == "thinking")

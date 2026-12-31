@@ -43,9 +43,16 @@ def items():
     for c in sorted(key):
         if labels.get(c) == "Human" and points(votes[c])[0] < 2:
             out.append(dict(id=c, group="human", draft=source[key[c]["id"]], rewrite=key[c]["text"], found=[d for v in votes[c] if v for d in v["differences"] if d["size"] == "clear"]))
+    near = near_misses()
+    print("near misses to draw from", len(near))
+    return out + random.Random(3).sample(near, 38)
+
+
+def near_misses():
+    """Round 1 rewrites above the EcoSlop cut in which Astra's first reading found one to three clear errors."""
     fresh, info = r1.fresh(), {d["id"]: d for d in read(r1.OUT / "drafts.jsonl")}
     seen = {r["code"]: r["pg41_logit"] for r in read(r1.RUN / "signal-scores.jsonl")}
-    near = []
+    near = {}
     for f in Path("runs/native").glob("prefer0-codex-*.json"):
         try:
             got = json.loads(f.read_text())
@@ -55,10 +62,9 @@ def items():
             if c in fresh and shaped(v) and seen[c] >= r1.cut(29):
                 clear = [d for d in v["differences"] if d["size"] == "clear"]
                 if 1 <= len(clear) <= 3:
-                    near.append(dict(id=c.replace("~", "v"), group="near", draft=info[fresh[c]["id"]]["draft"], rewrite=fresh[c]["text"], found=clear))
-    near = list({r["id"]: r for r in sorted(near, key=lambda r: r["id"])}.values())
-    print("near misses to draw from", len(near))
-    return out + random.Random(3).sample(near, 38)
+                    d = info[fresh[c]["id"]]
+                    near[c] = dict(id=c.replace("~", "v"), group="near", draft=d["draft"], rewrite=fresh[c]["text"], found=clear, source=d["id"], genre=d["genre"], signal=seen[c])
+    return [near[c] for c in sorted(near)]
 
 
 def think(sampler, codec, loop, prompts, effort, name, seeds=1, most=6000):

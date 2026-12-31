@@ -2,7 +2,7 @@
 
 [Why](../../reports/review2/README.md) · [Script](../../scripts/probe.py)
 
-**Status, December 31, 2026: fixes made and judged, nothing scanned.** The scan rules below were written before any scan. No training is part of this.
+**Status, December 31, 2026: fixes made and judged. The owner approved the scan, and nothing has been scanned yet.** The scan rules below were written before any scan. No training is part of this.
 
 ## What was fixed
 
@@ -36,7 +36,7 @@ The untouched Inkling got the draft and the rewrite, but no error list. One try 
 
 It rewrites more than it needs to: 13% of words with light thinking and 18% with long, against 5% for Astra. The long run was cut off at 6,000 tokens for 28 texts, so its rate covers only the ones that finished.
 
-## Scan, if the owner approves
+## Scan
 
 59 files under neutral codes, about 184 credits.
 
