@@ -22,6 +22,7 @@ The owner approved [stage 1](../benchmarks/hip/README.md) of the [human-target p
 - **Tightened pairs, December 30, 2026.** The owner approved repairing small meaning shifts in the pairs and retraining for one pass. 465 pairs passed, and blind reviewers found 22 differences where the old versions had 150. The retrained model still kept the meaning on 15 of 40 new drafts, the same as the model it was compared with. [Details](../benchmarks/native/tight.md).
 - **Astra as the meaning judge, December 30, 2026.** The owner approved training directly on meaning, after a check of the judge. Astra passed: all 19 rewrites it accepted were also accepted by blind reviewers, and it picked the faithful one of two in 21.5 of 22 cases. [Details](../benchmarks/native/judge.md).
 - **Training on meaning and Pangram together, approved December 30, 2026.** The first-pass copy wrote 2,580 versions of 430 training drafts. 200 that Astra passed twice are ready for the owner to scan. Those labelled Human become the preferred side in preference training. [Rules](../benchmarks/native/prefer.md).
+- **Hard drafts added, December 30, 2026.** All 174 files that uploaded were labelled Human, because a person had supplied the ideas behind those drafts. The owner approved adding drafts whose ideas come from Astra, like the test drafts. 89 faithful versions and 10 unrevised drafts are ready to scan. [Details](../benchmarks/native/prefer.md#adding-hard-drafts).
 
 ## First test the observation
 

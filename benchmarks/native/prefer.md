@@ -62,3 +62,19 @@ The owner approved this on December 30, 2026, after the scan above. Rules writte
 5. **Stop if fewer than 25 of the 90 are labelled Human.** Otherwise freeze the training settings here and train on these together with the 174.
 
 If 5 or more of the 10 unrevised drafts are labelled Human, the 174 labels show little and that is reported before training.
+
+## Hard drafts collected, December 30, 2026, before any scan
+
+**99 files are ready, about 299 credits.** They are 89 good versions and 10 unrevised AI drafts, mixed under neutral codes.
+
+| | Hard drafts | First batch |
+|---|---:|---:|
+| Versions written | 1,200 from 200 drafts | 2,580 from 430 |
+| Passed Astra twice | 103 (9%) | 428 (17%) |
+| Drafts with a good version | 70 (35%) | 245 (57%) |
+| Usable, after the copying limit and needing a bad version | 63 | 243 |
+
+- **Keeping the meaning is about twice as hard on these drafts.** That fits the split seen in the scans.
+- **Second and later versions were needed.** The 89 come from 63 drafts, one short of the 90 planned.
+- **Uneven mix:** explainer 33, culture 10, email 9, advice 8, how-to 6, notice 6, work 6, opinion 4, personal 4, review 3. More than a third are explainers, so other kinds will be taught less.
+- **Cost:** about 3% of the weekly Codex plan, no paid credits. The run was free.
