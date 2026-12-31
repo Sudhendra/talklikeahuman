@@ -68,9 +68,10 @@ def near_misses():
 
 
 def think(sampler, codec, loop, prompts, effort, name, seeds=1, most=6000):
-    """Ask the untouched Inkling, allowed to reason first. Only the final message is kept."""
+    """Ask the untouched Inkling, allowed to reason first. The reasoning is saved beside the final message."""
     import fireworks.training.sdk as sdk
 
+    from talklikeahuman.train.patch import answer
     from talklikeahuman.train.rollout import STOP
 
     out, pending = [], deque()
@@ -83,7 +84,7 @@ def think(sampler, codec, loop, prompts, effort, name, seeds=1, most=6000):
             found = re.findall(r"<\|content_text\|>(.*?)(?:<\|end_message\|>|$)", raw, re.S)
             text = found[-1].replace(STOP, "").strip() if found else ""
             status = "ok" if seq.stop_reason == "stop" and text and "<|" not in text else "broken"
-            out.append(dict(id=i, sample=k, status=status, text=text, tokens=len(seq.tokens)))
+            out.append(dict(id=i, sample=k, status=status, text=text, thinking=answer(raw)[1], tokens=len(seq.tokens)))
         except Exception as e:
             out.append(dict(id=i, sample=k, status=type(e).__name__, text="", tokens=0))
 
