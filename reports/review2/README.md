@@ -118,7 +118,7 @@ Prices are from [Pangram's pricing page](https://www.pangram.com/pricing) on Dec
 | Jan 6 | Spare. Free access ends January 7, with no hour given | |
 
 - **Credits:** 1,258 left. This uses about 600.
-- **Astra's weekly limit is the tight spot.** We are at 67% and our own stop is 70%. The fixes need about 10% more, so the stop has to move to 85%. Paid credits start only at 100%. The limit resets January 5, and Gemini returns January 2 as a second reader.
+- **Astra's weekly limit is the tight spot.** We were at 67% with our own stop at 70%. The fixes need about 10% more, so the owner raised the stop to 85% on December 31. Paid credits start only at 100%. The limit resets January 5, and Gemini returns January 2 as a second reader.
 - **If the first scan fails,** Astra's hand shows in the fixes. Then our own model writes them, and we scan a smaller sample before training.
 - **Odds, my judgment:** about one in three of 18 of 40 by January 7, if the first scan passes. Under one in ten with one-shot writing alone.
 - **Email Fireworks support now** about downloading the weights. Without them the model is only usable while Fireworks hosts it.

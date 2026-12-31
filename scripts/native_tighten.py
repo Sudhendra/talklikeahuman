@@ -18,7 +18,7 @@ from talklikeahuman.core import read, save
 
 OUT = Path("data/native/tight")
 ROUNDS, SLIGHT = 2, 2
-LIMIT = 70  # stop at this percentage of the weekly Codex plan, long before paid credits could be used
+LIMIT = 85  # stop at this percentage of the weekly Codex plan, before paid credits could be used. The owner raised it from 70 on December 31, 2026
 STRICT = HEAD + (
     "Each item has text A and text B, which must make exactly the same points in different words. For each item, first go through "
     "A sentence by sentence and find where B says it. Then go through B sentence by sentence and find where A says it. "

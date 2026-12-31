@@ -1,6 +1,7 @@
 """Teach the model to write, check and patch inside one request. Plan: reports/review2/README.md
 
-pick chooses near misses, fix has Astra patch them, prepare freezes the rows, train runs the free pass, smoke only proves the loss works."""
+pick chooses near misses, fix has Astra patch them, prepare freezes the rows, train runs the free pass, smoke only proves the loss works,
+judge and report score the held-out drafts."""
 
 import argparse
 import json
@@ -11,11 +12,13 @@ from pathlib import Path
 import native_round as r1
 import native_train
 import probe
-from native_pairs import chunks
+from native_pairs import chunks, overlap
+from native_prefer import reading
 from native_tighten import guard
 from talklikeahuman.core import digest, read, save
 from talklikeahuman.train import patch
 
+ARMS = ("one-shot", "patched", "first try")
 RUN, PLAN = Path("runs/patch"), Path("benchmarks/native/patch.json")
 TARGET, CLEAN_SHARE, SLICE = 400, 0.2, 80
 TRAIN = dict(rank=64, alpha=64, batch=16, lr=[5e-5, 5e-6], passes=1, seed=8, start="epoch1", beta=0.4, guard=5.0, strength=2.0, weights=patch.WEIGHTS)
@@ -203,10 +206,53 @@ def train(env):
         write(sampler, codec, loop, held, "patched", patch.EFFORT, out)
 
 
+def answers(out):
+    """Every finished text by a code the reader cannot decode. The hidden first try is read too, to see what the check adds. A cut-off answer has no text and counts as a miss."""
+    drafts, texts, lost = {r["id"]: r["draft"] for r in read(r1.OUT / "drafts.jsonl")}, {}, Counter()
+    for r in read(out / "samples.jsonl"):
+        if r["status"].startswith("infra"):
+            raise ValueError("A request failed on the server's side; write it again before judging")
+        if r["status"] != "ok":
+            lost[r["condition"]] += 1
+            continue
+        found = {ARMS.index(r["condition"]): r["text"]}
+        if r["condition"] == "patched" and "\n\nCheck:\n" in r["thinking"]:
+            found[2] = r["thinking"].split("\n\nCheck:\n")[0]
+        texts |= {f"{r['id']}~{slot}": dict(draft=drafts[r["id"]], rewrite=x) for slot, x in found.items()}
+    return texts, lost
+
+
+def judge(out, workers):
+    """Two Astra readings of each text, a third where they disagree, two votes to pass. Then the texts are saved for EcoSlop."""
+    texts, _ = answers(out)
+    got = [reading(k, texts, workers) for k in (0, 1)]
+    split = {c: texts[c] for c in texts if len({bool(g.get(c, {}).get("faithful")) for g in got}) == 2}
+    got.append(reading(2, split, workers) if split else {})
+    (out / "votes.json").write_text(json.dumps({c: [g.get(c) for g in got] for c in texts}))
+    save(out / "signal-texts.jsonl", [dict(code=c, text=r["rewrite"]) for c, r in sorted(texts.items())])
+
+
+def report(out):
+    """The three frozen checks in benchmarks/native/patch.md, and the numbers behind them."""
+    (texts, lost), votes = answers(out), json.loads((out / "votes.json").read_text())
+    path = out / "signal-scores.jsonl"
+    seen, line = ({r["code"]: r["pg41_logit"] for r in read(path)} if path.exists() else {}), r1.cut(29)
+    for slot, name in enumerate(ARMS):
+        mine = [c for c in texts if c.endswith(f"~{slot}")]
+        good = [c for c in mine if sum(bool(v and v["faithful"]) for v in votes[c]) >= 2]
+        row = dict(finished=len(mine), cut_off=lost[name], faithful=len(good), copied=round(sum(overlap(texts[c]["rewrite"], texts[c]["draft"]) for c in mine) / max(1, len(mine)), 3))
+        if seen:
+            row |= dict(above_cut=sum(seen[c] >= line for c in mine), both=sum(seen[c] >= line for c in good))
+        print(name, row)
+        if name == "patched" and seen:
+            print("frozen checks", dict(finish=row["finished"] >= 57, faithful=row["faithful"] >= 24, human_signal=row["above_cut"] >= 20))
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=["pick", "fix", "prepare", "smoke", "train"])
+    p.add_argument("action", choices=["pick", "fix", "prepare", "smoke", "train", "judge", "report"])
     p.add_argument("--workers", type=int, default=20)
     p.add_argument("--env-file", type=Path)
+    p.add_argument("--out", type=Path, default=RUN / "train")
     args = p.parse_args()
-    dict(pick=pick, fix=lambda: fix(args.workers), prepare=prepare, smoke=lambda: smoke(args.env_file), train=lambda: train(args.env_file))[args.action]()
+    dict(pick=pick, fix=lambda: fix(args.workers), prepare=prepare, smoke=lambda: smoke(args.env_file), train=lambda: train(args.env_file), judge=lambda: judge(args.out, args.workers), report=lambda: report(args.out))[args.action]()
