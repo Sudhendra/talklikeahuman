@@ -44,15 +44,21 @@ def raw():
     print("files", len(key), "estimated credits", sum(cost(d["draft"]) for d in drafts))
 
 
-def rent(gpus):
-    pod = json.loads(sh(
-        "runpodctl", "pod", "create", "--name", "race", "--image", IMAGE, "--gpu-id", GPU, "--gpu-count", str(gpus),
-        "--container-disk-in-gb", str(DISK), "--min-cuda-version", "12.8", "--ports", "22/tcp",
-    ))
-    return pod["id"]
+def rent(gpus, places):
+    """The first data center with a free card. Stock changes by the minute."""
+    for place in places:
+        r = subprocess.run([
+            "runpodctl", "pod", "create", "--name", "race", "--image", IMAGE, "--gpu-id", GPU, "--gpu-count", str(gpus),
+            "--container-disk-in-gb", str(DISK), "--min-cuda-version", "12.8", "--ports", "22/tcp", "--data-center-ids", place,
+        ], capture_output=True, text=True, timeout=120)
+        if r.returncode == 0:
+            print("rented in", place, flush=True)
+            return json.loads(r.stdout)["id"]
+        print(place, (r.stderr or r.stdout).strip()[-160:], flush=True)
+    raise RuntimeError("No free card in these data centers")
 
 
-def address(pod, tries=60):
+def address(pod, tries=36):
     for _ in range(tries):
         try:
             info = json.loads(sh("runpodctl", "ssh", "info", pod))
@@ -64,14 +70,14 @@ def address(pod, tries=60):
     raise RuntimeError("The machine never became reachable")
 
 
-def race(gpus, minutes):
+def race(gpus, minutes, places):
     """Only draft ids and texts leave this computer. The machine is deleted whatever happens."""
     if (RUN / "done.json").exists():
         raise SystemExit("The race has already been run")
     RUN.mkdir(parents=True, exist_ok=True)
     drafts = [dict(id=d["id"], draft=d["draft"]) for s in SETS for d in read(s)]
     (RUN / "drafts.jsonl").write_text("".join(json.dumps(d, ensure_ascii=False) + "\n" for d in drafts))
-    start, pod = time.time(), rent(gpus)
+    start, pod = time.time(), rent(gpus, places)
     print("rented", pod, flush=True)
     try:
         ip, port = address(pod)
@@ -191,6 +197,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("action", choices=["raw", "race", "judge", "pack", "score"])
     p.add_argument("--gpus", type=int, default=1)
+    p.add_argument("--places", nargs="+", default=["US-NC-2", "US-NC-3", "US-NE-1", "EUR-IS-1", "EU-RO-1"], help="RunPod data centers to try in turn")
     p.add_argument("--minutes", type=int, default=MINUTES)
     args = p.parse_args()
-    dict(raw=raw, race=lambda: race(args.gpus, args.minutes), judge=judge, pack=pack_scans, score=score)[args.action]()
+    dict(raw=raw, race=lambda: race(args.gpus, args.minutes, args.places), judge=judge, pack=pack_scans, score=score)[args.action]()

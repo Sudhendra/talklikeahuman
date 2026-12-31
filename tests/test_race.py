@@ -23,16 +23,15 @@ def test_machine_is_deleted_when_the_race_breaks(monkeypatch, tmp_path):
 
     def fake(*args, **kw):
         calls.append(args)
-        if args[:3] == ("runpodctl", "pod", "create"):
-            return json.dumps(dict(id="p1"))
         if args[:3] == ("runpodctl", "ssh", "info"):
             raise subprocess.CalledProcessError(1, "x")
         return "[]"
 
     monkeypatch.setattr(race, "sh", fake)
+    monkeypatch.setattr(race, "rent", lambda gpus, places: "p1")
     monkeypatch.setattr(race.time, "sleep", lambda s: None)
     monkeypatch.setattr(race, "RUN", tmp_path)
     monkeypatch.setattr(race, "SETS", ())
     with pytest.raises(RuntimeError):
-        race.race(1, 1)
+        race.race(1, 1, [])
     assert ("runpodctl", "pod", "delete", "p1") in calls
