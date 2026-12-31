@@ -1,0 +1,31 @@
+{
+  "rows": "f08baaa3ee17334f514c38040d770b4775133a395afc9174d95e036a229cdafa",
+  "kinds": {
+    "slips": 378,
+    "clean": 94
+  },
+  "contrasts": 1495,
+  "steps": 30,
+  "train": {
+    "rank": 64,
+    "alpha": 64,
+    "batch": 16,
+    "lr": [
+      5e-05,
+      5e-06
+    ],
+    "passes": 1,
+    "seed": 8,
+    "start": "epoch1",
+    "beta": 0.4,
+    "guard": 5.0,
+    "strength": 2.0,
+    "weights": {
+      "voice": 1.0,
+      "turn": 5.0,
+      "slips": 1.0,
+      "patched": 3.0,
+      "copied": 0.3
+    }
+  }
+}
