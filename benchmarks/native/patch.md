@@ -16,6 +16,8 @@
 
 One light free pass from our best copy of Inkling 2 Small, with the loss in [patch.py](../../src/talklikeahuman/train/patch.py). The exact settings and a fingerprint of the rows go into `patch.json` before the run.
 
+**A free trial of the loss, three updates on one batch, December 31, 2026.** The loss fell from 7,368 to 4,635 on that batch, and the contrast part from 0.69 to 0.17. That shows it runs, not that it helps. All ten trial answers finished with a first try in hidden thinking, but none wrote a slip list. So the words that start the check now weigh five times as much. Every eight updates the run also writes ten answers, only to see whether the check appears. If none of the ten has one after 16 updates, the run stops.
+
 ## Test
 
 The trained copy rewrites the same 60 held-out drafts twice: once in one shot and once with write, check, patch. One answer each, no retries. A cut-off answer is a miss. Astra judges as before, with two votes to pass. For comparison, our best copy before this training had 5 faithful and 25 above the EcoSlop cut.

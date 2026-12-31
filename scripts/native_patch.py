@@ -118,7 +118,7 @@ def references(loop, steps):
     return [totals(f.result(), flat(b)) if f else [] for f, b in zip(sent, steps, strict=True)]
 
 
-def teach(loop, steps, refs, rates):
+def teach(loop, steps, refs, rates, look=lambda name: None):
     """Each step adds both parts of the loss, then moves once. The voice and fact parts go through the built-in loss with a weight per word."""
     for n, (batch, ref, rate) in enumerate(zip(steps, refs, rates, strict=True), 1):
         main, items, seen = loop.trainer.forward_backward([t.datum(loop.sdk) for t, _ in batch], "cross_entropy"), flat(batch), {}
@@ -135,8 +135,7 @@ def teach(loop, steps, refs, rates):
         loop.submit_step(rate).result()
         loop.log("patch", step=n, of=len(steps), lr=rate, loss=metrics.get("loss:sum"), weight=sum(sum(t.weights) for t, _ in batch), pairs=len(items) // 2, **seen)
         if n % 8 == 0 and n < len(steps):
-            name = f"patch-step{n}"
-            loop.log("state", name=name, path=loop.trainer.save_state(name).result().path)  # a dropped run can go on from here
+            look(f"patch-step{n}")
 
 
 def write(sampler, codec, loop, drafts, name, effort, out, most=3000, temperature=1.0):
@@ -203,7 +202,15 @@ def train(env):
         trainer.load_state(native_train.saved(TRAIN["start"])[0]).result()
         loop.log("loaded", source=TRAIN["start"], plan=digest(plan))
         refs = references(loop, steps)
-        teach(loop, steps, refs, [cosine_lr(n, len(steps), *TRAIN["lr"], max(1, round(0.05 * len(steps)))) for n in range(1, len(steps) + 1)])
+
+        def look(name):
+            """Save the copy, so a dropped run can go on from here. Then ten answers, only to see whether the model checks itself yet. They are not judged and choose nothing."""
+            (out / name).mkdir()
+            write(loop.sampler(name), codec, loop, held[:10], "patched", patch.EFFORT, out / name)
+            lists = [patch.parts(r["thinking"])[1] for r in read(out / name / "samples.jsonl")]
+            loop.log("look", name=name, checks=sum(bool(x) for x in lists), says_clean=sum(x is not None and x.strip() == patch.CLEAN for x in lists), of=len(lists))
+
+        teach(loop, steps, refs, [cosine_lr(n, len(steps), *TRAIN["lr"], max(1, round(0.05 * len(steps)))) for n in range(1, len(steps) + 1)], look)
         sampler = loop.sampler("patch1")
         write(sampler, codec, loop, held, "one-shot", "none", out)
         write(sampler, codec, loop, held, "patched", patch.EFFORT, out)
@@ -219,8 +226,8 @@ def answers(out):
             lost[r["condition"]] += 1
             continue
         found = {ARMS.index(r["condition"]): r["text"]}
-        if r["condition"] == "patched" and "\n\nCheck:\n" in r["thinking"]:
-            found[2] = r["thinking"].split("\n\nCheck:\n")[0]
+        if r["condition"] == "patched" and patch.parts(r["thinking"])[1]:
+            found[2] = patch.parts(r["thinking"])[0]
         texts |= {f"{r['id']}~{slot}": dict(draft=drafts[r["id"]], rewrite=x) for slot, x in found.items()}
     return texts, lost
 

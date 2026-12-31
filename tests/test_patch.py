@@ -20,6 +20,11 @@ def test_changes_join_close_edits_and_ignore_equal_text():
     assert patch.changes(FIRST, FINAL) == [(5, 5, 5, 6)]
 
 
+def test_parts_tell_a_skipped_check_from_a_clean_one():
+    assert patch.parts(patch.thinking("Try.", [])) == ("Try.", patch.CLEAN)
+    assert patch.parts("Try.") == ("Try.", None)
+
+
 def test_answer_needs_a_finished_message():
     raw = "<|message_model|><|content_thinking|>try<|end_message|><|message_model|><|content_text|>Done.<|end_message|>"
     assert patch.answer(raw) == ("Done.", "try")
@@ -35,7 +40,8 @@ def test_wrong_words_carry_no_weight_and_patched_ones_the_most():
     assert "vanished entirely." in silent and DRAFT in silent
     assert heavy.strip() == "almost run out."
     learned = text(codec, item, lambda w: w == 1)
-    assert "Check:\n- Draft: Hardly any potatoes were left. Rewrite: They had run out." in learned and "By noon the potatoes" in learned
+    assert "- Draft: Hardly any potatoes were left. Rewrite: They had run out." in learned and "By noon the potatoes" in learned
+    assert "Check:" in text(codec, item, lambda w: w == patch.WEIGHTS["turn"])
     assert "By noon the potatoes" in text(codec, item, lambda w: w == patch.WEIGHTS["copied"])
     assert item.weights[-1] == 1.0  # the end of the answer is taught
 

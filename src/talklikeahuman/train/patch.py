@@ -11,7 +11,8 @@ from ..data import instruction
 
 EFFORT = "low"  # thinking on: write, check, patch. "none": the one-shot rewrite
 CLEAN = "No slips."
-WEIGHTS = dict(voice=1.0, slips=1.0, patched=3.0, copied=0.3)
+WEIGHTS = dict(voice=1.0, turn=5.0, slips=1.0, patched=3.0, copied=0.3)
+TURN = "\n\nCheck:\n"  # after three updates the model wrote a first try and stopped here, so this turn gets extra weight
 TAIL = 2  # shared words after a change, so that a pure insertion or deletion can still be compared
 
 
@@ -46,7 +47,13 @@ def slip_list(slips):
 
 
 def thinking(first, slips):
-    return f"{first}\n\nCheck:\n{slip_list(slips)}"
+    return first + TURN + slip_list(slips)
+
+
+def parts(hidden):
+    """The first try and the slip list. No list if the model skipped the check."""
+    first, turn, found = hidden.partition(TURN)
+    return first, found if turn else None
 
 
 @dataclass(frozen=True)
@@ -106,7 +113,8 @@ def trajectory(codec, draft, first, slips, final, weights=WEIGHTS):
     moved = changes(first, final)
     marks = [(len(prompt), len(full), 1.0), (think, think + len(first), weights["voice"])]
     marks += [(think + a, think + b, 0.0) for a, b in spans(first, [(i, j) for i, j, _, _ in moved])]
-    marks += [(think + len(first), answer - 1, weights["slips"]), (answer, answer + len(final), weights["copied"])]
+    turn = think + len(first)
+    marks += [(turn, answer - 1, weights["slips"]), (turn, turn + len(TURN), weights["turn"]), (answer, answer + len(final), weights["copied"])]
     marks += [(answer + a, answer + b, weights["patched"]) for a, b in spans(final, [(k, m) for _, _, k, m in moved])]
     return weigh(codec, full, len(prompt), marks)
 
