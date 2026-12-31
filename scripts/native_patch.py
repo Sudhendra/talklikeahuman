@@ -134,6 +134,9 @@ def teach(loop, steps, refs, rates):
         metrics = getattr(main.result(), "metrics", None) or {}
         loop.submit_step(rate).result()
         loop.log("patch", step=n, of=len(steps), lr=rate, loss=metrics.get("loss:sum"), weight=sum(sum(t.weights) for t, _ in batch), pairs=len(items) // 2, **seen)
+        if n % 8 == 0 and n < len(steps):
+            name = f"patch-step{n}"
+            loop.log("state", name=name, path=loop.trainer.save_state(name).result().path)  # a dropped run can go on from here
 
 
 def write(sampler, codec, loop, drafts, name, effort, out, most=3000, temperature=1.0):
