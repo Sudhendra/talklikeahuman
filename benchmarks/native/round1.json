@@ -1,0 +1,30 @@
+{
+  "rows": "cad9d8a75786db210d5d28f1158b25c8d4482af184303880481e4c1f7efe692b",
+  "kinds": {
+    "pass": 155,
+    "labelled": 46,
+    "human": 100
+  },
+  "steps": 19,
+  "train": {
+    "rank": 64,
+    "alpha": 64,
+    "batch": 16,
+    "lr": [
+      5e-05,
+      5e-06
+    ],
+    "passes": 1,
+    "seed": 7,
+    "start": "epoch1",
+    "humans_per_pass": 0.5
+  },
+  "instruction": "02aa1aefdafa5a49b3d2158af64d256b8daf71fd93b16aa08260e51dc4861339",
+  "held": "c5418a9d756e06724c605a146a70239943c8e78a99ea99411a8f92721a125700",
+  "check": {
+    "temperature": 1.0,
+    "seeds": 1,
+    "passes": 1,
+    "inflight": 60
+  }
+}
