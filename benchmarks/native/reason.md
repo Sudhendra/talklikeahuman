@@ -2,7 +2,7 @@
 
 [Why](check.md#result) · [Script](../../scripts/native_reason.py)
 
-**Status, December 31, 2026: rules set. Examples are being built and the 13 are waiting for a scan.** No training yet.
+**Status, December 31, 2026: the scan missed its rule by one, 7 of 13 Human against 8 needed.** Nothing is trained on these examples. The first round of checks is still running because it is free, but Astra is not judging it. [Scan result](#scan-result).
 
 ## Do Inkling's fixes show on Pangram?
 
@@ -24,3 +24,19 @@ A label is enough for this rule. Files at 100% are also counted, but they are no
 **At least 300 examples** are needed to train. The Astra plan stops at 85%.
 
 Filtering on the result matters: when Inkling fixes a slip it often borrows the draft's words, and those rewrites lose their human sound. Keeping only the ones that stay human shows the model fixes made in its own words.
+
+## Scan result
+
+Pangram's labels for the 13, 39 credits, December 31, 2026:
+
+| Human | Mixed | AI | Needed |
+|---:|---:|---:|---:|
+| **7** | 3 | 3 | 8 Human |
+
+**Missed by one.** The rule stands, so these examples are not used for training. With 13 files the true rate could be anywhere from about 25% to 80%, so this does not prove the method bad either.
+
+- **Inkling rewrites more than it fixes.** Four of the five first tries that were already right still had 14 to 18% of their words changed. That is as much as in the ones that needed fixing, 16%. Astra's fixes changed about 5% and 19 of 21 known-Human texts kept their label.
+- **At least one good text was spoiled this way.** Of the 13, two had scanned 100% Human before the check. One stayed Human. The other came out AI, though it had no error to fix.
+- **EcoSlop could not see it.** All 13 were above its cut, and the six that failed scored slightly higher than the seven that passed.
+
+**Proposed, not yet approved:** let Inkling reason the same way but answer only with a list of exact swaps, or with nothing if the text is right. A script applies the swaps, so no other word can change. Test it for free on the same 60 drafts, then scan the ones that are faithful and above the cut.
