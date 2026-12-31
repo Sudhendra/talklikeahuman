@@ -73,7 +73,7 @@ def address(pod, tries=36):
     raise RuntimeError("The machine never became reachable")
 
 
-def race(gpus, minutes, places, pod=None):
+def race(gpus, minutes, places, pod=None, watch=False):
     """Only draft ids and texts leave this computer. The machine is deleted whatever happens."""
     if (RUN / "done.json").exists():
         raise SystemExit("The race has already been run")
@@ -90,15 +90,16 @@ def race(gpus, minutes, places, pod=None):
             if subprocess.run(["ssh", *opts, "-p", port, there, "mkdir -p /race"], capture_output=True).returncode == 0:
                 break
             time.sleep(6)
-        sh("scp", *opts, "-P", port, "scripts/race_pod.py", "scripts/race_stop.sh", str(RUN / "drafts.jsonl"), f"{there}:/race/")
-        # A second safeguard: the machine deletes itself if this computer goes to sleep.
-        sh("ssh", *opts, "-p", port, there, f"nohup bash /race/race_stop.sh {minutes * 60} >/dev/null 2>&1 </dev/null &")
-        go = (
-            "cd /race && nohup sh -c '(test -x v/bin/python || python3 -m venv v) && v/bin/pip install -q uv "
-            "&& v/bin/uv pip install -q --python v/bin/python vllm==0.35.0 hf_transfer "
-            "&& HF_HUB_ENABLE_HF_TRANSFER=1 v/bin/python race_pod.py || echo {} > done.json' > log.txt 2>&1 </dev/null &"
-        )
-        sh("ssh", *opts, "-p", port, there, go)
+        if not watch:
+            sh("scp", *opts, "-P", port, "scripts/race_pod.py", "scripts/race_stop.sh", str(RUN / "drafts.jsonl"), f"{there}:/race/")
+            # A second safeguard: the machine deletes itself if this computer goes to sleep.
+            sh("ssh", *opts, "-p", port, there, f"nohup bash /race/race_stop.sh {minutes * 60} >/dev/null 2>&1 </dev/null &")
+            go = (
+                "cd /race; nohup sh -c '(test -x v/bin/python || python3 -m venv v) && v/bin/pip install -q uv "
+                "&& v/bin/uv pip install -q --python v/bin/python vllm==0.35.0 hf_transfer "
+                "&& HF_HUB_ENABLE_HF_TRANSFER=1 v/bin/python race_pod.py || echo {} > done.json' > log.txt 2>&1 </dev/null &"
+            )
+            sh("ssh", *opts, "-p", port, there, go)
         while time.time() - start < minutes * 60:
             time.sleep(20)
             for f in FILES:
@@ -203,6 +204,7 @@ if __name__ == "__main__":
     p.add_argument("--gpus", type=int, default=1)
     p.add_argument("--places", nargs="+", default=["US-NC-2", "US-NC-3", "US-NE-1", "EUR-IS-1", "EU-RO-1"], help="RunPod data centers to try in turn")
     p.add_argument("--pod", help="use this machine, already rented, and delete it at the end")
+    p.add_argument("--watch", action="store_true", help="with --pod: the race is already running there, only collect it")
     p.add_argument("--minutes", type=int, default=MINUTES)
     args = p.parse_args()
-    dict(raw=raw, race=lambda: race(args.gpus, args.minutes, args.places, args.pod), judge=judge, pack=pack_scans, score=score)[args.action]()
+    dict(raw=raw, race=lambda: race(args.gpus, args.minutes, args.places, args.pod, args.watch), judge=judge, pack=pack_scans, score=score)[args.action]()
