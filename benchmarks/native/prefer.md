@@ -78,3 +78,19 @@ If 5 or more of the 10 unrevised drafts are labelled Human, the 174 labels show 
 - **Second and later versions were needed.** The 89 come from 63 drafts, one short of the 90 planned.
 - **Uneven mix:** explainer 33, culture 10, email 9, advice 8, how-to 6, notice 6, work 6, opinion 4, personal 4, review 3. More than a third are explainers, so other kinds will be taught less.
 - **Cost:** about 3% of the weekly Codex plan, no paid credits. The run was free.
+
+## Hard scan result, December 30, 2026
+
+**The floor is cleared: 46 of 89 faithful rewrites are labelled Human, 25 were needed.** All 99 files uploaded. Cost: 296 credits, 1,535 left.
+
+| | Human | Mixed | AI |
+|---|---:|---:|---:|
+| Faithful rewrites of hard drafts | 46 | 11 | 32 |
+| Unrevised AI drafts from the first batch | 7 | 3 | 0 |
+
+**The second rule is triggered: 7 of the 10 unrevised drafts are labelled Human, and none AI.** An AI draft written from notes on a person's page often passes with no help. So the 174 labels do not show that the model made anything sound human. Those rewrites are still faithful and still labelled Human, so they can teach meaning. The same doubt covers the input side of all 871 pairs built this way.
+
+- **The 46 come from 31 drafts.** Those drafts have 119 bad versions to compare with. Nine of them also have a faithful version that was not labelled Human.
+- **Uneven by kind.** Human labels: explainer 27 of 33, culture 5 of 10, advice 5 of 8, work 3 of 6, how-to 2 of 6, notice 2 of 6, email 1 of 9, personal 1 of 4, opinion 0 of 4, review 0 of 3.
+- **Copying costs human labels.** Median four-word overlap with the draft is 0.116 for Human and 0.163 for both Mixed and AI.
+- **Not known:** whether the hard drafts themselves are flagged. The earlier Astra pilot drafts all were, but these were not scanned. Explainers pass so often that some of their drafts may pass unrevised too.
