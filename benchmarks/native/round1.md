@@ -68,3 +68,13 @@ No rewrite is ever used as a bad example. If fewer than 100 pass after the lower
 
 12. The old and new copy each write one rewrite of the 60 held-out drafts, same seeds. Astra reads each three times under neutral codes, two votes to pass. EcoSlop scores them.
 13. **Better means** more held-out rewrites that are both faithful and above the EcoSlop cut in rule 7, with no fewer faithful ones. EcoSlop also chose the training rows, so this check can flatter the new copy. Only the Pangram test in step 5 of the plan settles it.
+
+## Pangram scan
+
+Added December 31, 2026, after the check above and before any scan. The owner approved scanning the 23 faithful held-out rewrites, 5 from the old copy and 18 from the new one.
+
+14. The files are mixed under neutral codes. The other 97 rewrites are not scanned, since they changed the meaning and cannot win.
+15. **A win** is 100% Human Written on Pangram 4.2 and faithful by the check above. 99% is a miss. Wins are counted out of 60 for each copy.
+16. The new copy is called better only if a two-sided sign test on the drafts won by just one copy gives p below 0.05. Otherwise the counts are reported as inconclusive.
+17. The untouched drafts are not scanned, so a win could come from a draft that would have passed anyway. All 40 first-test drafts were labelled AI, which makes that unlikely but not ruled out.
+18. These texts and labels are for checking only. They never become training rows.

@@ -340,13 +340,41 @@ def check_texts():
     save(RUN / "check-texts.jsonl", [dict(code=f"{r['condition']}~{r['id']}", text=r["text"]) for r in read(RUN / "train/samples.jsonl") if r["status"] == "ok"])
 
 
+def pack():
+    """Files for the owner: the faithful held-out rewrites of both copies, mixed under neutral codes. The rest cannot win."""
+    from race import cost
+
+    folder, votes = RUN / "upload", json.loads((RUN / "check.json").read_text())["votes"]
+    if folder.exists():
+        raise SystemExit(f"{folder} exists; not overwriting")
+    rng, rows = random.Random(5), read(RUN / "train/samples.jsonl")
+    flip = {i: rng.random() < 0.5 for i in sorted({r["id"] for r in rows})}  # the slots check() used
+    good = [r for r in rows if r["status"] == "ok" and votes[f"{r['id']}~{int((r['condition'] == 'round1') != flip[r['id']])}"] >= 2]
+    random.Random(11).shuffle(good)
+    key = {f"y{n:02}": dict(arm=r["condition"], id=r["id"], text=r["text"]) for n, r in enumerate(good, 1)}
+    folder.mkdir()
+    for c, r in key.items():
+        (folder / f"{c}.txt").write_text(r["text"])
+    (RUN / "key.json").write_text(json.dumps(key, indent=1))
+    print("files", len(key), dict(Counter(r["arm"] for r in key.values())), "estimated credits", sum(cost(r["text"]) for r in key.values()))
+
+
+def wins():
+    """percent.json holds what the owner's reports say, by code; only 100 is a win."""
+    key, percent = (json.loads((RUN / f).read_text()) for f in ("key.json", "percent.json"))
+    if set(percent) != set(key):
+        raise SystemExit("Every file needs a scan")
+    won = {arm: {r["id"] for c, r in key.items() if r["arm"] == arm and percent[c] == 100} for arm in ("before", "round1")}
+    print({arm: len(x) for arm, x in won.items()}, "only new", len(won["round1"] - won["before"]), "only old", len(won["before"] - won["round1"]))
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=["drafts", "write", "judge", "signal", "choose", "prepare", "train", "check-texts", "check"])
+    p.add_argument("action", choices=["drafts", "write", "judge", "signal", "choose", "prepare", "train", "check-texts", "check", "pack", "wins"])
     p.add_argument("--workers", type=int, default=16)
     p.add_argument("--env-file", type=Path)
     args = p.parse_args()
     {
         "drafts": lambda: drafts(args.workers), "write": lambda: write(args.env_file), "judge": lambda: judge(args.env_file), "signal": signal,
-        "choose": lambda: choose(args.workers), "prepare": prepare, "train": lambda: train(args.env_file), "check-texts": check_texts, "check": lambda: check(args.workers),
+        "choose": lambda: choose(args.workers), "prepare": prepare, "train": lambda: train(args.env_file), "check-texts": check_texts, "check": lambda: check(args.workers), "pack": pack, "wins": wins,
     }[args.action]()
