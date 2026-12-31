@@ -1,0 +1,36 @@
+{
+  "rows": "952985bedfd2d280dc12a419ac3c2f2620690a1d995c38b0bba4705f173989e9",
+  "train": {
+    "rank": 64,
+    "alpha": 64,
+    "batch": 64,
+    "lr": [
+      0.0001,
+      1e-05
+    ],
+    "epochs": 2,
+    "seed": 11,
+    "held": 0.15,
+    "bad_per_good": 2
+  },
+  "ask": "06957545a9cb1e323f3dd77c65df16a4e67ad336f1b8e0386db7793bd6536459",
+  "steps": [
+    33,
+    33
+  ],
+  "taught": 1335,
+  "sets": {
+    "train": {
+      "changed": 2603,
+      "keeps": 445
+    },
+    "dev": {
+      "changed": 458,
+      "keeps": 86
+    },
+    "test": {
+      "changed": 189,
+      "keeps": 71
+    }
+  }
+}
