@@ -2,7 +2,7 @@
 
 [Why](reason.md#scan-result) · [First checking test](check.md) · [Script](../../scripts/native_swap.py)
 
-**Status, December 31, 2026: rules set, not run yet.** Free, no training.
+**Status, December 31, 2026: missed one of five rules.** One check gave 10 rewrites that are both faithful and above the EcoSlop cut, and 12 were needed. A second check, which was only to be reported, gave 15. Free, no training, nothing scanned. [Result](#result).
 
 ## Why
 
@@ -30,3 +30,31 @@ One check has to meet all five. The first four are the same as last time.
 **All met:** the owner scans the ones that are both. **At least 60% have to be labelled Human** before examples made this way are used for training, the same bar as 8 of 13. **Meaning missed:** swaps are too small to repair our first tries, and they have to be combined with choosing better first tries. **Words missed:** Inkling over-edits in any format, and the fixes have to come from somewhere else.
 
 These 60 drafts have been used for choosing before, so this is development only.
+
+## Result
+
+The same 60 held-out drafts. Astra judged meaning, EcoSlop the human signal.
+
+| | Finished | Faithful | Above the EcoSlop cut | Both | Words changed |
+|---|---:|---:|---:|---:|---:|
+| First tries, our best copy | 60 | 5 | 25 | 4 | |
+| Full rewrite, one check, [earlier test](check.md#result) | 59 | 39 | 20 | 13 | 16% |
+| **Swaps, one check** | 59 | 26 | 22 | 10 | 7.6% |
+| Swaps, two checks | 58 | 38 | 22 | 15 | 9.7% |
+
+| Rule for one check | Needed | Got | |
+|---|---:|---:|---|
+| Answers finish | 57 | 59 | met |
+| Faithful | 24 | 26 | met |
+| Above the EcoSlop cut | 20 | 22 | met |
+| Both | 12 | 10 | **missed** |
+| Words changed, at most | 8% | 7.6% | met |
+
+- **The format works.** 448 of 449 swaps on these drafts could be placed.
+- **One look leaves one slip behind.** Of the 33 that were not faithful after one check, 21 had a single clear error left in the kindest reading.
+- **A second look catches many of them.** It saved 13 more and broke one that the first check had fixed. It also said "No slips" for 12 texts, which the first check never did.
+- **Two swap checks repair as much as a full rewrite and disturb less:** 38 against 39 faithful, with 10% of the words changed instead of 16%.
+
+**What this does and does not allow.** The rules said one check decides, and it missed. Two checks were only to be reported, and they would also have missed the limit on words, 9.7% against 8%. So the result does not clear a scan by itself. It is a lead, and following it needs the owner's approval.
+
+**Proposed, not yet approved:** scan the 15 from two checks, about 46 credits, with the same bar as before: at least 9 of 15 labelled Human. Eleven of them come from drafts whose full-rewrite version was already scanned, and 6 of those 11 were Human. So the scan also shows directly whether smaller fixes help.
