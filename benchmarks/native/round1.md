@@ -2,11 +2,28 @@
 
 [Plan](../../reports/review/README.md) · [Script](../../scripts/native_round.py)
 
-**Status, December 31, 2026: finished. Better on meaning, no real change on sounding human.** The rules below were frozen before any draft or rewrite of this round existed. Pangram has scanned nothing from this round.
+**Status, December 31, 2026: finished. No more wins than before: 3 of 60 for each copy.** The new copy keeps the meaning far more often, but most of those rewrites are flagged. The rules below were frozen before any draft or rewrite of this round existed. The owner scanned the 23 faithful held-out rewrites at the end.
 
 ## Result
 
 Each copy wrote one rewrite of the same 60 held-out drafts.
+
+### Wins
+
+| | Before | After round 1 |
+|---|---:|---:|
+| Faithful, by Astra | 5 | 18 |
+| Pangram: Human, all at 100% | 3 | 3 |
+| Pangram: Mixed | 1 | 2 |
+| Pangram: AI | 1 | 13 |
+| **Wins of 60** | **3** | **3** |
+
+- **Inconclusive by rule 16, with no sign of a gain.** Each copy won three drafts the other did not.
+- **EcoSlop was too generous to the new copy.** It put 5 of the 18 above its cut. Pangram called 2 of those 5 Human, plus one far below the cut.
+- **A lead, not a finding:** the new copy's 15 flagged rewrites share 21% of their wording with the draft on average, its 3 wins 10%. It may be keeping the meaning partly by staying closer to the draft's words.
+- **Cost:** 70 credits, 1,258 left.
+
+### Free check, before the scan
 
 | | Before | After round 1 |
 |---|---:|---:|
@@ -18,7 +35,7 @@ Each copy wrote one rewrite of the same 60 held-out drafts.
 - **Meaning improved.** 17 drafts became faithful and 4 stopped being faithful (two-sided sign test, p = 0.007). Astra also chose the training rows, so a different reader should confirm it.
 - **Human signal did not.** EcoSlop's median score fell from 7.79 to 7.13. Only 5 of the 18 faithful rewrites clear the cut.
 - **By rule 13 this counts as better,** but 4 to 5 is one draft. The two sets of wins share no drafts, so it is within chance.
-- **The ceiling is low.** Even if Pangram passed all 18 faithful rewrites, that is 18 of 60. The mark for the next model is 18 of 40, on different drafts.
+- **The ceiling is low.** Even if Pangram passed all 18 faithful rewrites, that is 18 of 60. The mark for the next model is 18 of 40, on different drafts. The scan above then found 3.
 
 ## How the rows were found
 
