@@ -82,10 +82,28 @@ def report():
             print("rules", {k: row[k] >= v for k, v in RULES.items()})
 
 
+def pack():
+    """Files for the owner: the checked rewrites that are faithful and above the EcoSlop cut, under neutral codes."""
+    from race import cost
+
+    folder = RUN / "upload"
+    if folder.exists():
+        raise SystemExit(f"{folder} exists; not overwriting")
+    texts, votes, seen = answers(), json.loads((RUN / "votes.json").read_text()), {r["code"]: r["pg41_logit"] for r in read(RUN / "signal-scores.jsonl")}
+    good = sorted(c for c in texts if c.endswith("~1") and sum(bool(v and v["faithful"]) for v in votes[c]) >= 2 and seen[c] >= r1.cut(29))
+    random.Random(31).shuffle(good)
+    key = {f"c{n:02}": dict(id=c[:-2], text=texts[c]["rewrite"]) for n, c in enumerate(good, 1)}
+    folder.mkdir()
+    for c, r in key.items():
+        (folder / f"{c}.txt").write_text(r["text"])
+    (RUN / "key.json").write_text(json.dumps(key, indent=1))
+    print("files", len(key), "estimated credits", sum(cost(r["text"]) for r in key.values()))
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=["run", "texts", "judge", "report"])
+    p.add_argument("action", choices=["run", "texts", "judge", "report", "pack"])
     p.add_argument("--workers", type=int, default=20)
     p.add_argument("--env-file", type=Path)
     args = p.parse_args()
-    dict(run=lambda: run(args.env_file), texts=lambda: save(RUN / "signal-texts.jsonl", [dict(code=c, text=r["rewrite"]) for c, r in sorted(answers().items())]), judge=lambda: judge(args.workers), report=report)[args.action]()
+    dict(run=lambda: run(args.env_file), texts=lambda: save(RUN / "signal-texts.jsonl", [dict(code=c, text=r["rewrite"]) for c, r in sorted(answers().items())]), judge=lambda: judge(args.workers), report=report, pack=pack)[args.action]()

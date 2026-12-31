@@ -68,13 +68,14 @@ def near_misses():
 
 
 def think(sampler, codec, loop, prompts, effort, name, seeds=1, most=6000):
-    """Ask the untouched Inkling, allowed to reason first. The reasoning is saved beside the final message."""
+    """Ask the untouched Inkling, allowed to reason first. The reasoning is saved beside the final message, each answer as it comes in."""
     import fireworks.training.sdk as sdk
 
     from talklikeahuman.train.patch import answer
     from talklikeahuman.train.rollout import STOP
 
     out, pending = [], deque()
+    saved = (RUN / f"{name}.jsonl").open("w")
 
     def collect():
         i, k, request = pending.popleft()
@@ -87,6 +88,7 @@ def think(sampler, codec, loop, prompts, effort, name, seeds=1, most=6000):
             out.append(dict(id=i, sample=k, status=status, text=text, thinking=answer(raw)[1], tokens=len(seq.tokens)))
         except Exception as e:
             out.append(dict(id=i, sample=k, status=type(e).__name__, text="", tokens=0))
+        print(json.dumps(out[-1], ensure_ascii=False), file=saved, flush=True)
 
     for n, (i, p) in enumerate(prompts.items()):
         ids = codec.tok.encode(codec.template.render(messages=[dict(role="user", content=p)], add_generation_prompt=True, reasoning_effort=effort), add_special_tokens=False).ids
@@ -99,7 +101,7 @@ def think(sampler, codec, loop, prompts, effort, name, seeds=1, most=6000):
                 collect()
     while pending:
         collect()
-    save(RUN / f"{name}.jsonl", out)
+    saved.close()
     loop.log("asked", name=name, status=dict(Counter(r["status"] for r in out)), tokens=sum(r["tokens"] for r in out))
 
 
