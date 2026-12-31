@@ -170,3 +170,32 @@ def answer(raw):
     final = [t for k, t in parts if k == "text"]
     text = final[-1].strip() if final else ""
     return ("" if "<|" in text else text), "\n".join(t for k, t in parts if k == "thinking")
+
+
+def swaps(reply):
+    """The (find, replace) pairs in a reply, an empty list if it says nothing is wrong, None if it is neither."""
+    found = re.findall(r"^FIND:[ ]*(.+?)\n+REPLACE:[ ]*(.*?)(?=\n+FIND:|\Z)", reply.strip(), re.S | re.M)
+    if found:
+        return [(a.strip(), b.strip()) for a, b in found]
+    return [] if reply.strip().rstrip(".") == CLEAN.rstrip(".") else None
+
+
+PLAIN = str.maketrans("\u2018\u2019\u201c\u201d\u00a0", "''\"\" ")
+
+
+def swapped(text, pairs):
+    """The text with every swap that can be placed: its words are there exactly once and no earlier swap touches them. Also how many were placed."""
+    flat, spots = text.translate(PLAIN), []
+    for find, new in pairs:
+        find = find.translate(PLAIN)
+        if flat.count(find) != 1 and len(find) > 2 and find[0] == find[-1] == '"':  # the reply put its own quotes around the words
+            find, new = find[1:-1], new.strip('"\u201c\u201d')
+        a = flat.find(find)
+        b = a + len(find)
+        if find and flat.count(find) == 1 and all(b <= x or a >= y for x, y, _ in spots):
+            if not new and flat[a - 1 : a] == " " and flat[b : b + 1] in tuple(" ,.;:?!\n"):
+                a -= 1  # a removed phrase takes one space with it
+            spots.append((a, b, new))
+    for a, b, new in sorted(spots, reverse=True):
+        text = text[:a] + new + text[b:]
+    return text, len(spots)

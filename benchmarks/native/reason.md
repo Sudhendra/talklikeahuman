@@ -2,7 +2,7 @@
 
 [Why](check.md#result) · [Script](../../scripts/native_reason.py)
 
-**Status, December 31, 2026: the scan missed its rule by one, 7 of 13 Human against 8 needed.** Nothing is trained on these examples. The first round of checks is still running because it is free, but Astra is not judging it. [Scan result](#scan-result).
+**Status, December 31, 2026: the scan missed its rule by one, 7 of 13 Human against 8 needed.** Nothing is trained on these examples. The first round of checks finished for free, 657 of 659, and Astra has not judged it. [Scan result](#scan-result).
 
 ## Do Inkling's fixes show on Pangram?
 
@@ -39,4 +39,4 @@ Pangram's labels for the 13, 39 credits, December 31, 2026:
 - **At least one good text was spoiled this way.** Of the 13, two had scanned 100% Human before the check. One stayed Human. The other came out AI, though it had no error to fix.
 - **EcoSlop could not see it.** All 13 were above its cut, and the six that failed scored slightly higher than the seven that passed.
 
-**Proposed, not yet approved:** let Inkling reason the same way but answer only with a list of exact swaps, or with nothing if the text is right. A script applies the swaps, so no other word can change. Test it for free on the same 60 drafts, then scan the ones that are faithful and above the cut.
+**Approved next, [the swap test](swap.md):** let Inkling reason the same way but answer only with a list of exact swaps, or with nothing if the text is right. A script applies the swaps, so no other word can change. Test it for free on the same 60 drafts, then scan the ones that are faithful and above the cut.

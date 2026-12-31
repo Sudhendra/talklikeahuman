@@ -71,3 +71,18 @@ def test_contrast_loss_rewards_right_words_and_guards_them():
 
     assert loss(-2.0, -2.0) == pytest.approx(0.6931, abs=1e-3)
     assert loss(-1.0, -3.0) < loss(-2.0, -2.0) < loss(-3.0, -5.0)  # the gap grew in both, but in the last the right words fell
+
+
+def test_swaps_change_only_the_words_they_name():
+    text = "She\u2019d call it a trap, really. Some of us would pay. Some would not."
+    reply = 'FIND: She\'d call\nREPLACE: She might call\n\nFIND: , really\nREPLACE:\n\nFIND: Some\nREPLACE: Most\n\nFIND: "would pay"\nREPLACE: "might pay"'
+    pairs = patch.swaps(reply)
+    assert len(pairs) == 4
+    # "Some" is there twice, so that swap is skipped.
+    assert patch.swapped(text, pairs) == ("She might call it a trap. Some of us might pay. Some would not.", 3)
+
+
+def test_swaps_that_overlap_or_say_nothing():
+    assert patch.swapped("one two three", [("one two", "1 2"), ("two three", "2 3")]) == ("1 2 three", 1)
+    assert patch.swapped("cut this word out", [("this word", "")]) == ("cut out", 1)
+    assert patch.swaps("No slips.") == [] and patch.swaps("Here is the corrected text.") is None
