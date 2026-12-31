@@ -2,7 +2,25 @@
 
 [Why](../../reports/review/README.md) · [Runner](../../scripts/race.py) · [Runs on the rented GPU](../../scripts/race_pod.py)
 
-**Status, December 30, 2026: ready, not run.** These rules were written before any rival output existed. Renting a GPU breaks the project's $0 rule, so it waits for the owner's OK.
+**Status, December 30, 2026: rewritten and judged for meaning. Pangram scan of the faithful rewrites is waiting.** The rules below were written before any rival output existed. The owner approved the GPU, up to $8.
+
+## Results so far
+
+Pangram labelled all 40 untouched first-test drafts AI, so no win on them can come from a draft that already passed.
+
+| Contender | Kept meaning, first 40 | Second 40 | All 80 | Clear changes per rewrite | Four-word runs copied |
+|---|---:|---:|---:|---:|---:|
+| Our best copy | 11 | 10 | 21 | 1.7 | 14% |
+| humanizer | 7 | 13 | 20 | 1.4 | 10% |
+| Smaug-Humanizer | 7 | 3 | 10 | 2.2 | 16% |
+| EcoHuman-1 | 3 | 1 | 4 | 3.5 | 4% |
+
+All 240 rival rewrites finished, none empty or cut off, and no judge reading is missing.
+
+- **These are not wins yet.** The first-40 column is the most each contender can win there.
+- **Our own 11** were scanned earlier: 4 scored 100%, 1 scored 99%, 1 was Mixed and 5 were AI. They are in the new scan too, so every contender is read on the same day. The new scan is the one that counts.
+- **The judge may favour us.** Astra wrote the drafts, judged our training pairs and is the judge here. It is also strict: it can fail a rewrite over a small detail. A blind check by another reader is needed before we claim a lead over any rival.
+- **EcoHuman-1 ran in its maker's compact build**, on a smaller card than its maker tested.
 
 ## What it is for
 
