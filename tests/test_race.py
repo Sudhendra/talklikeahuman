@@ -23,7 +23,7 @@ def test_machine_is_deleted_when_the_race_breaks(monkeypatch, tmp_path):
 
     def fake(*args, **kw):
         calls.append(args)
-        if args[:3] == ("runpodctl", "ssh", "info"):
+        if args[:3] == ("runpodctl", "pod", "get"):
             raise subprocess.CalledProcessError(1, "x")
         return "[]"
 

@@ -6,6 +6,7 @@ import argparse
 import json
 import math
 import random
+import socket
 import subprocess
 import time
 from collections import Counter, defaultdict
@@ -61,23 +62,25 @@ def rent(gpus, places):
 def address(pod, tries=36):
     for _ in range(tries):
         try:
-            info = json.loads(sh("runpodctl", "ssh", "info", pod))
+            # "ssh info" can say a running machine is not ready, so read the address and knock on the port instead.
+            info = json.loads(sh("runpodctl", "pod", "get", pod)).get("ssh") or {}
             if info.get("ip") and info.get("port"):
-                return info["ip"], str(info["port"])
-        except (subprocess.CalledProcessError, ValueError):
+                with socket.create_connection((info["ip"], int(info["port"])), timeout=8):
+                    return info["ip"], str(info["port"])
+        except (subprocess.CalledProcessError, ValueError, OSError):
             pass
         time.sleep(10)
     raise RuntimeError("The machine never became reachable")
 
 
-def race(gpus, minutes, places):
+def race(gpus, minutes, places, pod=None):
     """Only draft ids and texts leave this computer. The machine is deleted whatever happens."""
     if (RUN / "done.json").exists():
         raise SystemExit("The race has already been run")
     RUN.mkdir(parents=True, exist_ok=True)
     drafts = [dict(id=d["id"], draft=d["draft"]) for s in SETS for d in read(s)]
     (RUN / "drafts.jsonl").write_text("".join(json.dumps(d, ensure_ascii=False) + "\n" for d in drafts))
-    start, pod = time.time(), rent(gpus, places)
+    start, pod = time.time(), pod or rent(gpus, places)
     print("rented", pod, flush=True)
     try:
         ip, port = address(pod)
@@ -87,14 +90,15 @@ def race(gpus, minutes, places):
             if subprocess.run(["ssh", *opts, "-p", port, there, "mkdir -p /race"], capture_output=True).returncode == 0:
                 break
             time.sleep(6)
-        sh("scp", *opts, "-P", port, "scripts/race_pod.py", str(RUN / "drafts.jsonl"), f"{there}:/race/")
+        sh("scp", *opts, "-P", port, "scripts/race_pod.py", "scripts/race_stop.sh", str(RUN / "drafts.jsonl"), f"{there}:/race/")
         # A second safeguard: the machine deletes itself if this computer goes to sleep.
+        sh("ssh", *opts, "-p", port, there, f"nohup bash /race/race_stop.sh {minutes * 60} >/dev/null 2>&1 </dev/null &")
         go = (
-            f"cd /race && (nohup sh -c 'sleep {minutes * 60}; runpodctl pod delete $RUNPOD_POD_ID || runpodctl remove pod $RUNPOD_POD_ID' >/dev/null 2>&1 &) ; "
-            "nohup sh -c 'pip install -q uv && uv venv -q --python 3.12 v && uv pip install -q --python v/bin/python vllm==0.35.0 hf_transfer "
-            "&& HF_HUB_ENABLE_HF_TRANSFER=1 v/bin/python race_pod.py || echo {} > done.json' > log.txt 2>&1 &"
+            "cd /race && nohup sh -c '(test -x v/bin/python || python3 -m venv v) && v/bin/pip install -q uv "
+            "&& v/bin/uv pip install -q --python v/bin/python vllm==0.35.0 hf_transfer "
+            "&& HF_HUB_ENABLE_HF_TRANSFER=1 v/bin/python race_pod.py || echo {} > done.json' > log.txt 2>&1 </dev/null &"
         )
-        sh("ssh", *opts, "-p", port, there, f"export $(tr '\\0' '\\n' < /proc/1/environ | grep '^RUNPOD_' | xargs); {go}")
+        sh("ssh", *opts, "-p", port, there, go)
         while time.time() - start < minutes * 60:
             time.sleep(20)
             for f in FILES:
@@ -198,6 +202,7 @@ if __name__ == "__main__":
     p.add_argument("action", choices=["raw", "race", "judge", "pack", "score"])
     p.add_argument("--gpus", type=int, default=1)
     p.add_argument("--places", nargs="+", default=["US-NC-2", "US-NC-3", "US-NE-1", "EUR-IS-1", "EU-RO-1"], help="RunPod data centers to try in turn")
+    p.add_argument("--pod", help="use this machine, already rented, and delete it at the end")
     p.add_argument("--minutes", type=int, default=MINUTES)
     args = p.parse_args()
-    dict(raw=raw, race=lambda: race(args.gpus, args.minutes, args.places), judge=judge, pack=pack_scans, score=score)[args.action]()
+    dict(raw=raw, race=lambda: race(args.gpus, args.minutes, args.places, args.pod), judge=judge, pack=pack_scans, score=score)[args.action]()
