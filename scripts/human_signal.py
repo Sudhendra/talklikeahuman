@@ -42,7 +42,7 @@ def build():
     print({g: (sum(r["group"] == g for r in rows), sum(r["human"] for r in rows if r["group"] == g)) for g in dict.fromkeys(r["group"] for r in rows)})
 
 
-def scan():
+def scan(texts=TEXTS, out_path=SCORES):
     """Resumes where it stopped. The maker's own loader and settings, one text at a time."""
     import importlib.util
 
@@ -52,9 +52,9 @@ def scan():
     spec.loader.exec_module(mod)
     mod.mx.set_cache_limit(256 * 2**20)  # Texts differ in length, and MLX otherwise keeps a buffer for each. That filled the memory.
     engine = mod.EcoSlopMLXEngine(RUN / "model")
-    done = {r["code"] for r in read(SCORES)} if SCORES.exists() else set()
-    with SCORES.open("a") as out:
-        for r in read(TEXTS):
+    done = {r["code"] for r in read(out_path)} if out_path.exists() else set()
+    with out_path.open("a") as out:
+        for r in read(texts):
             if r["code"] not in done:
                 got = engine.score_texts([r["text"]], batch_size=1)[0]
                 out.write(json.dumps(dict(got, code=r["code"])) + "\n")
@@ -106,4 +106,7 @@ def report():
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("action", choices=["build", "scan", "report"])
-    dict(build=build, scan=scan, report=report)[p.parse_args().action]()
+    p.add_argument("--texts", type=Path, default=TEXTS)
+    p.add_argument("--scores", type=Path, default=SCORES)
+    args = p.parse_args()
+    dict(build=build, scan=lambda: scan(args.texts, args.scores), report=report)[args.action]()
