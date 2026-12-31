@@ -1,6 +1,6 @@
 # Training examples from real checks
 
-[Why](check.md#result) · [Script](../../scripts/native_reason.py)
+[Why](check.md#result) · Script: `native_reason.py` as of commit 0d4123d, since changed for [the next build](examples.md)
 
 **Status, December 31, 2026: the scan missed its rule by one, 7 of 13 Human against 8 needed.** Nothing is trained on these examples. The first round of checks finished for free, 657 of 659, and Astra has not judged it. [Scan result](#scan-result).
 

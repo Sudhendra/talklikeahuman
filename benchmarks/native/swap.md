@@ -90,4 +90,4 @@ Pangram's labels for the 15, 44 credits, December 31, 2026:
 
 The split at 9 was chosen after seeing the labels, so it needs a fresh test. It does hold in both groups: 21 of 26 and 7 of 11 at 9 or more, 5 of 12 and 1 of 3 below.
 
-**Proposed, not yet approved:** build the training examples only from first tries that score 9.5 or more, a little above the split for safety, then fix them with two swap checks. Scan a random 20 of the real examples, with the same 60% bar: at least 12 Human. This tests the very texts we would train on, and it teaches the model a more human first try, which is now the weak spot.
+**Approved next, [building the examples](examples.md):** build the training examples only from first tries that score 9.5 or more, a little above the split for safety, then fix them with two swap checks. Scan a random 20 of the real examples, with the same 60% bar: at least 12 Human. This tests the very texts we would train on, and it teaches the model a more human first try, which is now the weak spot.

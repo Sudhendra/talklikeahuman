@@ -1,9 +1,10 @@
-"""Training examples in which the untouched Inkling really checks our best copy's rewrites. Rules: benchmarks/native/reason.md
+"""Training examples: our best copy's strongest first tries, fixed by the untouched Inkling with two swap checks. Rules: benchmarks/native/examples.md
 
-run asks for one round of checks in a free Fireworks run, texts prepares EcoSlop, judge uses Astra, report picks one example per draft. Nothing here trains."""
+run does one round of checks in a free Fireworks run, texts prepares EcoSlop, judge uses Astra, report picks one example per draft, pack draws 20 for the owner's scan. Nothing here trains."""
 
 import argparse
 import json
+import random
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -13,12 +14,13 @@ from native_pairs import overlap
 from native_prefer import reading
 from talklikeahuman.core import read, save
 
-RUN, ROUNDS, ENOUGH = Path("runs/reason"), 3, 300
+RUN, ROUNDS, ENOUGH, STRONG, SCAN = Path("runs/examples"), 3, 250, 9.5, 20
+CHECKS = ("one check", "two checks")
 
 
-def tries():
-    """Each training draft's rewrites above the EcoSlop cut, the most human-sounding first."""
-    info, fresh, line = {r["id"]: r for r in read(r1.OUT / "drafts.jsonl")}, r1.fresh(), r1.cut(29)
+def tries(line=STRONG):
+    """Each training draft's rewrites above this EcoSlop score, the most human-sounding first."""
+    info, fresh = {r["id"]: r for r in read(r1.OUT / "drafts.jsonl")}, r1.fresh()
     seen, out = {r["code"]: r["pg41_logit"] for r in read(r1.RUN / "signal-scores.jsonl")}, defaultdict(list)
     for c in sorted(fresh, key=lambda c: (-seen[c], c)):
         d = info[fresh[c]["id"]]
@@ -30,8 +32,16 @@ def tries():
 
 
 def checked():
-    """Every answer so far. A request that failed on the server's side does not count as asked."""
-    return {r["id"]: r for f in sorted(RUN.glob("run*/checks.jsonl")) for r in read(f) if r["status"] in ("ok", "broken")}
+    """Every text after its last check, with both replies. A request that failed on the server's side does not count as asked."""
+    out = {}
+    for run in sorted(p.parent for p in RUN.glob(f"run*/{CHECKS[1]}.jsonl")):
+        rows = [{r["id"]: r for r in read(run / f"{name}.jsonl")} for name in CHECKS]
+        said = [{r["id"]: r for r in read(run / f"{name} replies.jsonl")} for name in CHECKS]
+        for c, r in rows[0].items():
+            last = rows[1].get(c, r)  # a broken first check is not followed by a second
+            if {r["status"], last["status"]} <= {"ok", "broken"}:
+                out[c] = dict(status=last["status"], text=last["text"], replies=[dict(thinking=x[c]["thinking"], swaps=x[c]["text"], tokens=x[c]["tokens"]) for x in said if c in x and x[c]["status"] == "ok"])
+    return out
 
 
 def scores():
@@ -46,6 +56,8 @@ def verdicts():
 
 def run(env):
     """One round: the next untried rewrite of every draft that has no kept example yet."""
+    import native_swap
+
     done, seen, said, line, todo = checked(), scores(), verdicts(), r1.cut(29), {}
     if any(r["status"] == "ok" and (c not in seen or (seen[c] >= line and c not in said)) for c, r in done.items()):
         raise SystemExit("Judge the last round first")
@@ -53,10 +65,13 @@ def run(env):
         if not any(said.get(r["code"]) for r in rows):
             todo |= {r["code"]: r for r in [r for r in rows[:ROUNDS] if r["code"] not in done][:1]}
     print("to check", len(todo), flush=True)
-    probe.RUN = RUN / f"run{len(list(RUN.glob('run*')))}"
+    if not todo:
+        return
+    native_swap.RUN = probe.RUN = RUN / f"run{len(list(RUN.glob('run*')))}"
     with r1.free_run(env, probe.RUN) as (codec, _, loop, _):
-        prompts = {c: probe.SELF.replace("{draft}", r["draft"]).replace("{rewrite}", r["first"]) for c, r in todo.items()}
-        probe.think(loop.sampler("base"), codec, loop, prompts, "low", "checks")
+        base, drafts, now = loop.sampler("base"), {c: r["draft"] for c, r in todo.items()}, {c: r["first"] for c, r in todo.items()}
+        for name in CHECKS:
+            now = native_swap.ask(base, codec, loop, name, now, drafts)
 
 
 def texts():
@@ -81,7 +96,7 @@ def judge(workers):
 def report():
     """One example per draft, the best by EcoSlop, with no kind above its share."""
     got, said, seen = checked(), verdicts(), scores()
-    rows = [dict(r, thinking=got[r["code"]]["thinking"], final=got[r["code"]]["text"], tokens=got[r["code"]]["tokens"], signal=seen[r["code"]]) for v in tries().values() for r in v if said.get(r["code"])]
+    rows = [dict(r, replies=got[r["code"]]["replies"], final=got[r["code"]]["text"], signal=seen[r["code"]]) for v in tries().values() for r in v if said.get(r["code"])]
     best = {}
     for r in sorted(rows, key=lambda r: (-r["signal"], r["code"])):
         best.setdefault(r["id"], r)
@@ -91,13 +106,30 @@ def report():
     print(dict(asked=len(got), finished=len(n), scored=sum(c in seen for c in n), above_cut=sum(seen.get(c, -99) >= r1.cut(29) for c in n), read=len(said), faithful=sum(said.values())))
     if keep:
         mean = lambda f: round(sum(map(f, keep)) / len(keep), 3)
-        print(dict(examples=len(keep), enough=len(keep) >= ENOUGH, copied_first=mean(lambda r: overlap(r["first"], r["draft"])), copied_final=mean(lambda r: overlap(r["final"], r["draft"])), kept_words=mean(lambda r: overlap(r["final"], r["first"])), tokens=mean(lambda r: r["tokens"])), dict(Counter(r["genre"] for r in keep)))
+        print(dict(examples=len(keep), enough=len(keep) >= ENOUGH, copied_first=mean(lambda r: overlap(r["first"], r["draft"])), copied_final=mean(lambda r: overlap(r["final"], r["draft"])), kept_words=mean(lambda r: overlap(r["final"], r["first"])), tokens=mean(lambda r: sum(x["tokens"] for x in r["replies"]))), dict(Counter(r["genre"] for r in keep)))
+
+
+def pack():
+    """A random 20 of the examples for the owner, under neutral codes."""
+    from race import cost
+
+    folder, rows = RUN / "upload", read(RUN / "examples.jsonl")
+    if folder.exists():
+        raise SystemExit(f"{folder} exists; not overwriting")
+    if len(rows) < ENOUGH:
+        raise SystemExit(f"Only {len(rows)} examples; {ENOUGH} are needed")
+    key = {f"e{n:02}": dict(code=r["code"], text=r["final"]) for n, r in enumerate(random.Random(41).sample(rows, SCAN), 1)}
+    folder.mkdir()
+    for c, r in key.items():
+        (folder / f"{c}.txt").write_text(r["text"])
+    (RUN / "key.json").write_text(json.dumps(key, indent=1))
+    print("files", len(key), "estimated credits", sum(cost(r["text"]) for r in key.values()))
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=["run", "texts", "judge", "report"])
+    p.add_argument("action", choices=["run", "texts", "judge", "report", "pack"])
     p.add_argument("--workers", type=int, default=20)
     p.add_argument("--env-file", type=Path)
     args = p.parse_args()
-    dict(run=lambda: run(args.env_file), texts=texts, judge=lambda: judge(args.workers), report=report)[args.action]()
+    dict(run=lambda: run(args.env_file), texts=texts, judge=lambda: judge(args.workers), report=report, pack=pack)[args.action]()
