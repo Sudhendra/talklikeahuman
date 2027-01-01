@@ -199,3 +199,47 @@ def swapped(text, pairs):
     for a, b, new in sorted(spots, reverse=True):
         text = text[:a] + new + text[b:]
     return text, len(spots)
+
+
+# One answer that really checks: first try, reasoning, swaps, the corrected text, a second look, then the final text.
+REAL = dict(voice=1.0, turn=5.0, reason=0.2, slips=1.0, patched=3.0, copied=0.3)
+SWAPS, NOW, AGAIN = "\n\nSwaps:\n", "\n\nCorrected:\n", "\n\nCheck again:\n"
+
+
+def checked(codec, draft, first, replies, final, weights=REAL):
+    """One training row from two real checks. Each reply has the reasoning and the swaps. The swaps have to lead to the final text."""
+    (why, fix), (why2, fix2) = ((r["thinking"].strip(), r["swaps"].strip()) for r in replies)
+    middle = swapped(first, swaps(fix))[0]
+    if swapped(middle, swaps(fix2))[0] != final:
+        raise ValueError("The swaps do not lead to the final text")
+    pieces = [(first, "voice"), (TURN, "turn"), (why, "reason"), (SWAPS, "turn"), (fix, "slips"), (NOW, "turn"), (middle, "copied"), (AGAIN, "turn"), (why2, "reason"), (SWAPS, "turn"), (fix2, "slips")]
+    hidden, ask = "".join(t for t, _ in pieces), instruction(draft)
+    if "<|" in draft + hidden + final:
+        raise ValueError("control token in the text")
+    prompt = render(codec, ask, True, EFFORT)
+    full = render(codec, [*ask, dict(role="assistant", reasoning_content=hidden, content=final)], False, EFFORT)
+    if not full.startswith(prompt) or hidden not in full:
+        raise ValueError("template drift")
+    at, answer = full.index(hidden, len(prompt)), full.rindex(final)
+    marks = [(len(prompt), len(full), 1.0)]
+    for text, kind in pieces:
+        marks.append((at, at + len(text), weights[kind]))
+        if kind == "voice":  # the words that turn out wrong are not taught
+            marks += [(at + a, at + b, 0.0) for a, b in spans(first, [(i, j) for i, j, _, _ in changes(first, final)])]
+        if kind == "copied":
+            marks += [(at + a, at + b, weights["patched"]) for a, b in spans(middle, [(k, m) for _, _, k, m in changes(first, middle)])]
+        at += len(text)
+    marks += [(answer, answer + len(final), weights["copied"])]
+    marks += [(answer + a, answer + b, weights["patched"]) for a, b in spans(final, [(k, m) for _, _, k, m in changes(first, final)])]
+    return weigh(codec, full, len(prompt), marks)
+
+
+def opening(codec, draft, text, weights=REAL):
+    """A human-written text in the place of the first try, and nothing after it. It keeps the voice where the model now writes first."""
+    if "<|" in draft + text:
+        raise ValueError("control token in the text")
+    ask = instruction(draft)
+    prompt = render(codec, ask, True, EFFORT)
+    full = render(codec, [*ask, dict(role="assistant", reasoning_content=text + TURN, content="x")], False, EFFORT)
+    at = full.index(text, len(prompt))
+    return weigh(codec, full[: at + len(text)], len(prompt), [(at, at + len(text), weights["voice"])])

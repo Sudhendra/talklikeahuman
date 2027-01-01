@@ -1,0 +1,45 @@
+{
+  "rows": "74a2c5b1b278209db9207aaa8caeacb237ee69de94eca4c1fd8c54b646a4bb7f",
+  "kinds": {
+    "check": 253,
+    "voice": 253
+  },
+  "weight": {
+    "check": 459478,
+    "voice": 92235
+  },
+  "left_out": {
+    "failed_on_pangram": 8,
+    "too_long": 31
+  },
+  "tokens": 1694644,
+  "steps": 59,
+  "held": "c5418a9d756e06724c605a146a70239943c8e78a99ea99411a8f92721a125700",
+  "train": {
+    "rank": 64,
+    "alpha": 64,
+    "batch": 16,
+    "lr": [
+      5e-05,
+      5e-06
+    ],
+    "passes": 1,
+    "seed": 9,
+    "start": "epoch1",
+    "weights": {
+      "voice": 1.0,
+      "turn": 5.0,
+      "reason": 0.2,
+      "slips": 1.0,
+      "patched": 3.0,
+      "copied": 0.3
+    }
+  },
+  "rules": {
+    "finished": 57,
+    "faithful": 30,
+    "above_cut": 20,
+    "both": 12
+  },
+  "room": 12000
+}

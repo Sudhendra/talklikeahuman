@@ -86,3 +86,28 @@ def test_swaps_that_overlap_or_say_nothing():
     assert patch.swapped("one two three", [("one two", "1 2"), ("two three", "2 3")]) == ("1 2 three", 1)
     assert patch.swapped("cut this word out", [("this word", "")]) == ("cut out", 1)
     assert patch.swaps("No slips.") == [] and patch.swaps("Here is the corrected text.") is None
+
+
+REPLIES = [dict(thinking="Hardly any left is not run out.", swaps="FIND: had run out\nREPLACE: had almost run out"), dict(thinking="All fine now.", swaps="No slips.")]
+
+
+@needs_tokenizer
+def test_checked_row_holds_both_checks_and_weighs_each_part():
+    codec = Codec()
+    item = patch.checked(codec, DRAFT, FIRST, REPLIES, FINAL)
+    whole = codec.tok.decode(list(item.ids), skip_special_tokens=False)
+    order = [whole.index(x) for x in (FIRST, patch.TURN, REPLIES[0]["thinking"], patch.SWAPS, patch.NOW, patch.AGAIN, REPLIES[1]["thinking"])]
+    assert order == sorted(order) and whole.count(FINAL) == 2
+    assert "almost" in text(codec, item, lambda w: w == patch.REAL["patched"])
+    assert "Hardly any left is not run out." in text(codec, item, lambda w: w == patch.REAL["reason"])
+    assert DRAFT not in text(codec, item, bool) and item.weights[-1] == 1.0
+    assert patch.parts(patch.answer(whole)[1])[0] == FIRST
+    with pytest.raises(ValueError):
+        patch.checked(codec, DRAFT, FIRST, REPLIES, FIRST)
+
+
+@needs_tokenizer
+def test_opening_teaches_only_the_text():
+    codec = Codec()
+    assert text(codec, patch.opening(codec, DRAFT, FINAL), bool) == FINAL
+

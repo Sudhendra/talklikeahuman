@@ -118,7 +118,7 @@ def references(loop, steps):
     return [totals(f.result(), flat(b)) if f else [] for f, b in zip(sent, steps, strict=True)]
 
 
-def teach(loop, steps, refs, rates, look=lambda name: None):
+def teach(loop, steps, refs, rates, look=lambda name: None, every=8):
     """Each step adds both parts of the loss, then moves once. The voice and fact parts go through the built-in loss with a weight per word."""
     for n, (batch, ref, rate) in enumerate(zip(steps, refs, rates, strict=True), 1):
         main, items, seen = loop.trainer.forward_backward([t.datum(loop.sdk) for t, _ in batch], "cross_entropy"), flat(batch), {}
@@ -134,11 +134,11 @@ def teach(loop, steps, refs, rates, look=lambda name: None):
         metrics = getattr(main.result(), "metrics", None) or {}
         loop.submit_step(rate).result()
         loop.log("patch", step=n, of=len(steps), lr=rate, loss=metrics.get("loss:sum"), weight=sum(sum(t.weights) for t, _ in batch), pairs=len(items) // 2, **seen)
-        if n % 8 == 0 and n < len(steps):
+        if n % every == 0 and n < len(steps):
             look(f"patch-step{n}")
 
 
-def write(sampler, codec, loop, drafts, name, effort, out, most=3000, temperature=1.0):
+def write(sampler, codec, loop, drafts, name, effort, out, most=3000, temperature=1.0, wait=600):
     """One answer per draft. With thinking on, the first rewrite and the slip list are saved beside it."""
     import fireworks.training.sdk as sdk
 
@@ -150,7 +150,7 @@ def write(sampler, codec, loop, drafts, name, effort, out, most=3000, temperatur
     def collect():
         r, seed, request = pending.popleft()
         try:
-            (seq,) = request.result(timeout=600).sequences
+            (seq,) = request.result(timeout=wait).sequences
             text, hidden = patch.answer(codec.tok.decode(list(seq.tokens), skip_special_tokens=False))
             status = "truncated" if seq.stop_reason != "stop" else "ok" if text else "invalid"
         except Exception as e:
