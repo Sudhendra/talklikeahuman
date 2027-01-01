@@ -2,7 +2,7 @@
 
 [Why](swap.md#scan-result) · [Script](../../scripts/native_reason.py)
 
-**Status, December 31, 2026: 225 examples, 25 short of the 250 needed.** Nothing is scanned or trained yet. [Result](#result-of-the-build).
+**Status, December 31, 2026: 225 examples, 25 short of the 250 needed.** The owner approved topping up from first tries that score 9 or more. Nothing is scanned or trained yet. [Result](#result-of-the-build).
 
 ## Building
 
@@ -44,4 +44,4 @@ After the limit of 15% for each kind of writing, **225 examples** are left. **Th
 - **Nothing more to gain at 9.5.** Only 30 drafts without an example still have an untried first try that strong.
 - **At 9 or more there are 208 drafts,** with 347 untried first tries. In the [older scans](swap.md#scan-result) the split was at 9, and 9.5 was a margin for safety.
 
-**Proposed, not yet approved:** top up from first tries that score 9 or more, with every other rule unchanged. Then draw the 20 for the scan from the full set.
+**Approved by the owner, December 31, 2026:** top up from first tries that score 9 or more. Everything else stays: two swap checks, the EcoSlop cut, two Astra readings, three tries per draft in all, one example per draft, 15% per kind. The 20 for the scan are then drawn from the full set, and at least 12 have to be Human.

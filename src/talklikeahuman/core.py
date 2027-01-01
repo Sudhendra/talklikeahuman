@@ -25,8 +25,12 @@ def digest(value):
 
 
 def read(path):
-    with Path(path).open(encoding="utf8") as f:
-        return [json.loads(line) for line in f if line.strip()]
+    """The rows of a file. A file that iCloud has moved off this Mac can come back short, so that is an error and not an empty list."""
+    size = Path(path).stat().st_size
+    data = Path(path).read_bytes()
+    if len(data) < size:
+        raise OSError(f"{path}: read {len(data)} of {size} bytes")
+    return [json.loads(line) for line in data.decode("utf8").split("\n") if line.strip()]
 
 
 def save(path, rows):

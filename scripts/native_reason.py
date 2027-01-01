@@ -14,7 +14,7 @@ from native_pairs import overlap
 from native_prefer import reading
 from talklikeahuman.core import read, save
 
-RUN, ROUNDS, ENOUGH, STRONG, SCAN = Path("runs/examples"), 3, 250, 9.5, 20
+RUN, ROUNDS, ENOUGH, STRONG, SCAN = Path("runs/examples"), 3, 250, 9.0, 20
 CHECKS = ("one check", "two checks")
 
 

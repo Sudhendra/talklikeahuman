@@ -4,6 +4,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import native_reason as reason
+import pytest
+
+from talklikeahuman.core import read
 
 
 def test_checked_takes_the_last_text_and_skips_server_failures(tmp_path, monkeypatch):
@@ -23,3 +26,12 @@ def test_checked_takes_the_last_text_and_skips_server_failures(tmp_path, monkeyp
     assert set(got) == {"a~0", "b~0"}  # the server failed on the other two, so they are asked again
     assert got["a~0"]["text"] == "second fix" and [r["swaps"] for r in got["a~0"]["replies"]] == ["FIND: x", "No slips."]
     assert got["b~0"]["status"] == "broken"
+
+
+def test_read_refuses_a_file_that_comes_back_short(tmp_path, monkeypatch):
+    path = tmp_path / "rows.jsonl"
+    path.write_text('{"a": "one\u2028line"}\n{"a": 2}\n', encoding="utf8")
+    assert read(path) == [{"a": "one\u2028line"}, {"a": 2}]
+    monkeypatch.setattr(Path, "read_bytes", lambda self: b"")
+    with pytest.raises(OSError):
+        read(path)
