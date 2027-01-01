@@ -2,7 +2,7 @@
 
 [Why](swap.md#scan-result) · [Script](../../scripts/native_reason.py)
 
-**Status, December 31, 2026: 292 examples, and 250 are needed.** A random 20 are packed and waiting for a scan. Nothing is trained yet. [Result](#result-of-the-top-up).
+**Status, January 1, 2027: the scan met its rule, 12 of 20 Human with 12 needed.** The 292 examples may be used for training. [Scan result](#scan-result).
 
 ## Building
 
@@ -57,3 +57,16 @@ After the limit of 15% for each kind of writing, **225 examples** are left. **Th
 After the limit for each kind of writing, **292 examples** are left, one per draft. 61 of them start from a first try that scored between 9 and 9.5. The typical example has 9.5% of its words changed. None come from the held-out drafts. Emails are still thin, with 7, and work texts have 15.
 
 **For the scan,** 20 were drawn at random from the 292, with a fixed seed, and packed under neutral codes. The rule above stands: at least 12 of 20 labelled Human.
+
+## Scan result
+
+Pangram's labels for the 20, 60 credits, January 1, 2027:
+
+| Human | Mixed | AI | Needed |
+|---:|---:|---:|---:|
+| **12** | 6 | 2 | 12 Human |
+
+**Met, with nothing to spare.** About six in ten examples are Human, so about four in ten of the texts we would teach still show. The eight that failed here are left out of the training rows.
+
+- **The EcoSlop split did not hold up.** In the older scans 28 of 37 were Human when the first try scored 9 or more. Here every first try did, and 12 of 20 were. The score does not separate these 20 at all: 3 of 4 between 9 and 9.5, 4 of 8 up to 10.5, 5 of 8 above.
+- **Smaller fixes look a little safer.** In all three scans the Human texts had fewer words changed: 11% against 15%, 9% against 11%, and here 7% against 12%. Over all 48 scanned texts, 15 of 22 with at most 10% changed are Human and 12 of 26 with more. The difference could still be luck.
