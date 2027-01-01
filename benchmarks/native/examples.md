@@ -2,7 +2,7 @@
 
 [Why](swap.md#scan-result) · [Script](../../scripts/native_reason.py)
 
-**Status, December 31, 2026: 225 examples, 25 short of the 250 needed.** The owner approved topping up from first tries that score 9 or more. Nothing is scanned or trained yet. [Result](#result-of-the-build).
+**Status, December 31, 2026: 292 examples, and 250 are needed.** A random 20 are packed and waiting for a scan. Nothing is trained yet. [Result](#result-of-the-top-up).
 
 ## Building
 
@@ -45,3 +45,15 @@ After the limit of 15% for each kind of writing, **225 examples** are left. **Th
 - **At 9 or more there are 208 drafts,** with 347 untried first tries. In the [older scans](swap.md#scan-result) the split was at 9, and 9.5 was a margin for safety.
 
 **Approved by the owner, December 31, 2026:** top up from first tries that score 9 or more. Everything else stays: two swap checks, the EcoSlop cut, two Astra readings, three tries per draft in all, one example per draft, 15% per kind. The 20 for the scan are then drawn from the full set, and at least 12 have to be Human.
+
+## Result of the top-up
+
+| | First tries checked | Read by Astra | Faithful twice |
+|---|---:|---:|---:|
+| First build, 9.5 or more | 643 | 573 | 240 |
+| Top-up, 9 or more | 192 | 146 | 70 |
+| **Total** | **835** | **719** | **310** |
+
+After the limit for each kind of writing, **292 examples** are left, one per draft. 61 of them start from a first try that scored between 9 and 9.5. The typical example has 9.5% of its words changed. None come from the held-out drafts. Emails are still thin, with 7, and work texts have 15.
+
+**For the scan,** 20 were drawn at random from the 292, with a fixed seed, and packed under neutral codes. The rule above stands: at least 12 of 20 labelled Human.
