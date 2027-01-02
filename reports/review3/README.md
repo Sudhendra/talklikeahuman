@@ -2,7 +2,7 @@
 
 January 2, 2027 · [First review](../review/README.md) · [Second review](../review2/README.md) · [First one-model run](../../benchmarks/native/one.md) · [Second one-model run](../../benchmarks/native/voice.md) · [Final benchmark](../../benchmarks/final/README.md)
 
-**Status: a plan for the owner to approve. Nothing was trained, scanned or paid for to write it.** It uses all 615 Pangram labels we hold, 3,141 saved Astra readings, every run so far, one free Fireworks session without updates, four web research passes, and a hostile review by a fresh reader that changed the plan.
+**Status: approved January 2, 2027. The [first scan](../../benchmarks/native/voice.md#scan-result) is done: 6 of 24 first tries and 3 of 24 final answers were Human, so the next training starts again from the best copy. Nothing was trained, scanned or paid for to write the plan below.** It uses all 615 Pangram labels we hold, 3,141 saved Astra readings, every run so far, one free Fireworks session without updates, four web research passes, and a hostile review by a fresh reader that changed the plan.
 
 ## Answer
 

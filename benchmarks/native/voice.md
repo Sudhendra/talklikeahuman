@@ -72,3 +72,18 @@ Two consequences:
 ## What could still give a big step
 
 With eight tries on each training draft, at least one clears the cut on 70% of the drafts, against 33% with a single try. Four tries give 58%. Letting the system write several first tries and keep the one EcoSlop ranks highest would double what reaches the checker. It still gives one text per draft, but it is no longer a one-pass rewriter and it needs EcoSlop, for noncommercial research with credit to [EcoGPT](https://ecogpt.com), when it runs. That changes the direction of the project, so the owner decides.
+
+## Scan result
+
+On January 2, 2027 the owner scanned 24 random drafts whose final answer was faithful, each as a pair: the hidden first try and the final answer. 48 files, 144 credits, 789 left. The rule was fixed beforehand in the [third review](../../reports/review3/README.md).
+
+| | Human | Mixed | AI | Predicted Human |
+|---|---:|---:|---:|---:|
+| First tries | **6** | 2 | 16 | 9.5 |
+| Final answers | **3** | 2 | 19 | 6.3 |
+
+- **The rule says: start again from the best copy.** That was set for 12 or fewer Human first tries.
+- **The fixes cost a little, the first tries cost most.** Three first tries lost the Human label after the fix and none gained it. 18 of 24 had missed before any fix.
+- **Lost voice is likely, not proven.** For drafts of the same kinds, the labels we hold for the best copy predict about 10 Human. Six or fewer would happen by luck about 9% of the time. These drafts were also picked for a faithful final answer, which favours texts that stay close to the draft.
+- **EcoSlop was no help again.** None of the 8 scanned texts above its cut was Human, and 9 of the 40 below it were.
+- **Copying points the same way as before, looked at after the scan.** Across 187 one-shot rewrites with a label, 33 of 43 that copy under 10% are Human, 33 of 61 at 10% to 15%, and 29 of 83 above that. Kind of writing explains part of this.
