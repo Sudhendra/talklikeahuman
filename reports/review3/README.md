@@ -93,6 +93,7 @@ One model, one request, one answer. It writes, checks and fixes in hidden thinki
 
 - **Astra can point.** On 60 rewrites it quoted the exact wrong words for 169 of 169 clear mistakes, and its verdict matched our two-vote label on 56.
 - **Speed is enough, not generous.** Nine batches sent together were scored in 52 to 75 seconds. 96 fixes took 12 minutes to write and Astra read 119 texts in 97 seconds. I expect about 15 minutes per update, so 60 updates take about 15 hours.
+- **Writing can be much faster, tested after approval.** The library sends only 8 requests at once unless told otherwise. In one free session without training, 8 at once wrote 381 and 551 tokens a second and 32 at once wrote 2,236, with nothing refused. 96 at once was refused five times, cut itself back to 4 and averaged 325. At the 32 rate an update would take about 6 minutes instead of 11 to 15, so 60 updates would take about 6 hours. The 32 setting ran for only 23 seconds, so a longer job still has to show that it holds.
 - **Astra's weekly plan is at 3%.** 60 updates need about 7,700 readings, which I estimate at 20% of it. Our own stop stays at 85%.
 
 ## What each part is worth
