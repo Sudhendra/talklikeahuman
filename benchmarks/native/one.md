@@ -2,7 +2,7 @@
 
 [Where the examples come from](examples.md) · [The run that only imitated a check](patch.md#result) · [Script](../../scripts/native_one.py) · [Settings](one.json)
 
-**Status, January 1, 2027: rules and settings locked, not trained yet.** Free on Fireworks.
+**Status, January 1, 2027: trained, two of four rules missed.** One model now really checks and fixes its own work, but it sounds less human than our best copy. It does not go on to the 40 new drafts. [Result](#result). Free on Fireworks.
 
 ## Why
 
@@ -31,3 +31,34 @@ The 60 held-out drafts, one answer each, no retries. Astra judges with two votes
 Every 16 updates the run saves a copy and writes ten answers, only to see whether the check appears. If none of the ten has a swap after 32 updates, it stops. These answers are not judged and choose nothing.
 
 **What to expect.** About six in ten of the examples are Human on Pangram, so meeting these rules would still leave us well short of 18 wins of 40. It would give us one model to improve instead of two. The 60 drafts have been used for choosing many times, so this is development only.
+
+## Result
+
+59 updates, January 1, 2027, free. The 60 held-out drafts, one answer each. Astra judged meaning with two votes to pass.
+
+| Rule | Needed | Got | |
+|---|---:|---:|---|
+| Answers finish | 57 | 58 | met |
+| Faithful | 30 | 34 | met |
+| Above the EcoSlop cut | 20 | 13 | **missed** |
+| Both | 12 | 6 | **missed** |
+
+| | Finished | Faithful | Above the cut | Both | Wording copied |
+|---|---:|---:|---:|---:|---:|
+| Our best copy's first tries | 60 | 5 | 25 | 4 | 15% |
+| This model's hidden first tries | 57 | 8 | 19 | 1 | 19% |
+| **This model's final texts** | **58** | **34** | **13** | **6** | **28%** |
+| Two models, two checks | 58 | 38 | 22 | 15 | |
+
+**What worked: the check is real.** The model's own fixes made 25 unfaithful first tries faithful and broke none, with about 6.5% of the words changed. The last trained copy only imitated a check. This comes close to the untouched Inkling's 38.
+
+**What failed: the voice.**
+
+- **The first tries got weaker:** 19 above the cut, against 25 for the copy we started from. On these 60 drafts alone that could be luck: 10 drafts only the old copy got above the cut, 5 only the new one (p = 0.30). But all three runs that trained our best copy further ended with fewer texts above the cut and more copied wording.
+- **The fixes cost more:** 6 texts fell below the cut and none rose above it. Copied wording went from 19% to 28%, so the model often fixes a slip by putting the draft's own words back.
+
+The training texts themselves do not explain the copying: the first tries we taught share 13% of their wording with the draft and the human-written ones 9%. Corrected words counted three times in training, and those are mostly the draft's words. That is a likely cause, not a tested one.
+
+EcoSlop is not Pangram, and nothing here was scanned.
+
+**What this points to,** by the rule written before the run: more voice, not more checking. Our best copy has already written 1,027 unused rewrites of 420 training drafts that score 9 or more and copy at most 15%. They could protect the voice in the next run, with less weight on the corrected words.

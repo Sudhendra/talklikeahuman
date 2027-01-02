@@ -10,6 +10,8 @@ import sys
 from pathlib import Path
 
 RUN = Path("runs/ecoslop")
+COPY = Path.home() / ".cache/talklikeahuman/ecoslop-model"  # the same files outside iCloud, which empties the ones in the project
+MODEL = COPY if COPY.exists() else RUN / "model"
 TEXTS, SCORES, MAIN = RUN / "texts.jsonl", RUN / "scores.jsonl", "hard"
 NEED = 0.75
 
@@ -46,12 +48,12 @@ def scan(texts=TEXTS, out_path=SCORES):
     """Resumes where it stopped. The maker's own loader and settings, one text at a time."""
     import importlib.util
 
-    spec = importlib.util.spec_from_file_location("ecoslop_mlx", RUN / "model/ecoslop_mlx.py")
+    spec = importlib.util.spec_from_file_location("ecoslop_mlx", MODEL / "ecoslop_mlx.py")
     mod = importlib.util.module_from_spec(spec)
     sys.modules["ecoslop_mlx"] = mod
     spec.loader.exec_module(mod)
     mod.mx.set_cache_limit(256 * 2**20)  # Texts differ in length, and MLX otherwise keeps a buffer for each. That filled the memory.
-    engine = mod.EcoSlopMLXEngine(RUN / "model")
+    engine = mod.EcoSlopMLXEngine(MODEL)
     done = {r["code"] for r in read(out_path)} if out_path.exists() else set()
     with out_path.open("a") as out:
         for r in read(texts):
