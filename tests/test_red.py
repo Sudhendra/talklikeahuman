@@ -27,10 +27,10 @@ def test_place_ignores_quote_style_and_case():
 
 def test_costs_keep_mistakes_and_copying_apart():
     text = "The clinic opens at 9 on Sunday. Take a pen."
-    found = red.costs(text, DRAFT, [dict(size="clear", rewrite="Sunday", spot="on Sunday"), dict(size="clear", rewrite="nothing", spot="Take a pen"), dict(size="slight", rewrite="x", spot="Take")])
+    found = red.costs(text, DRAFT, [dict(size="clear", rewrite="Sunday", spot="on Sunday"), dict(size="clear", rewrite="nothing", spot="Take a pen"), dict(size="slight", rewrite="x", spot="Take")], 20)
     assert found[0] == (1.0, [red.place(text, "on Sunday")])
     assert found[1] == (1.0, [])
-    assert found[2][0] == pytest.approx(red.RATE * (red.MOST - red.FREE))
+    assert found[2][0] == pytest.approx(20 * (red.lifted(text, DRAFT)[0] - red.FREE))
     assert len(found) == 3
 
 
@@ -49,3 +49,15 @@ def test_a_broken_try_is_the_worst():
     a, b = red.rewards([dict(size=2, offsets=tokens, found=[(1.0, [(0, 4)])] * 3), dict(size=2, offsets=tokens, found=None)])
     assert sum(b) < sum(a)
     assert red.broken("", DRAFT) and red.broken("Too short.", DRAFT) and not red.broken(DRAFT, DRAFT)
+
+
+def test_more_copying_always_costs_more():
+    draft = "we sat near the old stove while rain came down hard and nobody wanted to walk home before the soup was done"
+    words = draft.split()  # no names, which are free and would lower the share again
+    cost = [red.costs(" ".join(words[:n]) + " then some other things happened later that evening", draft, [], 20)[0][0] for n in (6, 11, 16, 21)]
+    assert cost == sorted(cost) and len(set(cost)) == 4
+
+
+def test_the_price_steers_to_the_goal():
+    assert red.reprice(20, 0.14) == 25 and red.reprice(20, 0.07) == 16 and red.reprice(20, 0.09) == 20
+    assert red.reprice(79, 0.5) == red.HIGH and red.reprice(10.5, 0.0) == red.LOW

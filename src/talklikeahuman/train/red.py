@@ -8,7 +8,8 @@ from .patch import PLAIN
 
 WORD = re.compile(r"[a-z0-9']+")
 QUOTE = re.compile(r"[\u201c\"][^\u201d\"]{0,400}[\u201d\"]")
-FREE, MOST, RATE = 0.05, 0.20, 10.0  # ten points of copying cost as much as one mistake, counted between these two shares
+FREE = 0.05  # this much copying costs nothing. Above it every point costs the same, without an upper limit: the first run had one and learned to copy past it
+GOAL, NEAR, STEP, LOW, HIGH = 0.09, 0.01, 1.25, 10.0, 80.0  # the share of copying we steer to, and how the price moves
 SHORT, LONG = 0.6, 1.6  # a try outside this share of the draft's length is broken
 
 
@@ -51,7 +52,12 @@ def place(text, spot):
     return None
 
 
-def costs(text, draft, differences):
+def reprice(price, copied):
+    """The price of copying for the next update, in mistakes per whole text copied. It rises while the writer copies more than the goal and falls when it copies less."""
+    return min(HIGH, price * STEP) if copied > GOAL + NEAR else max(LOW, price / STEP) if copied < GOAL - NEAR else price
+
+
+def costs(text, draft, differences, price):
     """(cost, places) for every clear mistake and for copying. No places means the whole try shares it: something was left out, or the words were not found."""
     out = []
     for d in differences:
@@ -61,7 +67,7 @@ def costs(text, draft, differences):
             out.append((1.0, [spot] if spot else []))
     share, where = lifted(text, draft)
     if share > FREE:
-        out.append((RATE * (min(share, MOST) - FREE), where))
+        out.append((price * (share - FREE), where))
     return out
 
 

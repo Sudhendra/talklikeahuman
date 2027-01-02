@@ -19,8 +19,8 @@ from native_tighten import guard
 from talklikeahuman.core import read
 from talklikeahuman.train import red
 
-RUN = Path("runs/red")
-SET = dict(drafts=24, tries=4, updates=60, lr=3e-5, warm=3, seed=11, start="epoch1", window=32, most=1200, look=10)
+RUN = Path("runs/red2")  # runs/red is the first run, which had an upper limit on the cost of copying
+SET = dict(drafts=24, tries=4, updates=60, lr=3e-5, warm=3, seed=11, start="epoch1", window=32, most=1200, look=10, price=20.0)
 POINT = JUDGE.rstrip().replace('"clear" or "slight"}]', '"clear" or "slight", "spot": S}]') + (
     "\nS is the shortest run of words that has to change for the claim to be right, copied from the rewrite character for character, so that it "
     "can be found by exact search. For something lost, S is the last three to six words of the rewrite before the place where it belongs. Never paraphrase in S.\n\n"
@@ -108,17 +108,19 @@ def counted(texts, notes):
     """The numbers we watch, over the texts that were read."""
     rows = [(t["text"], t["draft"], sum(d["size"] == "clear" for d in notes[c]["differences"]), notes[c]["faithful"]) for c, t in texts.items() if c in notes]
     mean = lambda v: round(sum(v) / max(1, len(rows)), 3)
+    pairs = lambda t: [*zip(w := [x for x, *_ in red.pieces(t.translate(red.PLAIN))], w[1:])]
+    close = lambda t, d: len([p for p in pairs(t) if p in set(pairs(d))]) / max(1, len(pairs(t)))
     first = Counter(" ".join(t.lower().split()[:3]) for t, *_ in rows)
-    return dict(read=len(rows), mistakes=mean([m for *_, m, _ in rows]), faithful=sum(f for *_, f in rows), near=sum(m <= 1 for *_, m, _ in rows), copied=mean([overlap(t, d) for t, d, *_ in rows]), length=mean([len(t.split()) / len(d.split()) for t, d, *_ in rows]), same_start=first.most_common(1)[0][1] if first else 0)
+    return dict(read=len(rows), mistakes=mean([m for *_, m, _ in rows]), faithful=sum(f for *_, f in rows), near=sum(m <= 1 for *_, m, _ in rows), both=sum(f and overlap(t, d) <= 0.12 for t, d, _, f in rows), copied=mean([overlap(t, d) for t, d, *_ in rows]), two_word=mean([close(t, d) for t, d, *_ in rows]), length=mean([len(t.split()) / len(d.split()) for t, d, *_ in rows]), same_start=first.most_common(1)[0][1] if first else 0)
 
 
-def lesson(codec, tries, notes):
+def lesson(codec, tries, notes, price):
     """One item per try: its tokens with a reward for each. Groups with fewer than two read tries teach nothing."""
     groups, out = defaultdict(list), []
     for c, t in tries.items():
         bad = red.broken(t["text"], t["draft"])
         if bad or c in notes:
-            found = None if bad else red.costs(t["text"], t["draft"], notes[c]["differences"])
+            found = None if bad else red.costs(t["text"], t["draft"], notes[c]["differences"], price)
             groups[c.rsplit("~", 1)[0]].append(dict(t, code=c, size=len(t["tokens"]), offsets={} if bad else places(codec, t["tokens"], t["text"]), found=found))
     for group in groups.values():
         if len(group) > 1:
@@ -168,7 +170,7 @@ def drift(got, items):
     return round(float(np.concatenate(gaps).mean()), 4)
 
 
-def one(loop, codec, pen, n, rows, rate, workers, folder):
+def one(loop, codec, pen, n, rows, rate, price, workers, folder):
     """Write, read, mark, learn."""
     clock, spent = time.time(), {}
 
@@ -182,12 +184,14 @@ def one(loop, codec, pen, n, rows, rate, workers, folder):
     fine = {c: t for c, t in tries.items() if not red.broken(t["text"], t["draft"])}
     notes = read_all("red", fine, workers)
     lap("read")
-    items = lesson(codec, tries, notes)
+    items = lesson(codec, tries, notes, price)
     got = update(loop, items, rate)
     lap("learn")
     (folder / f"step{n:02}.json").write_text(json.dumps({c: dict(text=t["text"], note=notes.get(c)) for c, t in tries.items()}, ensure_ascii=False))
-    loop.log("update", step=n, lr=rate, learned=len(items), broken=len(tries) - len(fine), lost=lost, **counted(fine, notes), drift=drift(got, items), seconds=spent, window=pen.deployment_sampler.concurrency_controller.window_size)
-    return items
+    seen = counted(fine, notes)
+    after = red.reprice(price, seen["copied"])
+    loop.log("update", step=n, lr=rate, price=price, next_price=after, learned=len(items), broken=len(tries) - len(fine), lost=lost, **seen, drift=drift(got, items), seconds=spent, window=pen.deployment_sampler.concurrency_controller.window_size)
+    return items, after
 
 
 def look(loop, codec, pen, n, workers, folder):
@@ -223,9 +227,11 @@ def train(env, workers):
     seen = events()
     saved = {int(e["name"][1:]): e["path"] for e in seen if e["event"] == "state" and e["name"][0] == "w"}
     looks = {e["step"]: e for e in seen if e["event"] == "look"}
+    done = {e["step"]: e for e in seen if e["event"] == "update"}
     if any(e["event"] == "stopped" for e in seen):
         raise SystemExit("This run was stopped by its rules")
     n, rows = max(saved, default=0), order()
+    price = done[n]["next_price"] if n else SET["price"]
     out = RUN / f"run{len(list(RUN.glob('run*')))}"
     with r1.free_run(env, out) as (codec, trainer, loop, _):
         trainer.load_state(saved.get(n) or native_train.saved(SET["start"])[0]).result()
@@ -243,7 +249,7 @@ def train(env, workers):
                 return
             guard()
             n += 1
-            one(loop, codec, pen, n, rows[(n - 1) * SET["drafts"] : n * SET["drafts"]], SET["lr"] * min(1, n / SET["warm"]), workers, out)
+            _, price = one(loop, codec, pen, n, rows[(n - 1) * SET["drafts"] : n * SET["drafts"]], SET["lr"] * min(1, n / SET["warm"]), price, workers, out)
 
 
 def trial(env, workers):
@@ -254,7 +260,7 @@ def trial(env, workers):
         rows = order()[-16:]
         for n in (1, 2):
             pen = sampler(loop, f"t{n}")
-            items = one(loop, codec, pen, n, rows[8 * n - 8 : 8 * n], SET["lr"], workers, out)
+            items, _ = one(loop, codec, pen, n, rows[8 * n - 8 : 8 * n], SET["lr"], SET["price"], workers, out)
             after = [x for part in packs(items) for x in trainer.forward([datum(loop.sdk, t) for t in part], "ppo").result().loss_fn_outputs]
             moved = dict(blamed=[], credited=[])
             for o, t in zip(after, items, strict=True):
