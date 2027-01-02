@@ -2,7 +2,7 @@
 
 January 2, 2027 · [First review](../review/README.md) · [Second review](../review2/README.md) · [First one-model run](../../benchmarks/native/one.md) · [Second one-model run](../../benchmarks/native/voice.md) · [Final benchmark](../../benchmarks/final/README.md)
 
-**Status: approved January 2, 2027, then scanned, then revised the same day.** The [first scan](../../benchmarks/native/voice.md#scan-result) came back worse than predicted, so the answer, the value table, the plan, the credits and the odds below are new. The owner has not approved the revision yet. Nothing has been trained. The evidence sections are as first written, except where they say otherwise.
+**Status: approved January 2, 2027, then scanned, then revised the same day.** The [first scan](../../benchmarks/native/voice.md#scan-result) came back worse than predicted, so the answer, the value table, the plan, the credits and the odds below are new. The owner approved the revision the same day, with the [writer run](../../benchmarks/native/red.md) as its first step. The evidence sections are as first written, except where they say otherwise.
 
 ## Answer
 
