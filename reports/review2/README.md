@@ -82,7 +82,7 @@ loss =  voice    cross-entropy on the first rewrite, skipping its wrong words
 
 - **Nobody has solved this.** Under our rules the rivals won 1, 2 and 4 of 40. Abacus tested three small open models on 100 drafts: 12% to 16% were human and faithful.
 - **EcoHuman-1 uses gates, not a blended score.** A rewrite is rewarded only if it passes the detector and the facts. Its last reinforcement step did not improve the joint result: 70.0% before, 66.7% after, on 30 texts.
-- **Blended scores get gamed.** In [StealthRL](https://arxiv.org/abs/2602.08934) similarity stayed at 0.90 while the stricter meaning score fell to 0.32, against 0.97 for a plain paraphrase.
+- **Blended scores get gamed.** In [StealthRL](https://arxiv.org/abs/2602.08934) computed similarity stayed at 0.90 while judged similarity fell to 2.64 of 5, against 4.06 for a plain paraphrase. (Corrected January 2, 2027: we had quoted a score that is not in the paper.)
 - **Reinforcement learning comes last.** At a 5% win rate, only about a third of groups of eight contain a single winner to learn from.
 - **Pangram 4.2 is harder on our drafter.** It misses 2.2% of Astra's text, down from 7.1% in 4.1.
 

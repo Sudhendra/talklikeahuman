@@ -47,7 +47,7 @@ For each draft, sample eight rewrites and score each one:
 | **Meaning changed** | Leave out | Push down |
 
 - **"Leave out" matters.** [Palmer](https://github.com/kbdevs/research/tree/HEAD/papers/humanizer-detection-coevolution) reports a 24-point gain in detector pass rate from never punishing a rewrite that sounded human.
-- **Meaning is a gate, not a bonus.** [StealthRL](https://arxiv.org/abs/2602.08934) added a small similarity bonus. Similarity stayed high while two-way entailment fell from about 0.97 to 0.32.
+- **Meaning is a gate, not a bonus.** [StealthRL](https://arxiv.org/abs/2602.08934) added a small similarity bonus. Judged similarity fell to 2.64 of 5, against 4.06 for a plain paraphrase. (Corrected January 2, 2027: we had quoted an entailment score that is not in the paper.)
 - **Anchor to people.** Mix human-target training batches into every update. The Fireworks docs describe no penalty for drifting from a reference model, and this does the same job.
 - **Keep temperature at 1.0.** At 0.45 our own samples were easier to detect.
 

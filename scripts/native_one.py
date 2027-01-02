@@ -130,12 +130,32 @@ def report(out):
     print("the rules of this run", {k: (got[k], v, got[k] >= v) for k, v in RULES.items()})
 
 
+def pack(count=24, seed=43):
+    """Random drafts with a faithful final answer, for the owner to scan: the hidden first try and the final text of each, mixed under neutral codes."""
+    from race import cost
+
+    folder, out = RUN / "upload", RUN / "train"
+    if folder.exists():
+        raise SystemExit(f"{folder} exists; not overwriting")
+    (texts, _), votes = old.answers(out), json.loads((out / "votes.json").read_text())
+    good = sorted(c[:-2] for c in texts if c.endswith("~1") and c[:-2] + "~2" in texts and sum(bool(v and v["faithful"]) for v in votes[c]) >= 2)
+    draw = random.Random(seed)
+    codes = [i + part for i in draw.sample(good, count) for part in ("~1", "~2")]
+    key = {f"v{n:02}": dict(code=c, text=texts[c]["rewrite"]) for n, c in enumerate(draw.sample(codes, len(codes)), 1)}
+    folder.mkdir()
+    for c, r in key.items():
+        (folder / f"{c}.txt").write_text(r["text"])
+    (RUN / "key.json").write_text(json.dumps(key, indent=1))
+    same = sum(texts[i[:-2] + "~1"]["rewrite"] == texts[i[:-2] + "~2"]["rewrite"] for i in codes) // 2
+    print("drafts with a faithful answer", len(good), "files", len(key), "pairs with no change", same, "estimated credits", sum(cost(r["text"]) for r in key.values()))
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=["prepare", "trial", "train", "judge", "report"])
+    p.add_argument("action", choices=["prepare", "trial", "train", "judge", "report", "pack"])
     p.add_argument("--name", choices=["one", "voice"], default="one")
     p.add_argument("--workers", type=int, default=20)
     p.add_argument("--env-file", type=Path)
     args = p.parse_args()
     use(args.name)
-    dict(prepare=prepare, trial=lambda: trial(args.env_file), train=lambda: train(args.env_file), judge=lambda: old.judge(RUN / "train", args.workers), report=lambda: report(RUN / "train"))[args.action]()
+    dict(prepare=prepare, trial=lambda: trial(args.env_file), train=lambda: train(args.env_file), judge=lambda: old.judge(RUN / "train", args.workers), report=lambda: report(RUN / "train"), pack=pack)[args.action]()
