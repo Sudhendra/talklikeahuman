@@ -4,18 +4,18 @@ A cost sits on the words that caused it. Everything else shares a small credit, 
 Words that are never marked would be free, and the second run learned to fill its texts with commas and padding. So every token also pays for
 how much likelier it has become than it was for the copy we started from, and a text pays for running long."""
 
-import math
 import re
 
 from .patch import PLAIN
 
 WORD = re.compile(r"[a-z0-9']+")
 QUOTE = re.compile(r"[\u201c\"][^\u201d\"]{0,400}[\u201d\"]")
-FREE = 0.05  # this much copying costs nothing. Above it every point costs the same, without an upper limit: the first run had one and learned to copy past it
-GOAL, PRICE, WIDTH, LOW, HIGH = 0.08, 25.0, 0.05, 10.0, 80.0  # the price at this share of copying, and how many points more make it 2.7 times as high
+FREE = 0.15  # as much copying as our best copy does costs nothing. Our scan of 36 gave no sign that copying less than that sounds more human
+PRICE = 25.0  # above it, mistakes per whole text copied, without an upper limit: the first run had one and learned to copy past it. It never moves: in the third run it did, and drowned out the mistakes
 SHORT, LONG = 0.6, 1.6  # a try outside this share of the draft's length is broken
 ROOM, PAD = 1.10, 5.0  # a text may run this much longer than the draft. Beyond that, each tenth of the draft's length costs half a mistake
-PULL, FAR = 0.01, 10.0  # cost of one unit of log-probability gained over the starting copy, and the most units that count for one token
+GUESS, LINE, DULL = 0.5, 0.42, 10.0  # a word is easy if the untrained model gives it over 61%. With fewer than 42% hard words, each missing 10 points cost one mistake
+PULL, FAR = 0.02, 10.0  # cost of one unit of log-probability gained over the starting copy, and the most units that count for one token
 
 
 def pieces(text):
@@ -57,10 +57,15 @@ def place(text, spot):
     return None
 
 
-def reprice(copied):
-    """The price of copying for the next update, in mistakes per whole text copied. Only the last batch counts. The third run added to the price for as long as
-    copying was high, so it came too late and went too far both ways, and at its top it drowned out the mistakes."""
-    return min(HIGH, max(LOW, PRICE * math.exp((copied - GOAL) / WIDTH)))
+def hard(raw):
+    """The share of words that the untrained model does not see coming. On 406 scanned rewrites it ranks a Human text above another 69% of the time, and copying adds nothing to it."""
+    return sum(x < -GUESS for x in raw) / max(1, len(raw))
+
+
+def dull(raw):
+    """What an easily guessed text costs, shared by all its words. Nothing above the line: past it the labels hardly improve, and chasing surprise would reward odd writing."""
+    short = LINE - hard(raw)
+    return [(DULL * short, [])] if short > 0 else []
 
 
 def choppy(text):
@@ -69,7 +74,7 @@ def choppy(text):
     return sum(len(re.findall(r"[.!?]+[\"'\u2019\u201d)]*(?:\s|$)", p)) <= 1 for p in parts) / max(1, len(parts))
 
 
-def costs(text, draft, differences, price):
+def costs(text, draft, differences):
     """(cost, places) for every clear mistake and for copying. No places means the whole try shares it: something was left out, or the words were not found."""
     out = []
     for d in differences:
@@ -79,7 +84,7 @@ def costs(text, draft, differences, price):
             out.append((1.0, [spot] if spot else []))
     share, where = lifted(text, draft)
     if share > FREE:
-        out.append((price * (share - FREE), where))
+        out.append((PRICE * (share - FREE), where))
     extra = len(text.split()) / max(1, len(draft.split())) - ROOM
     if extra > 0:
         out.append((PAD * extra, []))

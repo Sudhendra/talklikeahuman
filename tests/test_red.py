@@ -27,10 +27,10 @@ def test_place_ignores_quote_style_and_case():
 
 def test_costs_keep_mistakes_and_copying_apart():
     text = "The clinic opens at 9 on Sunday. Take a pen."
-    found = red.costs(text, DRAFT, [dict(size="clear", rewrite="Sunday", spot="on Sunday"), dict(size="clear", rewrite="nothing", spot="Take a pen"), dict(size="slight", rewrite="x", spot="Take")], 20)
+    found = red.costs(text, DRAFT, [dict(size="clear", rewrite="Sunday", spot="on Sunday"), dict(size="clear", rewrite="nothing", spot="Take a pen"), dict(size="slight", rewrite="x", spot="Take")])
     assert found[0] == (1.0, [red.place(text, "on Sunday")])
     assert found[1] == (1.0, [])
-    assert found[2][0] == pytest.approx(20 * (red.lifted(text, DRAFT)[0] - red.FREE))
+    assert found[2][0] == pytest.approx(red.PRICE * (red.lifted(text, DRAFT)[0] - red.FREE))
     assert len(found) == 3
 
 
@@ -54,13 +54,8 @@ def test_a_broken_try_is_the_worst():
 def test_more_copying_always_costs_more():
     draft = "we sat near the old stove while rain came down hard and nobody wanted to walk home before the soup was done"
     words = draft.split()  # no names, which are free and would lower the share again
-    cost = [red.costs(" ".join(words[:n]) + " then some other things happened later that evening", draft, [], 20)[0][0] for n in (6, 11, 16, 21)]
+    cost = [red.costs(" ".join(words[:n]) + " then some other things happened later that evening", draft, [])[0][0] for n in (6, 11, 16, 21)]
     assert cost == sorted(cost) and len(set(cost)) == 4
-
-
-def test_the_price_steers_to_the_goal():
-    assert red.reprice(red.GOAL) == red.PRICE and red.reprice(0.07) < red.PRICE < red.reprice(0.10) < red.reprice(0.12)
-    assert red.reprice(0.5) == red.HIGH and red.reprice(0.0) == red.LOW
 
 
 def test_one_sentence_paragraphs_are_counted():
@@ -80,7 +75,14 @@ def test_a_word_the_starting_copy_found_unlikely_is_blamed():
 def test_padding_costs_and_normal_length_does_not():
     draft = "one two three four five six seven eight nine ten " * 10
     words = ["word"] * 200
-    assert red.costs(" ".join(words[:110]), draft, [], 20) == []
-    ((cost, where),) = red.costs(" ".join(words[:120]), draft, [], 20)
+    assert red.costs(" ".join(words[:110]), draft, []) == []
+    ((cost, where),) = red.costs(" ".join(words[:120]), draft, [])
     assert cost == pytest.approx(0.5) and where == []
     assert red.commas("Well, yes, it is.") == 50
+
+
+def test_easily_guessed_texts_cost_up_to_the_line_only():
+    easy, line = [-0.1] * 8 + [-2.0] * 2, [-0.1] * 5 + [-2.0] * 5
+    ((cost, where),) = red.dull(easy)
+    assert red.hard(easy) == pytest.approx(0.2) and cost == pytest.approx(2.2) and where == []
+    assert red.dull(line) == [] == red.dull([-9.0] * 10)

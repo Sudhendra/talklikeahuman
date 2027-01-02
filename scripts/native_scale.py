@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from native_pairs import spread, unused  # noqa: E402
 
 POOL = Path("data/native")
+ASTRA = 55  # stop here, in percent of the weekly Codex plan, so that training and judging keep the rest
 
 
 def low(report):
@@ -28,7 +29,10 @@ def low(report):
 
 def quota():
     got = subprocess.run(["agy", "usage", "--json"], capture_output=True, text=True, timeout=60, check=True)
-    return low(json.loads(got.stdout))
+    from native_tighten import used
+
+    now = used()
+    return low(json.loads(got.stdout)) or (f"{now}% of the weekly Codex plan is used" if now >= ASTRA else None)
 
 
 def health(folder, pieces):

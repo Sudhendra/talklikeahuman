@@ -21,10 +21,10 @@ from native_tighten import guard
 from talklikeahuman.core import read
 from talklikeahuman.train import red
 
-RUN = Path("runs/red4")  # runs/red had an upper limit on the cost of copying. runs/red2 had nothing against commas and padding. In runs/red3 the price of copying swung too far
+RUN = Path("runs/red5")  # earlier runs: runs/red, red2, red3 and red4. What each one taught us is in the rules
 FROM = Path("runs/red3/run0/events.jsonl")  # this run goes on from one of its copies
 BEST = Path("runs/red2/run0/events.jsonl")  # and is measured against its first look, which is our best copy
-SET = dict(drafts=24, tries=4, updates=30, lr=3e-5, warm=3, seed=11, start="epoch1", go_on="w03", skip=50, window=32, most=1200, look=5, price=red.PRICE, worse=0.5)
+SET = dict(drafts=24, tries=4, updates=30, lr=3e-5, warm=3, seed=11, start="epoch1", go_on="w04", skip=51, window=32, most=1200, look=5, worse=0.5, voice=0.03)
 POINT = JUDGE.rstrip().replace('"clear" or "slight"}]', '"clear" or "slight", "spot": S}]') + (
     "\nS is the shortest run of words that has to change for the claim to be right, copied from the rewrite character for character, so that it "
     "can be found by exact search. For something lost, S is the last three to six words of the rewrite before the place where it belongs. Never paraphrase in S.\n\n"
@@ -73,11 +73,12 @@ def states():
 
 
 def anchor(loop, trainer, resume):
-    """Opens the starting copy for reading probabilities, then loads the copy to go on from."""
+    """Opens the untrained model and the starting copy for reading probabilities, then loads the copy to go on from."""
+    raw = sampler(loop, "raw")  # nothing is loaded yet
     trainer.load_state(native_train.saved(SET["start"])[0]).result()
     pen = sampler(loop, "ref")
     trainer.load_state(resume).result()
-    return pen
+    return raw, pen
 
 
 def likely(loop, pen, tries):
@@ -99,6 +100,11 @@ def likely(loop, pen, tries):
     if len(out) < 0.8 * len(tries):
         raise RuntimeError("Too few probabilities from the starting copy")
     return out
+
+
+def worded(codec, t, values):
+    """The values that belong to the visible text."""
+    return [values[n] for n in places(codec, t["tokens"], t["text"])]
 
 
 def write(loop, codec, pen, jobs):
@@ -155,13 +161,13 @@ def counted(texts, notes):
     return dict(read=len(rows), mistakes=mean([m for *_, m, _ in rows]), faithful=sum(f for *_, f in rows), near=sum(m <= 1 for *_, m, _ in rows), both=sum(f and overlap(t, d) <= 0.12 for t, d, _, f in rows), copied=mean([overlap(t, d) for t, d, *_ in rows]), two_word=mean([close(t, d) for t, d, *_ in rows]), length=mean([len(t.split()) / len(d.split()) for t, d, *_ in rows]), commas=mean([red.commas(t) for t, *_ in rows]), choppy=mean([red.choppy(t) for t, *_ in rows]), same_start=first.most_common(1)[0][1] if first else 0)
 
 
-def lesson(codec, tries, notes, price, first):
-    """One item per try: its tokens with a reward for each. first holds the starting copy's log-probabilities. Groups with fewer than two read tries teach nothing."""
+def lesson(codec, tries, notes, first, plain):
+    """One item per try: its tokens with a reward for each. first holds the starting copy's log-probabilities and plain the untrained model's. Groups with fewer than two read tries teach nothing."""
     groups, out = defaultdict(list), []
     for c, t in tries.items():
         bad = red.broken(t["text"], t["draft"])
-        if c in first and (bad or c in notes):
-            found = None if bad else red.costs(t["text"], t["draft"], notes[c]["differences"], price)
+        if c in first and c in plain and (bad or c in notes):
+            found = None if bad else red.costs(t["text"], t["draft"], notes[c]["differences"]) + red.dull(worded(codec, t, plain[c]))
             groups[c.rsplit("~", 1)[0]].append(dict(t, code=c, size=len(t["tokens"]), offsets={} if bad else places(codec, t["tokens"], t["text"]), pull=red.pulls(t["logprobs"], first[c]), found=found))
     for group in groups.values():
         if len(group) > 1:
@@ -211,7 +217,7 @@ def drift(got, items):
     return round(float(np.concatenate(gaps).mean()), 4)
 
 
-def one(loop, codec, pen, ref, n, rows, rate, price, workers, folder):
+def one(loop, codec, pen, raw, ref, n, rows, rate, workers, folder):
     """Write, read, mark, learn."""
     clock, spent = time.time(), {}
 
@@ -225,28 +231,42 @@ def one(loop, codec, pen, ref, n, rows, rate, price, workers, folder):
     fine = {c: t for c, t in tries.items() if not red.broken(t["text"], t["draft"])}
     notes = read_all("red", fine, workers)
     lap("read")
-    first = likely(loop, ref, tries)
+    first, plain = likely(loop, ref, tries), likely(loop, raw, tries)
     lap("compare")
-    items = lesson(codec, tries, notes, price, first)
+    items = lesson(codec, tries, notes, first, plain)
     got = update(loop, items, rate)
     lap("learn")
     (folder / f"step{n:02}.json").write_text(json.dumps({c: dict(text=t["text"], note=notes.get(c)) for c, t in tries.items()}, ensure_ascii=False))
     seen = counted(fine, notes)
     gaps = [(a - b, "," in codec.tok.decode([x])) for c in first for a, b, x in zip(tries[c]["logprobs"], first[c], tries[c]["tokens"], strict=True)]
     away = dict(token=round(sum(g for g, _ in gaps) / len(gaps), 4), comma=round(sum(g for g, k in gaps if k) / max(1, sum(k for _, k in gaps)), 4))
-    after = red.reprice(seen["copied"])
-    loop.log("update", step=n, lr=rate, price=price, next_price=after, learned=len(items), broken=len(tries) - len(fine), lost=lost, **seen, away=away, drift=drift(got, items), seconds=spent, window=pen.deployment_sampler.concurrency_controller.window_size)
-    return items, after
+    loop.log("update", step=n, lr=rate, learned=len(items), broken=len(tries) - len(fine), lost=lost, **seen, hard=freshness(codec, fine, plain), away=away, drift=drift(got, items), seconds=spent, window=pen.deployment_sampler.concurrency_controller.window_size)
+    return items
 
 
-def look(loop, codec, pen, n, workers, folder):
+def people(codec):
+    """Held-out pairs of an AI draft and a person's text with the same points. How likely a copy finds these texts shows how much of people's voice it has kept."""
+    from talklikeahuman.data import instruction
+    from talklikeahuman.train.codec import batches
+
+    rows = [r for r in read(native_train.ROWS) if r["split"] == "validation"]
+    return list(batches([codec.encode(instruction(r["ai"]) + [dict(role="assistant", content=r["human"])]) for r in rows], 64, lambda x: len(x.ids)))
+
+
+def freshness(codec, tries, plain):
+    got = [red.hard(worded(codec, t, plain[c])) for c, t in tries.items() if c in plain]
+    return round(sum(got) / max(1, len(got)), 3)
+
+
+def look(loop, codec, pen, raw, n, workers, folder):
     """One answer for each of the 60 held-out drafts, read once. The same seeds every time."""
     rows = drafts(True)
     texts, lost = write(loop, codec, pen, [(f"{r['id']}~0", r["draft"], 100000 + i) for i, r in enumerate(rows)])
     fine = {c: t for c, t in texts.items() if not red.broken(t["text"], t["draft"])}
     notes = read_all("redlook", fine, workers)
     (folder / f"look{n:02}.json").write_text(json.dumps({c: dict(text=t["text"], note=notes.get(c)) for c, t in texts.items()}, ensure_ascii=False))
-    row = dict(step=n, finished=len(fine), lost=lost, **counted(fine, notes))
+    voice = round(loop.validation(people(codec))["nll"], 4)  # our best copy has 0.977
+    row = dict(step=n, finished=len(fine), lost=lost, voice=voice, hard=freshness(codec, fine, likely(loop, raw, fine)), **counted(fine, notes))
     loop.log("look", **row)
     return row
 
@@ -263,6 +283,8 @@ def stop(start, here, now):
         return "no fewer mistakes than our best copy"
     if now["step"] >= 10 and now["mistakes"] > here["mistakes"] + SET["worse"]:
         return "half a mistake more than where this run began"
+    if now["step"] >= 10 and now["voice"] > here["voice"] + SET["voice"]:
+        return "further from people's writing than where this run began"
     if now["step"] >= 10 and (now["commas"] > 6 or now["length"] > 1.15):
         return "too many commas or too long"
 
@@ -276,20 +298,18 @@ def train(env, workers):
     seen = events()
     saved = {int(e["name"][1:]): e["path"] for e in seen if e["event"] == "state" and e["name"][0] == "w"}
     looks = {e["step"]: e for e in seen if e["event"] == "look"}
-    done = {e["step"]: e for e in seen if e["event"] == "update"}
     if any(e["event"] == "stopped" for e in seen):
         raise SystemExit("This run was stopped by its rules")
     n, rows = max(saved, default=0), order()
-    price = done[n]["next_price"] if n else SET["price"]
     out = RUN / f"run{len(list(RUN.glob('run*')))}"
     go_on, first = states()
     with r1.free_run(env, out) as (codec, trainer, loop, _):
-        ref = anchor(loop, trainer, saved.get(n) or go_on)
-        loop.log("loaded", step=n, settings=SET, rules=dict(pull=red.PULL, room=red.ROOM, pad=red.PAD))
+        raw, ref = anchor(loop, trainer, saved.get(n) or go_on)
+        loop.log("loaded", step=n, settings=SET, rules=dict(pull=red.PULL, room=red.ROOM, pad=red.PAD, free=red.FREE, price=red.PRICE, line=red.LINE, dull=red.DULL))
         while True:
             pen = sampler(loop, f"w{n:02}")
             if n % SET["look"] == 0 and n not in looks:
-                looks[n] = look(loop, codec, pen, n, workers, out)
+                looks[n] = look(loop, codec, pen, raw, n, workers, out)
                 why = n and stop(first, looks[0], looks[n])
                 if why:
                     loop.log("stopped", step=n, why=why)
@@ -300,14 +320,14 @@ def train(env, workers):
             guard()
             n += 1
             at = (SET["skip"] + n - 1) * SET["drafts"]
-            _, price = one(loop, codec, pen, ref, n, rows[at : at + SET["drafts"]], SET["lr"] * min(1, n / SET["warm"]), price, workers, out)
+            one(loop, codec, pen, raw, ref, n, rows[at : at + SET["drafts"]], SET["lr"] * min(1, n / SET["warm"]), workers, out)
 
 
 def trial(env, workers):
     """Two updates on eight drafts at the full rate, and a check that the marked words became less likely and the texts still read."""
     out = RUN / f"trial{len(list(RUN.glob('trial*')))}"
     with r1.free_run(env, out) as (codec, trainer, loop, _):
-        ref = anchor(loop, trainer, states()[0])
+        raw, ref = anchor(loop, trainer, states()[0])
         rows = order()[-16:]
         for n in (1, 2):
             pen = sampler(loop, f"t{n}")
@@ -316,7 +336,7 @@ def trial(env, workers):
                 back = likely(loop, pen, mine)
                 gaps = [abs(a - b) for c in back for a, b in zip(mine[c]["logprobs"], back[c], strict=True)]
                 loop.log("same", tokens=len(gaps), gap=round(sum(gaps) / len(gaps), 4))
-            items, _ = one(loop, codec, pen, ref, n, rows[8 * n - 8 : 8 * n], SET["lr"], SET["price"], workers, out)
+            items = one(loop, codec, pen, raw, ref, n, rows[8 * n - 8 : 8 * n], SET["lr"], workers, out)
             after = [x for part in packs(items) for x in trainer.forward([datum(loop.sdk, t) for t in part], "ppo").result().loss_fn_outputs]
             moved = dict(blamed=[], credited=[], commas=[])
             for o, t in zip(after, items, strict=True):
@@ -333,10 +353,11 @@ def check(env, workers, names):
     out = RUN / f"check{len(list(RUN.glob('check*/')))}"
     saved = {e["name"]: e["path"] for e in events() if e["event"] == "state"}
     with r1.free_run(env, out) as (codec, trainer, loop, _):
+        raw = sampler(loop, "raw")
         for name in names:
             guard()
             trainer.load_state(saved[name]).result()
-            look(loop, codec, sampler(loop, f"c{name}"), int(name[1:]), workers, out)
+            look(loop, codec, sampler(loop, f"c{name}"), raw, int(name[1:]), workers, out)
 
 
 def pack(path, count=36, seed=36):

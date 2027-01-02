@@ -2,7 +2,7 @@
 
 [Plan](../../reports/review3/README.md#plan-to-january-7) · [Last scan](voice.md#scan-result) · [Script](../../scripts/native_red.py) · [Reward code](../../src/talklikeahuman/train/red.py)
 
-**Status, January 2, 2027: the new writer makes 60% to 70% fewer clear mistakes than our best copy, and sounds human about as often. Copying less did not help.** Pangram called 16 of its 36 scanned first tries Human. 17 or fewer was our line for "no sign that copying less helps", so training no longer pays for it. The fourth run was paused after one update. The next step waits for the owner. Approved by the owner. Free Fireworks training, 115 Pangram credits.
+**Status, January 2, 2027: the new writer makes 60% to 70% fewer clear mistakes than our best copy, and sounds human about as often. Copying less did not help.** Pangram called 16 of its 36 scanned first tries Human. 17 or fewer was our line for "no sign that copying less helps", so training no longer pays for it. The fourth run was paused after one update. The owner then approved training on human originals and accuracy together, [as set out below](#what-comes-next-fixed-january-2-2027). Approved by the owner. Free Fireworks training, 115 Pangram credits.
 
 ## First run
 
@@ -78,6 +78,46 @@ On January 2, 2027 the owner scanned 36 first tries of copy 3, drawn at random f
 - **So the gain is accuracy.** A bit over a third of the mistakes, at about the same share of Human labels. The rule did not foresee that case.
 - **Fully faithful ones did no better.** 8 of 21 were Human, and 8 of the 15 others. With 15 to 23 faithful texts of 60, this copy alone would win about 5 of 40.
 - **A lead, found after the scan.** Stiff words such as "prior to", "ensure" and "during" are three times as common in this copy as in our best copy or in people's texts (1.28, 0.41 and 0.40 per 100 words). Here the Human texts had fewer of them (0.98 against 1.52). On 483 older labels they made no difference, so this is a guess. Paying the writer to avoid the draft's wording is a likely source: they are rarest where the copying cost was weakest.
+
+## What we learned from the labels after the scan
+
+**Copying is mostly a symptom. Being easy to guess is the better sign.** For every scanned rewrite we took the share of words that the untrained Inkling gives less than 61%, its hard words. This measure was chosen in the [third review](../../reports/review3/README.md), before the last two scans, and ranks their 84 labels right 69% of the time, as it did the older ones. With it in hand, copying adds nothing (weights 0.68 and 0.14 per standard deviation, 406 labels).
+
+| Hard words | Human |
+|---|---:|
+| under 28% | 8 of 42 |
+| 28% to 32% | 11 of 43 |
+| 32% to 36% | 39 of 82 |
+| 36% to 40% | 57 of 108 |
+| 40% to 44% | 46 of 70 |
+| over 44% | 43 of 61 |
+
+It is still a weak sign, and within the 36 alone it was weaker (58%). A text can also be hard to guess because it is odd.
+
+**The red pen pulled the writer away from people's writing.** A free check: how likely does each copy find 64 held-out texts that people wrote, given the AI draft with the same points? Lower is closer.
+
+| Copy | Score | Clear mistakes | Hard words |
+|---|---:|---:|---:|
+| Best copy | 0.977 | 3.10 | 39.2% |
+| First run, after 10 | 1.028 | 0.37 | 23.9% |
+| Second run, after 20 | 1.114 | 1.31 | 45.4% |
+| Third run, after 3 (scanned) | 1.065 | 0.93 and 1.28 | 38.5% |
+| Third run, after 4 | 1.048 | 0.85 | 38.0% |
+| Third run, after 10 | 1.001 | 1.45 | 35.3% |
+
+The same check shows that the best copy has partly memorized its 807 training pairs, so showing it those again would not help. It needs new ones.
+
+## What comes next, fixed January 2, 2027
+
+1. **More human originals.** The [pair builder](README.md#stopped-at-871-pairs-december-30-2026) goes on with the 1,068 human pieces that were set aside, with the same recipe and only included plans. It now also stops at 55% of the weekly Astra plan.
+2. **Fifth run, while the pairs are built.** It goes on from copy 4 of the third run and tests the new reward. Copying is free up to 15% of a text, which is what our best copy does. Above that it costs 2.5 mistakes per ten points, and the price never moves. A text with fewer than 42% hard words pays one mistake for every ten points it is short, and nothing above that line. The pull towards our best copy is twice as strong. Looks come every five updates.
+3. **A stronger base.** One pass over the new pairs, from our best copy and from the fifth run's best copy. The one with the lower score on people's texts is kept. If they are within 0.02, the one with fewer mistakes.
+4. **Red pen from that base,** with the base as the copy it is pulled towards.
+5. **The fixing step,** then the last small scan, about 18 files.
+
+**What a copy must reach on the 60 held-out drafts before the fixes:** at most 1.3 clear mistakes, 57 finished, a score of 1.00 or lower on people's texts, 40% hard words or more, at most 6 commas per 100 words and at most 1.15 times the draft's length.
+
+**Extra stop rules for the fifth run,** from update 10: half a mistake more than where it began, or a score on people's texts more than 0.03 worse than where it began.
 
 ## The bar
 
