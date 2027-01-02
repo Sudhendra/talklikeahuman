@@ -2,7 +2,7 @@
 
 [Plan](../../reports/review3/README.md#plan-to-january-7) · [Last scan](voice.md#scan-result) · [Script](../../scripts/native_red.py) · [Reward code](../../src/talklikeahuman/train/red.py)
 
-**Status, January 2, 2027: one copy from the third run meets every limit on the 60 held-out drafts, with 0.93 clear mistakes per text instead of 3.10.** It is ready for the owner's scan of 36 first tries. Until that scan nobody knows whether it sounds human. The third run itself got worse after round 10 and was paused at round 20. A fourth run goes on from the good copy. Approved by the owner. Free Fireworks training, no Pangram credits so far.
+**Status, January 2, 2027: the new writer makes 60% to 70% fewer clear mistakes than our best copy, and sounds human about as often. Copying less did not help.** Pangram called 16 of its 36 scanned first tries Human. 17 or fewer was our line for "no sign that copying less helps", so training no longer pays for it. The fourth run was paused after one update. The next step waits for the owner. Approved by the owner. Free Fireworks training, 115 Pangram credits.
 
 ## First run
 
@@ -62,6 +62,22 @@ It went on from update 20 of the second run with the two rows marked *new* in th
 **How the good copy was found.** The planned looks were at 0, 10 and 20. Copies 2 to 5 were looked at afterwards, because practice texts from that stretch had come close to the limits or met them. Copies 2 and 3 meet them all, and by the rule below the one with fewer mistakes is taken, though 0.93 and 1.03 are too close to call. It is the best of several looks, which flatters it a little. The gain over our best copy is far larger than that: 2.17 fewer mistakes per text, 95% interval 1.7 to 2.6, fewer in 52 of 60 drafts.
 
 **What is still wrong with it.** In 23 of the 60 texts most paragraphs are a single sentence, against 2 for our best copy. That is left over from the second run. On our old labels this does not go with the AI label (23 of 32 such texts were Human), but it reads choppy. Some wording is stiff, such as "prior to" and "accommodate".
+
+**Second look at the same copy, at the start of the fourth run:** 1.28 clear mistakes per text, 15 fully faithful, 9.2% copied. The seeds were the same, but no text came out identical. So its real level is nearer 1.1 than 0.93, and the first look was partly luck.
+
+## Scan of 36 first tries
+
+On January 2, 2027 the owner scanned 36 first tries of copy 3, drawn at random from the 45 with at most one clear mistake. 115 credits, 674 left.
+
+| Human | Mixed | AI | Line for "copying less works" | Line for "no sign that it helps" |
+|---:|---:|---:|---:|---:|
+| **16** | 3 | 17 | 23 or more | 17 or fewer |
+
+- **The rule says: no sign that copying less helps.** Stop charging for it, and train the fixes from the best copy for meaning only.
+- **The label did not get worse either.** Faithful rewrites of other hard drafts by our best copy, weighted to the same kinds of writing, predict 16.5 Human of 36. No text of the best copy on these same drafts was scanned, so this is an estimate. The range for the new copy's true share is wide, about 28% to 62%.
+- **So the gain is accuracy.** A bit over a third of the mistakes, at about the same share of Human labels. The rule did not foresee that case.
+- **Fully faithful ones did no better.** 8 of 21 were Human, and 8 of the 15 others. With 15 to 23 faithful texts of 60, this copy alone would win about 5 of 40.
+- **A lead, found after the scan.** Stiff words such as "prior to", "ensure" and "during" are three times as common in this copy as in our best copy or in people's texts (1.28, 0.41 and 0.40 per 100 words). Here the Human texts had fewer of them (0.98 against 1.52). On 483 older labels they made no difference, so this is a guess. Paying the writer to avoid the draft's wording is a likely source: they are rarest where the copying cost was weakest.
 
 ## The bar
 
