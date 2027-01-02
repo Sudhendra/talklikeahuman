@@ -11,6 +11,7 @@
 - **Fewer long drafts,** 15 instead of 30, and fewer scans of untouched drafts and of the plain prompt, to fit the credits we have.
 - **A race against paid tools on public data,** as a separate result.
 - **Fingerprints published before the first scan.**
+- **Ten untouched drafts scanned instead of 30,** proposed after the scan of January 2, to pay for a look at our final answers before the model is locked.
 
 ## The question
 
@@ -48,7 +49,7 @@ The 100 new ones, ten in each of our ten kinds of writing:
    - **Strict rule, the main result:** no clear change of any kind.
    - **Loose rule:** no fact altered, added or lost that would matter to the reader.
 2. **Then Pangram,** the same version for everyone, as close together in time as uploads allow. Every rewrite that passes the strict rule is scanned. On Original30, ours and EcoHuman-1 are also scanned where only the loose rule is passed. For the plain prompt, 10 random faithful rewrites are scanned. A win needs 100%, and 99% is a miss.
-3. **Draft check:** 30 random untouched drafts are scanned, to show how many Pangram already calls Human.
+3. **Draft check:** 10 random untouched drafts are scanned, to show how many Pangram already calls Human.
 4. **The owner reads 30 rewrites blind,** ours and the best rival's, and says which one they would send.
 
 ## What we report
@@ -74,5 +75,5 @@ The 100 new ones, ten in each of our ten kinds of writing:
 ## Cost and timing
 
 - **Our rewrites must be written before January 7,** while Fireworks is free. The judging can come later.
-- **Pangram:** about 675 credits. Roughly 285 for ours, 195 for three rivals, 65 for the loose rule, 35 for the plain prompt and 100 for untouched drafts. Based on ours keeping the meaning 65% of the time and the rivals 8% to 25%.
+- **Pangram:** about 615 credits. Roughly 285 for ours, 195 for three rivals, 65 for the loose rule, 35 for the plain prompt and 35 for untouched drafts. Based on ours keeping the meaning 65% of the time and the rivals 8% to 25%.
 - **Rivals:** a rented GPU for about an hour, about $3 from the RunPod balance. The earlier $8 approval was for the first race only, so this needs a new yes.
