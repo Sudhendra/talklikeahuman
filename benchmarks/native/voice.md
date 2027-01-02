@@ -2,7 +2,7 @@
 
 [First try and its result](one.md#result) · [Script](../../scripts/native_one.py) · [Settings](voice.json)
 
-**Status, January 1, 2027: rules and settings locked, not trained yet.** Free on Fireworks. The owner approved this run.
+**Status, January 2, 2027: trained, two of four rules missed.** It keeps the meaning, but no more of its texts sound human than before. It does not go on to the 40 new drafts. [Result](#result). Free on Fireworks. The owner approved this run.
 
 ## Why
 
@@ -35,3 +35,40 @@ The same 60 held-out drafts and the same four rules, one answer each, no retries
 Every 24 updates the run saves a copy and writes ten answers, only to see whether the check appears. If none of the ten has a swap after 48 updates, it stops. These answers are not judged and choose nothing.
 
 **Limits.** The 60 drafts have been used for choosing many times, and EcoSlop chose the added rows and also scores the test, which can flatter this model. Only Pangram on new drafts settles it.
+
+## Result
+
+81 updates, January 1 and 2, 2027, free. The 60 held-out drafts, one answer each.
+
+| Rule | Needed | Got | |
+|---|---:|---:|---|
+| Answers finish | 57 | 59 | met |
+| Faithful | 30 | 36 | met |
+| Above the EcoSlop cut | 20 | 15 | **missed** |
+| Both | 12 | 4 | **missed** |
+
+| | Faithful | Above the cut | Both | Wording copied |
+|---|---:|---:|---:|---:|
+| First try at one model, final texts | 34 | 13 | 6 | 28% |
+| This model, hidden first tries | 10 | 17 | 1 | 17% |
+| **This model, final texts** | **36** | **15** | **4** | **28%** |
+| Two models, two checks | 38 | 22 | 15 | |
+
+- **Nothing moved for sure.** Against the first try at one model, each difference is well within luck (p = 0.73 to 0.84).
+- **The check holds up.** It made 27 unfaithful first tries faithful and broke one.
+- **The extra voice did not help.** 1,027 added rewrites gave 17 first tries above the cut, against 19 without them.
+- **Counting corrected words less did not reduce the copying.** It is 28% both times.
+- **Human-sounding texts lose the meaning.** Of the 15 above the cut, 4 are faithful. Of the 44 below it, 32 are (p = 0.002, looked for after seeing the result). The first model showed the same direction, not clearly.
+
+## The explanation was wrong
+
+Both one-model runs were compared with 25 of 60 first tries above the cut from our best copy. That was a lucky draw. On the 938 training drafts, the same copy clears the cut with 35% of its 6,985 rewrites that do not copy too much. For 60 drafts of these kinds that means about 21, and anything from 14 to 28 is ordinary luck. So 19 and 17 do not show that training wore the voice away, and this run tried to fix something that may not have been broken.
+
+Two consequences:
+
+- **The limit is our best copy itself.** About one in three of its first tries sounds human enough, and no run since has raised that.
+- **The two-model numbers are flattered too.** They start from the same lucky 25, so 15 of 60 is probably a little high.
+
+## What could still give a big step
+
+With eight tries on each training draft, at least one clears the cut on 70% of the drafts, against 33% with a single try. Four tries give 58%. Letting the system write several first tries and keep the one EcoSlop ranks highest would double what reaches the checker. It still gives one text per draft, but it is no longer a one-pass rewriter and it needs EcoSlop, for noncommercial research with credit to [EcoGPT](https://ecogpt.com), when it runs. That changes the direction of the project, so the owner decides.

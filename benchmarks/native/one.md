@@ -34,6 +34,8 @@ Every 16 updates the run saves a copy and writes ten answers, only to see whethe
 
 ## Result
 
+**Correction, January 2, 2027:** the 25 first tries above the cut that this result is compared with were a lucky draw. About 21 is normal for our best copy, so the weaker voice described below is not shown. [Why](voice.md#the-explanation-was-wrong).
+
 59 updates, January 1, 2027, free. The 60 held-out drafts, one answer each. Astra judged meaning with two votes to pass.
 
 | Rule | Needed | Got | |
