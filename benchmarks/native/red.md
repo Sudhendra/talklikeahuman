@@ -119,6 +119,24 @@ The same check shows that the best copy has partly memorized its 807 training pa
 
 **Extra stop rules for the fifth run,** from update 10: half a mistake more than where it began, or a score on people's texts more than 0.03 worse than where it began.
 
+## Fifth run: stopped after 5 updates, January 2, 2027
+
+It stopped itself because it copied more than the limit allows: 19.4%, where our best copy has 15.6% and may be passed by one point.
+
+| 60 held-out drafts | Start (copy 4 of the third run) | After 5 updates | Needed |
+|---|---:|---:|---:|
+| Clear mistakes per text | 1.10 | 1.32 | 1.3 or fewer |
+| Faithful | 16 of 59 | 13 of 60 | |
+| Score on people's texts (lower is closer) | 1.048 | 1.005 | 1.00 or lower |
+| Hard words | 37.6% | 32.8% | 40% or more |
+| Copied | 11.8% | 19.4% | |
+| Commas per 100 words | 4.5 | 4.0 | 6 or fewer |
+| Length against the draft | 1.11 | 1.05 | 1.15 or less |
+
+On the same 59 drafts, copying rose by 7.6 points (95% interval 5.9 to 9.3). The change in mistakes, +0.22, could be chance (-0.12 to 0.58).
+
+**What it taught us.** The stronger pull did bring the writer back towards people's writing. But once copying was free up to 15%, copying the draft became the easy way to avoid mistakes, and copied text is easy to guess. The small cost for easy words did not hold that back. This reward is not used again as it is. The next step, more human originals, does not depend on it. Since this run has no better copy to offer, copy 4 of the third run takes its place as the second starting point for the stronger base.
+
 ## The bar
 
 The owner set it on January 2, 2027: **the only acceptable result is a humanizer that beats the best public ones by a clear margin.** A model that only beats our own earlier ones is a step, not a result. We stop improving when the [final benchmark](../final/README.md) shows that lead, or when we can show that we cannot reach it.
