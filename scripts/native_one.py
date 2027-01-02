@@ -1,4 +1,4 @@
-"""One model that writes, really checks and fixes in a single answer. Rules: benchmarks/native/one.md
+"""One model that writes, really checks and fixes in a single answer. Rules: benchmarks/native/one.md, and voice.md for the second run (--name voice)
 
 prepare freezes the rows, trial times two updates and throws the copy away, train runs the free pass and rewrites the held-out drafts, judge and report score them."""
 
@@ -12,24 +12,43 @@ import native_patch as old
 import native_reason as reason
 import native_round as r1
 import native_train
+from native_pairs import overlap
 from talklikeahuman.core import digest, read
 from talklikeahuman.train import patch
 
-RUN, PLAN = Path("runs/one"), Path("benchmarks/native/one.json")
-TRAIN = dict(rank=64, alpha=64, batch=16, lr=[5e-5, 5e-6], passes=1, seed=9, start="epoch1", weights=patch.REAL)
+ONE = dict(rank=64, alpha=64, batch=16, lr=[5e-5, 5e-6], passes=1, seed=9, start="epoch1", weights=patch.REAL)
 RULES = dict(finished=57, faithful=30, above_cut=20, both=12)
 MOST, WAIT = 12000, 2700  # a full answer is about 6,000 tokens, far longer than before
+# The second run adds our best copy's own rewrites as openings and counts corrected words like any other.
+VOICE = dict(ONE, batch=32, own=dict(line=9.0, copied=0.15), weights=dict(patch.REAL, patched=1.0))
+
+
+def use(name):
+    """Settings of one run: its folder, its frozen plan, how often it is looked at, and the look that stops it if nothing is fixed."""
+    global RUN, PLAN, TRAIN, EVERY, STOP
+    RUN, PLAN = Path(f"runs/{name}"), Path(f"benchmarks/native/{name}.json")
+    TRAIN, EVERY, STOP = dict(one=(ONE, 16, 32), voice=(VOICE, 24, 48))[name]
+
+
+use("one")
+
+
+def own(used):
+    """Our best copy's unused rewrites that sound the most human and copy little. They hold its voice where the model now writes first."""
+    found = (r for rs in reason.tries(TRAIN["own"]["line"]).values() for r in rs)
+    return [r for r in found if r["code"] not in used and overlap(r["first"], r["draft"]) <= TRAIN["own"]["copied"]]
 
 
 def rows(codec):
     """The examples that did not fail on Pangram, and one human-written text for each in the place of the first try."""
     key, labels = (json.loads((reason.RUN / f"{f}.json").read_text()) for f in ("key", "labels"))
     failed, out, long = {key[c]["code"] for c in key if labels[c] != "Human"}, [], 0
-    for r in read(reason.RUN / "examples.jsonl"):
+    examples = read(reason.RUN / "examples.jsonl")
+    for r in examples:
         if r["code"] in failed:
             continue
         try:
-            out.append(dict(kind="check", id=r["code"], draft=r["draft"], item=patch.checked(codec, r["draft"], r["first"], r["replies"], r["final"])))
+            out.append(dict(kind="check", id=r["code"], draft=r["draft"], item=patch.checked(codec, r["draft"], r["first"], r["replies"], r["final"], TRAIN["weights"])))
         except ValueError as e:
             if "8192" not in str(e):
                 raise
@@ -37,6 +56,8 @@ def rows(codec):
     pairs = [r for r in read(Path("data/native/tight/sft.jsonl")) if r["split"] == "train"]
     for n, r in enumerate(random.Random(TRAIN["seed"]).sample(pairs, min(len(pairs), len(out)))):
         out.append(dict(kind="voice", id=f"human{n}", draft=r["ai"], item=patch.opening(codec, r["ai"], r["human"])))
+    if "own" in TRAIN:
+        out += [dict(kind="own", id=r["code"], draft=r["draft"], item=patch.opening(codec, r["draft"], r["first"])) for r in own({r["code"] for r in examples})]
     return out, dict(failed_on_pangram=len(failed), too_long=long)
 
 
@@ -48,7 +69,7 @@ def load():
     if {r["draft"] for r in data} & {r["draft"] for r in held}:
         raise ValueError("A held-out draft is in the training rows")
     steps = [[(r["item"], []) for r in b] for b in batches(data, TRAIN["batch"], lambda r: len(r["item"]), TRAIN["seed"])]
-    kinds = {k: sum(r["kind"] == k for r in data) for k in ("check", "voice")}
+    kinds = {k: sum(r["kind"] == k for r in data) for k in dict.fromkeys(r["kind"] for r in data)}
     weight = {k: round(sum(sum(r["item"].weights) for r in data if r["kind"] == k)) for k in kinds}
     return steps, held, dict(rows=digest([[r["id"], list(r["item"].ids), list(r["item"].weights)] for r in data]), kinds=kinds, weight=weight, left_out=left_out, tokens=sum(len(r["item"]) for r in data), steps=len(steps), held=digest(held), train=TRAIN, rules=RULES, room=MOST)
 
@@ -91,12 +112,12 @@ def train(env):
             got = [r["thinking"] for r in read(out / name / "samples.jsonl")]
             seen = dict(checks=sum(patch.TURN in x for x in got), swaps=sum("FIND:" in x for x in got), second=sum(patch.AGAIN in x for x in got))
             loop.log("look", name=name, of=len(got), **seen)
-            if name == "patch-step32" and not seen["swaps"]:
-                raise SystemExit("Stopped: no swaps in ten answers after 32 updates")
+            if name == f"patch-step{STOP}" and not seen["swaps"]:
+                raise SystemExit(f"Stopped: no swaps in ten answers after {STOP} updates")
 
         rates = [cosine_lr(n, len(steps), *TRAIN["lr"], max(1, round(0.05 * len(steps)))) for n in range(1, len(steps) + 1)]
-        old.teach(loop, steps, [[]] * len(steps), rates, look, every=16)
-        old.write(loop.sampler("one1"), codec, loop, held, "patched", patch.EFFORT, out, most=MOST, wait=WAIT)
+        old.teach(loop, steps, [[]] * len(steps), rates, look, every=EVERY)
+        old.write(loop.sampler(RUN.name + "1"), codec, loop, held, "patched", patch.EFFORT, out, most=MOST, wait=WAIT)
 
 
 def report(out):
@@ -112,7 +133,9 @@ def report(out):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("action", choices=["prepare", "trial", "train", "judge", "report"])
+    p.add_argument("--name", choices=["one", "voice"], default="one")
     p.add_argument("--workers", type=int, default=20)
     p.add_argument("--env-file", type=Path)
     args = p.parse_args()
+    use(args.name)
     dict(prepare=prepare, trial=lambda: trial(args.env_file), train=lambda: train(args.env_file), judge=lambda: old.judge(RUN / "train", args.workers), report=lambda: report(RUN / "train"))[args.action]()
