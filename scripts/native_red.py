@@ -1,6 +1,7 @@
 """Train the writer with a red pen: four tries per draft, Astra quotes the wrong words, code marks the copied ones, only those are blamed. Rules: benchmarks/native/red.md
 
 trial does two small updates and throws the copy away. train runs until the last update and goes on from the last saved copy if it is started again.
+check looks at saved copies.
 Pangram and EcoSlop give no reward."""
 
 import argparse
@@ -20,9 +21,10 @@ from native_tighten import guard
 from talklikeahuman.core import read
 from talklikeahuman.train import red
 
-RUN = Path("runs/red3")  # runs/red had an upper limit on the cost of copying. runs/red2 had nothing against commas and padding
-FROM = Path("runs/red2/run0/events.jsonl")  # this run goes on from one of its copies and is measured against its first look
-SET = dict(drafts=24, tries=4, updates=40, lr=3e-5, warm=3, seed=11, start="epoch1", go_on="w20", skip=30, window=32, most=1200, look=10, price=20.0)
+RUN = Path("runs/red4")  # runs/red had an upper limit on the cost of copying. runs/red2 had nothing against commas and padding. In runs/red3 the price of copying swung too far
+FROM = Path("runs/red3/run0/events.jsonl")  # this run goes on from one of its copies
+BEST = Path("runs/red2/run0/events.jsonl")  # and is measured against its first look, which is our best copy
+SET = dict(drafts=24, tries=4, updates=30, lr=3e-5, warm=3, seed=11, start="epoch1", go_on="w03", skip=50, window=32, most=1200, look=5, price=red.PRICE, worse=0.5)
 POINT = JUDGE.rstrip().replace('"clear" or "slight"}]', '"clear" or "slight", "spot": S}]') + (
     "\nS is the shortest run of words that has to change for the claim to be right, copied from the rewrite character for character, so that it "
     "can be found by exact search. For something lost, S is the last three to six words of the rewrite before the place where it belongs. Never paraphrase in S.\n\n"
@@ -63,10 +65,10 @@ def sampler(loop, name):
 
 
 def states():
-    """Where this run starts, and the first look of the run before it."""
-    seen = [json.loads(x) for x in FROM.read_text().splitlines()]
-    (path,) = [e["path"] for e in seen if e["event"] == "state" and e["name"] == SET["go_on"]]
-    (first,) = [e for e in seen if e["event"] == "look" and e["step"] == 0]
+    """Where this run starts, and the look at our best copy."""
+    seen = lambda p: [json.loads(x) for x in p.read_text().splitlines()]
+    (path,) = [e["path"] for e in seen(FROM) if e["event"] == "state" and e["name"] == SET["go_on"]]
+    (first,) = [e for e in seen(BEST) if e["event"] == "look" and e["step"] == 0]
     return path, first
 
 
@@ -150,7 +152,7 @@ def counted(texts, notes):
     pairs = lambda t: [*zip(w := [x for x, *_ in red.pieces(t.translate(red.PLAIN))], w[1:])]
     close = lambda t, d: len([p for p in pairs(t) if p in set(pairs(d))]) / max(1, len(pairs(t)))
     first = Counter(" ".join(t.lower().split()[:3]) for t, *_ in rows)
-    return dict(read=len(rows), mistakes=mean([m for *_, m, _ in rows]), faithful=sum(f for *_, f in rows), near=sum(m <= 1 for *_, m, _ in rows), both=sum(f and overlap(t, d) <= 0.12 for t, d, _, f in rows), copied=mean([overlap(t, d) for t, d, *_ in rows]), two_word=mean([close(t, d) for t, d, *_ in rows]), length=mean([len(t.split()) / len(d.split()) for t, d, *_ in rows]), commas=mean([red.commas(t) for t, *_ in rows]), same_start=first.most_common(1)[0][1] if first else 0)
+    return dict(read=len(rows), mistakes=mean([m for *_, m, _ in rows]), faithful=sum(f for *_, f in rows), near=sum(m <= 1 for *_, m, _ in rows), both=sum(f and overlap(t, d) <= 0.12 for t, d, _, f in rows), copied=mean([overlap(t, d) for t, d, *_ in rows]), two_word=mean([close(t, d) for t, d, *_ in rows]), length=mean([len(t.split()) / len(d.split()) for t, d, *_ in rows]), commas=mean([red.commas(t) for t, *_ in rows]), choppy=mean([red.choppy(t) for t, *_ in rows]), same_start=first.most_common(1)[0][1] if first else 0)
 
 
 def lesson(codec, tries, notes, price, first):
@@ -232,7 +234,7 @@ def one(loop, codec, pen, ref, n, rows, rate, price, workers, folder):
     seen = counted(fine, notes)
     gaps = [(a - b, "," in codec.tok.decode([x])) for c in first for a, b, x in zip(tries[c]["logprobs"], first[c], tries[c]["tokens"], strict=True)]
     away = dict(token=round(sum(g for g, _ in gaps) / len(gaps), 4), comma=round(sum(g for g, k in gaps if k) / max(1, sum(k for _, k in gaps)), 4))
-    after = red.reprice(price, seen["copied"])
+    after = red.reprice(seen["copied"])
     loop.log("update", step=n, lr=rate, price=price, next_price=after, learned=len(items), broken=len(tries) - len(fine), lost=lost, **seen, away=away, drift=drift(got, items), seconds=spent, window=pen.deployment_sampler.concurrency_controller.window_size)
     return items, after
 
@@ -249,8 +251,8 @@ def look(loop, codec, pen, n, workers, folder):
     return row
 
 
-def stop(start, now):
-    """The rules fixed before the run. None if it may go on."""
+def stop(start, here, now):
+    """The rules fixed before the run, against our best copy and against where this run began. None if it may go on."""
     if now["finished"] + sum(now["lost"].values()) < 57:
         return "fewer than 57 of 60 finished"
     if now["copied"] > start["copied"] + 0.01:
@@ -259,8 +261,10 @@ def stop(start, now):
         return "the same opening again and again"
     if now["mistakes"] >= start["mistakes"]:
         return "no fewer mistakes than our best copy"
-    if now["step"] >= 20 and (now["commas"] > 6 or now["length"] > 1.15):
-        return "still too many commas or too long after 20 updates"
+    if now["step"] >= 10 and now["mistakes"] > here["mistakes"] + SET["worse"]:
+        return "half a mistake more than where this run began"
+    if now["step"] >= 10 and (now["commas"] > 6 or now["length"] > 1.15):
+        return "too many commas or too long"
 
 
 def events():
@@ -286,7 +290,7 @@ def train(env, workers):
             pen = sampler(loop, f"w{n:02}")
             if n % SET["look"] == 0 and n not in looks:
                 looks[n] = look(loop, codec, pen, n, workers, out)
-                why = n and stop(first, looks[n])
+                why = n and stop(first, looks[0], looks[n])
                 if why:
                     loop.log("stopped", step=n, why=why)
                     return
@@ -324,11 +328,45 @@ def trial(env, workers):
             loop.log("moved", step=n, **{k: [len(v), round(sum(v) / max(1, len(v)), 4)] for k, v in moved.items()})
 
 
+def check(env, workers, names):
+    """The usual look at saved copies of this run that did not get one. No training."""
+    out = RUN / f"check{len(list(RUN.glob('check*/')))}"
+    saved = {e["name"]: e["path"] for e in events() if e["event"] == "state"}
+    with r1.free_run(env, out) as (codec, trainer, loop, _):
+        for name in names:
+            guard()
+            trainer.load_state(saved[name]).result()
+            look(loop, codec, sampler(loop, f"c{name}"), int(name[1:]), workers, out)
+
+
+def pack(path, count=36, seed=36):
+    """First tries for the owner to scan: one per held-out draft, drawn at random from those with at most one clear mistake, under neutral codes."""
+    from race import cost
+
+    folder = Path(path).parent / "upload"
+    if folder.exists():
+        raise SystemExit(f"{folder} exists; not overwriting")
+    texts = json.loads(Path(path).read_text())
+    good = sorted(c for c, t in texts.items() if t["note"] and sum(d["size"] == "clear" for d in t["note"]["differences"]) <= 1)
+    key = {f"m{n:02}": dict(code=c, source=str(path), text=texts[c]["text"]) for n, c in enumerate(random.Random(seed).sample(good, count), 1)}
+    folder.mkdir()
+    for c, r in key.items():
+        (folder / f"{c}.txt").write_text(r["text"])
+    (folder.parent / "key.json").write_text(json.dumps(key, indent=1))
+    print("to draw from", len(good), "files", len(key), "estimated credits", sum(cost(r["text"]) for r in key.values()))
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=["trial", "train"])
+    p.add_argument("action", choices=["trial", "train", "check", "pack"])
+    p.add_argument("names", nargs="*", help="check: the saved copies, like w03. pack: the file of a look")
     p.add_argument("--workers", type=int, default=20)
     p.add_argument("--env-file", type=Path, default=Path("../infer-climb/env"))
     args = p.parse_args()
     signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(SystemExit(143)))  # a stopped run still closes its session
-    dict(trial=trial, train=train)[args.action](args.env_file, args.workers)
+    if args.action == "check":
+        check(args.env_file, args.workers, args.names)
+    elif args.action == "pack":
+        pack(*args.names)
+    else:
+        dict(trial=trial, train=train)[args.action](args.env_file, args.workers)

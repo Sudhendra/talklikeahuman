@@ -4,6 +4,7 @@ A cost sits on the words that caused it. Everything else shares a small credit, 
 Words that are never marked would be free, and the second run learned to fill its texts with commas and padding. So every token also pays for
 how much likelier it has become than it was for the copy we started from, and a text pays for running long."""
 
+import math
 import re
 
 from .patch import PLAIN
@@ -11,7 +12,7 @@ from .patch import PLAIN
 WORD = re.compile(r"[a-z0-9']+")
 QUOTE = re.compile(r"[\u201c\"][^\u201d\"]{0,400}[\u201d\"]")
 FREE = 0.05  # this much copying costs nothing. Above it every point costs the same, without an upper limit: the first run had one and learned to copy past it
-GOAL, NEAR, STEP, LOW, HIGH = 0.09, 0.01, 1.25, 10.0, 80.0  # the share of copying we steer to, and how the price moves
+GOAL, PRICE, WIDTH, LOW, HIGH = 0.08, 25.0, 0.05, 10.0, 80.0  # the price at this share of copying, and how many points more make it 2.7 times as high
 SHORT, LONG = 0.6, 1.6  # a try outside this share of the draft's length is broken
 ROOM, PAD = 1.10, 5.0  # a text may run this much longer than the draft. Beyond that, each tenth of the draft's length costs half a mistake
 PULL, FAR = 0.01, 10.0  # cost of one unit of log-probability gained over the starting copy, and the most units that count for one token
@@ -56,9 +57,16 @@ def place(text, spot):
     return None
 
 
-def reprice(price, copied):
-    """The price of copying for the next update, in mistakes per whole text copied. It rises while the writer copies more than the goal and falls when it copies less."""
-    return min(HIGH, price * STEP) if copied > GOAL + NEAR else max(LOW, price / STEP) if copied < GOAL - NEAR else price
+def reprice(copied):
+    """The price of copying for the next update, in mistakes per whole text copied. Only the last batch counts. The third run added to the price for as long as
+    copying was high, so it came too late and went too far both ways, and at its top it drowned out the mistakes."""
+    return min(HIGH, max(LOW, PRICE * math.exp((copied - GOAL) / WIDTH)))
+
+
+def choppy(text):
+    """The share of paragraphs with a single sentence. 6% in the drafts."""
+    parts = [p for p in re.split(r"\n+", text) if p.strip()]
+    return sum(len(re.findall(r"[.!?]+[\"'\u2019\u201d)]*(?:\s|$)", p)) <= 1 for p in parts) / max(1, len(parts))
 
 
 def costs(text, draft, differences, price):

@@ -59,8 +59,12 @@ def test_more_copying_always_costs_more():
 
 
 def test_the_price_steers_to_the_goal():
-    assert red.reprice(20, 0.14) == 25 and red.reprice(20, 0.07) == 16 and red.reprice(20, 0.09) == 20
-    assert red.reprice(79, 0.5) == red.HIGH and red.reprice(10.5, 0.0) == red.LOW
+    assert red.reprice(red.GOAL) == red.PRICE and red.reprice(0.07) < red.PRICE < red.reprice(0.10) < red.reprice(0.12)
+    assert red.reprice(0.5) == red.HIGH and red.reprice(0.0) == red.LOW
+
+
+def test_one_sentence_paragraphs_are_counted():
+    assert red.choppy("One. Two.\n\nThree.\n\nFour? Five!\n\nSix") == 0.5
 
 
 def test_a_word_the_starting_copy_found_unlikely_is_blamed():
