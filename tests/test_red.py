@@ -36,8 +36,8 @@ def test_costs_keep_mistakes_and_copying_apart():
 
 def test_rewards_add_up_to_zero_and_blame_the_marked_words():
     tokens = {0: (0, 4), 1: (4, 8), 2: (8, 12)}
-    good = dict(size=4, offsets=tokens, found=[])
-    bad = dict(size=4, offsets=tokens, found=[(1.0, [(5, 7)])])
+    good = dict(size=4, offsets=tokens, pull=[0.0] * 4, found=[])
+    bad = dict(size=4, offsets=tokens, pull=[0.0] * 4, found=[(1.0, [(5, 7)])])
     a, b = red.rewards([good, bad])
     assert sum(a) + sum(b) == pytest.approx(0)
     assert sum(a) > 0 > sum(b)
@@ -46,7 +46,7 @@ def test_rewards_add_up_to_zero_and_blame_the_marked_words():
 
 def test_a_broken_try_is_the_worst():
     tokens = {0: (0, 4)}
-    a, b = red.rewards([dict(size=2, offsets=tokens, found=[(1.0, [(0, 4)])] * 3), dict(size=2, offsets=tokens, found=None)])
+    a, b = red.rewards([dict(size=2, offsets=tokens, pull=[0.0] * 2, found=[(1.0, [(0, 4)])] * 3), dict(size=2, offsets=tokens, pull=[0.0] * 2, found=None)])
     assert sum(b) < sum(a)
     assert red.broken("", DRAFT) and red.broken("Too short.", DRAFT) and not red.broken(DRAFT, DRAFT)
 
@@ -61,3 +61,22 @@ def test_more_copying_always_costs_more():
 def test_the_price_steers_to_the_goal():
     assert red.reprice(20, 0.14) == 25 and red.reprice(20, 0.07) == 16 and red.reprice(20, 0.09) == 20
     assert red.reprice(79, 0.5) == red.HIGH and red.reprice(10.5, 0.0) == red.LOW
+
+
+def test_a_word_the_starting_copy_found_unlikely_is_blamed():
+    tokens = {0: (0, 4), 1: (4, 5), 2: (5, 9)}
+    comma = dict(size=3, offsets=tokens, pull=red.pulls([-1.0, -0.5, -1.0], [-1.0, -6.5, -1.0]), found=[])
+    plain = dict(size=3, offsets=tokens, pull=red.pulls([-1.0] * 3, [-1.0] * 3), found=[])
+    a, b = red.rewards([comma, plain])
+    assert sum(a) + sum(b) == pytest.approx(0)
+    assert a[1] == pytest.approx(min(a)) and a[1] < 0 < a[0] == a[2] == b[1]
+    assert red.pulls([0.0], [-99.0]) == [red.PULL * red.FAR]
+
+
+def test_padding_costs_and_normal_length_does_not():
+    draft = "one two three four five six seven eight nine ten " * 10
+    words = ["word"] * 200
+    assert red.costs(" ".join(words[:110]), draft, [], 20) == []
+    ((cost, where),) = red.costs(" ".join(words[:120]), draft, [], 20)
+    assert cost == pytest.approx(0.5) and where == []
+    assert red.commas("Well, yes, it is.") == 50

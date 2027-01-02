@@ -6,6 +6,7 @@ Pangram and EcoSlop give no reward."""
 import argparse
 import json
 import random
+import signal
 import time
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -19,8 +20,9 @@ from native_tighten import guard
 from talklikeahuman.core import read
 from talklikeahuman.train import red
 
-RUN = Path("runs/red2")  # runs/red is the first run, which had an upper limit on the cost of copying
-SET = dict(drafts=24, tries=4, updates=60, lr=3e-5, warm=3, seed=11, start="epoch1", window=32, most=1200, look=10, price=20.0)
+RUN = Path("runs/red3")  # runs/red had an upper limit on the cost of copying. runs/red2 had nothing against commas and padding
+FROM = Path("runs/red2/run0/events.jsonl")  # this run goes on from one of its copies and is measured against its first look
+SET = dict(drafts=24, tries=4, updates=40, lr=3e-5, warm=3, seed=11, start="epoch1", go_on="w20", skip=30, window=32, most=1200, look=10, price=20.0)
 POINT = JUDGE.rstrip().replace('"clear" or "slight"}]', '"clear" or "slight", "spot": S}]') + (
     "\nS is the shortest run of words that has to change for the claim to be right, copied from the rewrite character for character, so that it "
     "can be found by exact search. For something lost, S is the last three to six words of the rewrite before the place where it belongs. Never paraphrase in S.\n\n"
@@ -58,6 +60,43 @@ def sampler(loop, name):
     got = loop.sampler(name)
     got.deployment_sampler.concurrency_controller = sdk.AdaptiveConcurrencyController(initial_window=SET["window"], max_window=SET["window"] + 16)
     return got
+
+
+def states():
+    """Where this run starts, and the first look of the run before it."""
+    seen = [json.loads(x) for x in FROM.read_text().splitlines()]
+    (path,) = [e["path"] for e in seen if e["event"] == "state" and e["name"] == SET["go_on"]]
+    (first,) = [e for e in seen if e["event"] == "look" and e["step"] == 0]
+    return path, first
+
+
+def anchor(loop, trainer, resume):
+    """Opens the starting copy for reading probabilities, then loads the copy to go on from."""
+    trainer.load_state(native_train.saved(SET["start"])[0]).result()
+    pen = sampler(loop, "ref")
+    trainer.load_state(resume).result()
+    return pen
+
+
+def likely(loop, pen, tries):
+    """The log-probability that a copy gives to every token of these answers."""
+    import fireworks.training.sdk as sdk
+
+    loop.active()
+    sent = {c: pen.compute_logprobs(sdk.ModelInput.from_ints(t["prompt"] + t["tokens"])) for c, t in tries.items()}
+    out = {}
+    for c, request in sent.items():
+        try:
+            got = request.result(timeout=900)
+        except Exception as e:
+            print("no probabilities for", c, type(e).__name__, flush=True)
+            continue
+        if len(got) != len(tries[c]["prompt"]) + len(tries[c]["tokens"]):
+            raise RuntimeError(f"{len(got)} probabilities for {len(tries[c]['prompt'])} + {len(tries[c]['tokens'])} tokens")
+        out[c] = got[len(tries[c]["prompt"]) :]
+    if len(out) < 0.8 * len(tries):
+        raise RuntimeError("Too few probabilities from the starting copy")
+    return out
 
 
 def write(loop, codec, pen, jobs):
@@ -111,17 +150,17 @@ def counted(texts, notes):
     pairs = lambda t: [*zip(w := [x for x, *_ in red.pieces(t.translate(red.PLAIN))], w[1:])]
     close = lambda t, d: len([p for p in pairs(t) if p in set(pairs(d))]) / max(1, len(pairs(t)))
     first = Counter(" ".join(t.lower().split()[:3]) for t, *_ in rows)
-    return dict(read=len(rows), mistakes=mean([m for *_, m, _ in rows]), faithful=sum(f for *_, f in rows), near=sum(m <= 1 for *_, m, _ in rows), both=sum(f and overlap(t, d) <= 0.12 for t, d, _, f in rows), copied=mean([overlap(t, d) for t, d, *_ in rows]), two_word=mean([close(t, d) for t, d, *_ in rows]), length=mean([len(t.split()) / len(d.split()) for t, d, *_ in rows]), same_start=first.most_common(1)[0][1] if first else 0)
+    return dict(read=len(rows), mistakes=mean([m for *_, m, _ in rows]), faithful=sum(f for *_, f in rows), near=sum(m <= 1 for *_, m, _ in rows), both=sum(f and overlap(t, d) <= 0.12 for t, d, _, f in rows), copied=mean([overlap(t, d) for t, d, *_ in rows]), two_word=mean([close(t, d) for t, d, *_ in rows]), length=mean([len(t.split()) / len(d.split()) for t, d, *_ in rows]), commas=mean([red.commas(t) for t, *_ in rows]), same_start=first.most_common(1)[0][1] if first else 0)
 
 
-def lesson(codec, tries, notes, price):
-    """One item per try: its tokens with a reward for each. Groups with fewer than two read tries teach nothing."""
+def lesson(codec, tries, notes, price, first):
+    """One item per try: its tokens with a reward for each. first holds the starting copy's log-probabilities. Groups with fewer than two read tries teach nothing."""
     groups, out = defaultdict(list), []
     for c, t in tries.items():
         bad = red.broken(t["text"], t["draft"])
-        if bad or c in notes:
+        if c in first and (bad or c in notes):
             found = None if bad else red.costs(t["text"], t["draft"], notes[c]["differences"], price)
-            groups[c.rsplit("~", 1)[0]].append(dict(t, code=c, size=len(t["tokens"]), offsets={} if bad else places(codec, t["tokens"], t["text"]), found=found))
+            groups[c.rsplit("~", 1)[0]].append(dict(t, code=c, size=len(t["tokens"]), offsets={} if bad else places(codec, t["tokens"], t["text"]), pull=red.pulls(t["logprobs"], first[c]), found=found))
     for group in groups.values():
         if len(group) > 1:
             out += [dict(t, rewards=r) for t, r in zip(group, red.rewards(group), strict=True)]
@@ -170,7 +209,7 @@ def drift(got, items):
     return round(float(np.concatenate(gaps).mean()), 4)
 
 
-def one(loop, codec, pen, n, rows, rate, price, workers, folder):
+def one(loop, codec, pen, ref, n, rows, rate, price, workers, folder):
     """Write, read, mark, learn."""
     clock, spent = time.time(), {}
 
@@ -184,13 +223,17 @@ def one(loop, codec, pen, n, rows, rate, price, workers, folder):
     fine = {c: t for c, t in tries.items() if not red.broken(t["text"], t["draft"])}
     notes = read_all("red", fine, workers)
     lap("read")
-    items = lesson(codec, tries, notes, price)
+    first = likely(loop, ref, tries)
+    lap("compare")
+    items = lesson(codec, tries, notes, price, first)
     got = update(loop, items, rate)
     lap("learn")
     (folder / f"step{n:02}.json").write_text(json.dumps({c: dict(text=t["text"], note=notes.get(c)) for c, t in tries.items()}, ensure_ascii=False))
     seen = counted(fine, notes)
+    gaps = [(a - b, "," in codec.tok.decode([x])) for c in first for a, b, x in zip(tries[c]["logprobs"], first[c], tries[c]["tokens"], strict=True)]
+    away = dict(token=round(sum(g for g, _ in gaps) / len(gaps), 4), comma=round(sum(g for g, k in gaps if k) / max(1, sum(k for _, k in gaps)), 4))
     after = red.reprice(price, seen["copied"])
-    loop.log("update", step=n, lr=rate, price=price, next_price=after, learned=len(items), broken=len(tries) - len(fine), lost=lost, **seen, drift=drift(got, items), seconds=spent, window=pen.deployment_sampler.concurrency_controller.window_size)
+    loop.log("update", step=n, lr=rate, price=price, next_price=after, learned=len(items), broken=len(tries) - len(fine), lost=lost, **seen, away=away, drift=drift(got, items), seconds=spent, window=pen.deployment_sampler.concurrency_controller.window_size)
     return items, after
 
 
@@ -214,8 +257,10 @@ def stop(start, now):
         return "copies more than at the start"
     if now["same_start"] > max(6, 2 * start["same_start"]):
         return "the same opening again and again"
-    if now["step"] >= 20 and now["mistakes"] >= start["mistakes"]:
-        return "no fewer mistakes after 20 updates"
+    if now["mistakes"] >= start["mistakes"]:
+        return "no fewer mistakes than our best copy"
+    if now["step"] >= 20 and (now["commas"] > 6 or now["length"] > 1.15):
+        return "still too many commas or too long after 20 updates"
 
 
 def events():
@@ -233,14 +278,15 @@ def train(env, workers):
     n, rows = max(saved, default=0), order()
     price = done[n]["next_price"] if n else SET["price"]
     out = RUN / f"run{len(list(RUN.glob('run*')))}"
+    go_on, first = states()
     with r1.free_run(env, out) as (codec, trainer, loop, _):
-        trainer.load_state(saved.get(n) or native_train.saved(SET["start"])[0]).result()
-        loop.log("loaded", step=n, settings=SET)
+        ref = anchor(loop, trainer, saved.get(n) or go_on)
+        loop.log("loaded", step=n, settings=SET, rules=dict(pull=red.PULL, room=red.ROOM, pad=red.PAD))
         while True:
             pen = sampler(loop, f"w{n:02}")
             if n % SET["look"] == 0 and n not in looks:
                 looks[n] = look(loop, codec, pen, n, workers, out)
-                why = n and stop(looks[0], looks[n])
+                why = n and stop(first, looks[n])
                 if why:
                     loop.log("stopped", step=n, why=why)
                     return
@@ -249,24 +295,32 @@ def train(env, workers):
                 return
             guard()
             n += 1
-            _, price = one(loop, codec, pen, n, rows[(n - 1) * SET["drafts"] : n * SET["drafts"]], SET["lr"] * min(1, n / SET["warm"]), price, workers, out)
+            at = (SET["skip"] + n - 1) * SET["drafts"]
+            _, price = one(loop, codec, pen, ref, n, rows[at : at + SET["drafts"]], SET["lr"] * min(1, n / SET["warm"]), price, workers, out)
 
 
 def trial(env, workers):
     """Two updates on eight drafts at the full rate, and a check that the marked words became less likely and the texts still read."""
     out = RUN / f"trial{len(list(RUN.glob('trial*')))}"
     with r1.free_run(env, out) as (codec, trainer, loop, _):
-        trainer.load_state(native_train.saved(SET["start"])[0]).result()
+        ref = anchor(loop, trainer, states()[0])
         rows = order()[-16:]
         for n in (1, 2):
             pen = sampler(loop, f"t{n}")
-            items, _ = one(loop, codec, pen, n, rows[8 * n - 8 : 8 * n], SET["lr"], SET["price"], workers, out)
+            if n == 1:  # a copy must give its own answers the probabilities it wrote them with
+                mine, _ = write(loop, codec, pen, [(f"{r['id']}~0", r["draft"], 7 + i) for i, r in enumerate(rows[:4])])
+                back = likely(loop, pen, mine)
+                gaps = [abs(a - b) for c in back for a, b in zip(mine[c]["logprobs"], back[c], strict=True)]
+                loop.log("same", tokens=len(gaps), gap=round(sum(gaps) / len(gaps), 4))
+            items, _ = one(loop, codec, pen, ref, n, rows[8 * n - 8 : 8 * n], SET["lr"], SET["price"], workers, out)
             after = [x for part in packs(items) for x in trainer.forward([datum(loop.sdk, t) for t in part], "ppo").result().loss_fn_outputs]
-            moved = dict(blamed=[], credited=[])
+            moved = dict(blamed=[], credited=[], commas=[])
             for o, t in zip(after, items, strict=True):
                 lp = o["logprobs"].to_numpy().reshape(-1)[len(t["prompt"]) - 1 :]
-                for a, b, r in zip(lp, t["logprobs"], t["rewards"], strict=True):
+                for a, b, r, x in zip(lp, t["logprobs"], t["rewards"], t["tokens"], strict=True):
                     moved["blamed" if r < 0 else "credited"].append(float(a) - b)
+                    if "," in codec.tok.decode([x]):
+                        moved["commas"].append(float(a) - b)
             loop.log("moved", step=n, **{k: [len(v), round(sum(v) / max(1, len(v)), 4)] for k, v in moved.items()})
 
 
@@ -276,4 +330,5 @@ if __name__ == "__main__":
     p.add_argument("--workers", type=int, default=20)
     p.add_argument("--env-file", type=Path, default=Path("../infer-climb/env"))
     args = p.parse_args()
+    signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(SystemExit(143)))  # a stopped run still closes its session
     dict(trial=trial, train=train)[args.action](args.env_file, args.workers)

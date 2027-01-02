@@ -1,6 +1,8 @@
 """Red pen: turns a reading of several tries at one draft into a reward for every token.
 
-A cost sits on the words that caused it. Everything else shares a small credit, so that the rewards of one draft's tries add up to zero."""
+A cost sits on the words that caused it. Everything else shares a small credit, so that the rewards of one draft's tries add up to zero.
+Words that are never marked would be free, and the second run learned to fill its texts with commas and padding. So every token also pays for
+how much likelier it has become than it was for the copy we started from, and a text pays for running long."""
 
 import re
 
@@ -11,6 +13,8 @@ QUOTE = re.compile(r"[\u201c\"][^\u201d\"]{0,400}[\u201d\"]")
 FREE = 0.05  # this much copying costs nothing. Above it every point costs the same, without an upper limit: the first run had one and learned to copy past it
 GOAL, NEAR, STEP, LOW, HIGH = 0.09, 0.01, 1.25, 10.0, 80.0  # the share of copying we steer to, and how the price moves
 SHORT, LONG = 0.6, 1.6  # a try outside this share of the draft's length is broken
+ROOM, PAD = 1.10, 5.0  # a text may run this much longer than the draft. Beyond that, each tenth of the draft's length costs half a mistake
+PULL, FAR = 0.01, 10.0  # cost of one unit of log-probability gained over the starting copy, and the most units that count for one token
 
 
 def pieces(text):
@@ -68,7 +72,20 @@ def costs(text, draft, differences, price):
     share, where = lifted(text, draft)
     if share > FREE:
         out.append((price * (share - FREE), where))
+    extra = len(text.split()) / max(1, len(draft.split())) - ROOM
+    if extra > 0:
+        out.append((PAD * extra, []))
     return out
+
+
+def pulls(now, start):
+    """Cost per token of having moved away from the starting copy. Negative where a word has become less likely than it was."""
+    return [PULL * max(-FAR, min(FAR, a - b)) for a, b in zip(now, start, strict=True)]
+
+
+def commas(text):
+    """Commas per 100 words. People's texts have 3 to 7."""
+    return 100 * text.count(",") / max(1, len(text.split()))
 
 
 def broken(text, draft):
@@ -86,10 +103,11 @@ def spread(size, offsets, found):
 
 
 def rewards(group):
-    """group: one draft's tries as dicts with size, offsets and found, where found is None for a broken try. Returns one reward per token for each try.
+    """group: one draft's tries as dicts with size, offsets, pull (see pulls) and found, where found is None for a broken try. Returns one reward per token for each try.
 
     A broken try costs one more than the worst of the others."""
     worst = max((sum(c for c, _ in t["found"]) for t in group if t["found"] is not None), default=0.0)
-    cost = [spread(t["size"], t["offsets"], [(worst + 1, [])] if t["found"] is None else t["found"]) for t in group]
+    marked = [spread(t["size"], t["offsets"], [(worst + 1, [])] if t["found"] is None else t["found"]) for t in group]
+    cost = [[a + b for a, b in zip(row, t["pull"], strict=True)] for row, t in zip(marked, group, strict=True)]
     share = sum(map(sum, cost)) / max(1, sum(t["size"] for t in group))
     return [[share - c for c in row] for row in cost]
